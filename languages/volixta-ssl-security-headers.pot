@@ -1,0 +1,621 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"Project-Id-Version: Volixta SSL & Security Headers\n"
+"POT-Creation-Date: 2025-09-27 16:30+0200\n"
+"PO-Revision-Date: 2025-09-27 16:29+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 1.8.7\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-WPHeader: volixta-ssl-security-headers.php\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
+"esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
+"_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: *.js\n"
+
+#: views/admin-page.php:18
+msgid "Status"
+msgstr ""
+
+#: views/admin-page.php:22
+msgid "Host"
+msgstr ""
+
+#: views/admin-page.php:26
+msgid "Environment"
+msgstr ""
+
+#: views/admin-page.php:27
+msgid "Localhost / single-label / *.local"
+msgstr ""
+
+#: views/admin-page.php:27
+msgid "Public domain"
+msgstr ""
+
+#: views/admin-page.php:30
+msgid "Web server"
+msgstr ""
+
+#: views/admin-page.php:34
+msgid "Apache detected"
+msgstr ""
+
+#: views/admin-page.php:36
+msgid "Nginx detected"
+msgstr ""
+
+#: views/admin-page.php:41
+msgid "Request is HTTPS"
+msgstr ""
+
+#: views/admin-page.php:42 views/admin-page.php:46 views/admin-page.php:90
+#: views/admin-page.php:106 views/admin-page.php:110 views/admin-page.php:114
+msgid "Yes"
+msgstr ""
+
+#: views/admin-page.php:42 views/admin-page.php:46 views/admin-page.php:90
+#: views/admin-page.php:106 views/admin-page.php:110 views/admin-page.php:114
+msgid "No"
+msgstr ""
+
+#: views/admin-page.php:45
+msgid "Valid public SSL"
+msgstr ""
+
+#: views/admin-page.php:55
+msgid "SSL issuer"
+msgstr ""
+
+#: views/admin-page.php:56
+msgid "Unknown"
+msgstr ""
+
+#: views/admin-page.php:59
+msgid "SSL expires"
+msgstr ""
+
+#: views/admin-page.php:69
+#, php-format
+msgid "%d days remaining (renew soon)"
+msgstr ""
+
+#: views/admin-page.php:75
+#, php-format
+msgid "%d days remaining"
+msgstr ""
+
+#: views/admin-page.php:83
+msgid "Unavailable"
+msgstr ""
+
+#: views/admin-page.php:89
+msgid "WP URLs already HTTPS"
+msgstr ""
+
+#: views/admin-page.php:93
+msgid "mod_rewrite / .htaccess"
+msgstr ""
+
+#: views/admin-page.php:97
+msgid "Likely available (Apache/LiteSpeed)"
+msgstr ""
+
+#: views/admin-page.php:99
+msgid "Not available (non-Apache like)"
+msgstr ""
+
+#: views/admin-page.php:105
+msgid ".htaccess writable/creatable"
+msgstr ""
+
+#: views/admin-page.php:109
+msgid "Headers block present"
+msgstr ""
+
+#: views/admin-page.php:113
+msgid "Redirect block present"
+msgstr ""
+
+#: views/admin-page.php:117
+msgid "PHP redirect fallback"
+msgstr ""
+
+#: views/admin-page.php:118 views/admin-page.php:345
+msgid "Enabled"
+msgstr ""
+
+#: views/admin-page.php:118
+msgid "Off"
+msgstr ""
+
+#: views/admin-page.php:126
+msgid ""
+"Multisite: .htaccess is shared across the network. Only the main site can "
+"modify it."
+msgstr ""
+
+#: views/admin-page.php:133
+msgid ""
+"Nginx detected: .htaccess features are disabled. Use PHP fallback for HTTPS "
+"redirect and PHP runtime headers, or add rules in your Nginx server block."
+msgstr ""
+
+#: views/admin-page.php:141
+msgid "Local HTTPS (mkcert)"
+msgstr ""
+
+#: views/admin-page.php:143
+msgid ""
+"To get a trusted local certificate (no browser warnings), use <code>mkcert</"
+"code> or enable a local SSL certificate in your local tool."
+msgstr ""
+
+#: views/admin-page.php:145
+msgid ""
+"Install <code>mkcert</code> and trust the local CA:<br><code>mkcert -"
+"install</code>"
+msgstr ""
+
+#: views/admin-page.php:146
+msgid ""
+"Generate a cert for localhost:<br><code>mkcert localhost 127.0.0.1 ::1</code>"
+msgstr ""
+
+#: views/admin-page.php:147
+msgid ""
+"Configure your local web server to use the generated files, then restart."
+msgstr ""
+
+#: views/admin-page.php:152
+msgid "Current request"
+msgstr ""
+
+#: views/admin-page.php:156
+msgid "WordPress URLs"
+msgstr ""
+
+#: views/admin-page.php:165
+msgid "Activate HTTPS for WordPress (local)"
+msgstr ""
+
+#: views/admin-page.php:173
+msgid "SSL"
+msgstr ""
+
+#: views/admin-page.php:174
+msgid ""
+"❌ No valid public SSL certificate detected. Install a certificate (e.g., "
+"Let’s Encrypt)."
+msgstr ""
+
+#: views/admin-page.php:179
+msgid "SSL Actions (valid SSL detected)"
+msgstr ""
+
+#: views/admin-page.php:187
+msgid "Activate SSL (set WordPress URLs to https)"
+msgstr ""
+
+#: views/admin-page.php:191
+msgid "This action requires a valid public SSL certificate."
+msgstr ""
+
+#: views/admin-page.php:204
+msgid "Enable HTTPS Redirect (301)"
+msgstr ""
+
+#: views/admin-page.php:208
+msgid "You must install a valid SSL before enabling HTTPS redirect."
+msgstr ""
+
+#: views/admin-page.php:217
+msgid "Disable HTTPS Redirect"
+msgstr ""
+
+#: views/admin-page.php:225
+msgid "What does the 301 redirect do?"
+msgstr ""
+
+#: views/admin-page.php:227
+msgid ""
+"A 301 redirect permanently forces all visitors and search engines to use the "
+"HTTPS version of your site, improving both security and SEO."
+msgstr ""
+
+#: views/admin-page.php:232
+msgid ""
+"On Apache or LiteSpeed servers, the rule is written directly into .htaccess "
+"for fast and reliable redirection."
+msgstr ""
+
+#: views/admin-page.php:238
+msgid ""
+"On Nginx servers, .htaccess is not available. The plugin uses a PHP fallback "
+"redirect, which works but is slightly slower."
+msgstr ""
+
+#: views/admin-page.php:241
+msgid ""
+"For best performance, copy the suggested Nginx rule snippet from the plugin "
+"page and add it to your server configuration."
+msgstr ""
+
+#: views/admin-page.php:249
+msgid "Mixed Content Fixer"
+msgstr ""
+
+#: views/admin-page.php:250
+msgid "Scan for and replace internal http:// URLs with https://."
+msgstr ""
+
+#: views/admin-page.php:257
+msgid "Scan Mixed Content"
+msgstr ""
+
+#: views/admin-page.php:264
+msgid "Fix Mixed Content (DB replace)"
+msgstr ""
+
+#: views/admin-page.php:271
+msgid "Security Headers"
+msgstr ""
+
+#: views/admin-page.php:273
+msgid ""
+"Apply or remove recommended security headers (HSTS, X-Frame-Options, etc.)"
+msgstr ""
+
+#: views/admin-page.php:282
+msgid "Apply Security Headers"
+msgstr ""
+
+#: views/admin-page.php:290
+msgid "Remove Security Headers"
+msgstr ""
+
+#: views/admin-page.php:298
+msgid ""
+"Most external embeds (YouTube, emojis, Gravatar) work by default. Some "
+"headers may still block iframe usage or third-party media."
+msgstr ""
+
+#: views/admin-page.php:304
+msgid ""
+"X-Frame-Options = SAMEORIGIN prevents your site from being embedded in "
+"iframes on other domains. Disable it if you need to allow iframe "
+"integrations."
+msgstr ""
+
+#: views/admin-page.php:308
+msgid ""
+"Cross-Origin-Resource-Policy = cross-origin allows external media (like "
+"Gravatar, fonts, videos). Set it to same-origin if you want to block "
+"resources from other domains."
+msgstr ""
+
+#: views/admin-page.php:312
+msgid ""
+"Cross-Origin-Embedder-Policy = require-corp isolates your site. Use unsafe-"
+"none; report-to='default' to allow external content like YouTube or emojis."
+msgstr ""
+
+#: views/admin-page.php:318
+msgid ""
+"Adjust these headers in the \"Custom headers\" table below, then click "
+"\"Apply Security Headers\" to re-apply them."
+msgstr ""
+
+#: views/admin-page.php:324
+msgid ""
+"Tip: If you rarely use external embeds, you can keep strict headers by "
+"default and only relax them when needed."
+msgstr ""
+
+#: views/admin-page.php:331
+msgid "Custom headers (advanced)"
+msgstr ""
+
+#: views/admin-page.php:333
+msgid "<strong>Warning:</strong> Incorrect values can break your site."
+msgstr ""
+
+#: views/admin-page.php:344
+msgid "Header"
+msgstr ""
+
+#: views/admin-page.php:346
+msgid "Value"
+msgstr ""
+
+#: views/admin-page.php:366
+msgid "Save custom headers"
+msgstr ""
+
+#: views/admin-page.php:374
+msgid "Reset custom headers"
+msgstr ""
+
+#: views/admin-page.php:377
+msgid ""
+"Reset all custom header values to the recommended safe defaults. This only "
+"updates the stored settings; .htaccess is not changed until you click "
+"\"Apply Security Headers\"."
+msgstr ""
+
+#: views/admin-page.php:389
+msgid "Reset all custom headers to the default recommended values?"
+msgstr ""
+
+#: views/admin-page.php:390
+msgid "Reset to defaults"
+msgstr ""
+
+#. Plugin Name of the plugin/theme
+#: volixta-ssl-security-headers.php:634
+msgid "Volixta SSL & Security Headers"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:635
+msgid "Volixta SSL & Security"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:646
+msgid "Pro Version"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:647
+msgid "⚡ Pro Version"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:656 volixta-ssl-security-headers.php:725
+msgid "About the Author"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:657
+msgid "👤 Author"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:672
+msgid "(Pro version of Volixta SSL & Security Headers)"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:675
+msgid ""
+"The Pro version is an optional upgrade offering additional tools for "
+"developers and advanced site owners. It is not required for this plugin to "
+"work."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:680
+msgid "Available in Pro"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:682
+msgid "Advanced security hardening options"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:683
+msgid "File permissions audit & automated fixes"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:684
+msgid "Extra security reports & diagnostics"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:685
+msgid "Priority support & updates"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:692
+msgid ""
+"Looking for advanced tools, more hardening features, and developer options?"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:699
+msgid "Learn more about Volixta Security Suite (optional Pro upgrade)"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:710
+msgid "Volixta Banner"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:729
+msgid "Developed and maintained by"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:736
+msgid ""
+"a software company focused on building secure, reliable, and user-friendly "
+"WordPress tools."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:744
+msgid "Our other plugins"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:748
+msgid "an advanced appointment & booking solution for WordPress."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:754
+msgid "Connect with us"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:757
+msgid "Official Website"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:814 volixta-ssl-security-headers.php:1053
+#, php-format
+msgid ""
+"Scan complete. Posts: %1$s, Post Meta: %2$s, Options: %3$s. Total: %4$s."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:829 volixta-ssl-security-headers.php:1071
+msgid ""
+"Fix denied: requires a valid public SSL and is not allowed in local mode."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:837
+msgid "No mixed content found in the last scan. Run a scan before fixing."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:858 volixta-ssl-security-headers.php:1064
+#, php-format
+msgid ""
+"Mixed content fixed. Updated — Posts: %1$s, Post Meta: %2$s, Options: %3$s. "
+"Total: %4$s."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:892 volixta-ssl-security-headers.php:943
+msgid "Multisite: only the main site can modify .htaccess."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:898 volixta-ssl-security-headers.php:1034
+msgid "❌ Redirect is not available in local mode."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:903 volixta-ssl-security-headers.php:1035
+msgid "❌ Redirect denied: no valid public SSL detected."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:915 volixta-ssl-security-headers.php:1032
+msgid "✅ HTTPS 301 redirect enabled via .htaccess (backup created)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:920 volixta-ssl-security-headers.php:1033
+msgid "✅ HTTPS redirect enabled via PHP fallback."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:931 volixta-ssl-security-headers.php:1036
+msgid "✅ HTTPS redirect disabled."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:934 volixta-ssl-security-headers.php:1037
+msgid "❌ Failed disabling redirect (permissions?)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:948 volixta-ssl-security-headers.php:1040
+msgid "❌ Not allowed in local mode."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:953 volixta-ssl-security-headers.php:1041
+msgid "❌ Denied: no valid public SSL."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:966 volixta-ssl-security-headers.php:1038
+msgid "✅ Security Headers applied (backup created)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:969 volixta-ssl-security-headers.php:1039
+msgid "❌ Failed writing headers (permissions?)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:979 volixta-ssl-security-headers.php:1042
+msgid "✅ Security Headers removed."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:982 volixta-ssl-security-headers.php:1043
+msgid "❌ Failed removing headers (permissions?)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1030
+msgid "✅ WordPress URLs switched to HTTPS."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1031
+msgid "❌ Could not activate SSL: no valid certificate (or not allowed here)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1044
+msgid "✅ Custom headers saved (not yet applied)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1045
+msgid ""
+"✅ All headers have been reset to safe default values. \n"
+"They are stored in the plugin settings but will only take effect after you "
+"click"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1100
+msgid "Volixta Security Headers"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1100
+msgid "Missing view file."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1107
+msgid "Volixta: Public SSL validity"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1111
+msgid "Volixta: HTTPS redirect"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1115
+msgid "Volixta: Security headers presence"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1125
+msgid "Public SSL certificate validation"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1128
+msgid "A valid public SSL is detected."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1129
+msgid "No valid public SSL detected on this domain."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1139
+msgid "HTTPS redirect check"
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1142
+msgid "HTTPS redirect is enabled (.htaccess or PHP fallback)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1144
+msgid ""
+"Nginx detected. Configure an HTTP→HTTPS redirect in your server block "
+"(snippet provided on the plugin page)."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1145
+msgid "No HTTPS redirect configured."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1156
+msgid "Security headers are applied via .htaccess."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1158
+msgid ""
+"Nginx detected. Apply headers in Nginx using the snippets provided on the "
+"plugin page."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1159
+msgid "No .htaccess security headers block detected."
+msgstr ""
+
+#: volixta-ssl-security-headers.php:1161
+msgid "Security headers presence"
+msgstr ""
+
+#. Description of the plugin/theme
+msgid ""
+"Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), fix mixed "
+"content, file-permissions audit, — simple & safe."
+msgstr ""
