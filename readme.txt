@@ -101,6 +101,9 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
+= 1.0.3 =
+* Tested up to: 6.8.3
+
 = 1.0.2 =
 * Updated readme.txt (corrected description)
 
