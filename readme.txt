@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: ssl, https, security headers, mixed content, redirect
 Requires at least: 5.8
 Tested up to: 6.8
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -28,8 +28,6 @@ Or is your Site Health report complaining about missing **security headers**?
 - **Apply modern HTTP Security Headers**: HSTS, Content-Security-Policy (`upgrade-insecure-requests`), X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP/COEP/CORP. All values are editable before applying.
 - **Nginx friendly**: when `.htaccess` is not available, Volixta shows ready-to-use Nginx snippets for redirects and headers.
 - **Site Health integration**: new tests for SSL validity, HTTPS redirect, and security headers presence.
-
-📖 Full documentation: [volixta.com/docs](https://volixta.com/docs)
 
 ---
 
@@ -103,6 +101,9 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
+= 1.0.2 =
+* Updated readme.txt (corrected description)
+
 = 1.0.1 =
 * Updated readme.txt (improved description, SEO, FAQ)
 
