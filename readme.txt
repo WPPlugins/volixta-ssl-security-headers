@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: ssl, https, security headers, mixed content, redirect
 Requires at least: 5.8
 Tested up to: 6.8.3
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +18,7 @@ Are you getting **mixed content errors** in Chrome or Firefox after enabling HTT
 Or is your Site Health report complaining about missing **security headers**?
 
 👉 **Volixta SSL & Security Headers fixes all of these in a few clicks.**
+Easily **activate SSL**, **force 301 redirects**, repair **mixed content**, and add recommended **WordPress security headers** like HSTS, CSP, and X-Frame-Options.
 
 ---
 
@@ -41,17 +42,23 @@ Or is your Site Health report complaining about missing **security headers**?
 ---
 
 ### 🔎 Typical problems solved
-- *“I installed an SSL certificate but Chrome still shows my site as insecure.”*  
-  → Enable SSL + 301 redirect with Volixta.  
+- *“How do I activate SSL in WordPress?”*  
+  → One click in Volixta updates your site to HTTPS safely.  
+
+- *“How do I force HTTPS with 301 redirects?”*  
+  → Volixta inserts a safe `.htaccess` 301 redirect or a PHP fallback.  
 
 - *“My Site Health report says ‘No security headers detected’.”*  
-  → Apply recommended headers (HSTS, X-Frame-Options, CSP, etc.) in one click.  
+  → Apply missing **security headers** (HSTS, CSP, X-Frame-Options, Referrer-Policy, etc.) in one click.  
 
-- *“After moving to HTTPS, some images/scripts still load over HTTP.”*  
-  → Run the Mixed Content Scan + Fixer to update them safely.  
+- *“How can I add WordPress security headers without editing code?”*  
+  → Use Volixta’s panel to configure and apply headers safely.  
+
+- *“After enabling SSL, my site still shows mixed content errors.”*  
+  → Run the Mixed Content Scan + Fixer to repair unsafe links automatically.  
 
 - *“I’m on Nginx, so .htaccess doesn’t work.”*  
-  → Copy/paste the Nginx-ready snippets provided by Volixta.  
+  → Copy/paste the Nginx-ready snippets Volixta provides for HTTPS redirects and headers.  
 
 ---
 
@@ -67,6 +74,12 @@ Or is your Site Health report complaining about missing **security headers**?
 ---
 
 == Frequently Asked Questions ==
+
+= How do I activate SSL in WordPress? =  
+Open Volixta → click **Activate SSL**. The plugin updates your WordPress and Site URL to use HTTPS, then you can force **301 redirects** to ensure all traffic goes over SSL.  
+
+= How do I add security headers in WordPress? =  
+Go to Volixta → Security Headers panel → select headers (HSTS, CSP, X-Frame-Options, Referrer-Policy, etc.) → click Apply. Volixta safely writes headers to `.htaccess` or provides Nginx snippets.
 
 = Does it modify .htaccess? =
 Yes, but only when you click an action. Blocks are wrapped clearly:  
@@ -101,6 +114,12 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
+= 1.0.5 =
+* Updated readme.txt
+
+= 1.0.4 =
+* Tested up to: 6.8.3
+
 = 1.0.3 =
 * Tested up to: 6.8.3
 
