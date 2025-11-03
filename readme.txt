@@ -114,20 +114,8 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
-= 1.0.5 =
+= 1.0.7 =
 * Updated readme.txt
-
-= 1.0.4 =
-* Tested up to: 6.8.3
-
-= 1.0.3 =
-* Tested up to: 6.8.3
-
-= 1.0.2 =
-* Updated readme.txt (corrected description)
-
-= 1.0.1 =
-* Updated readme.txt (improved description, SEO, FAQ)
 
 = 1.0.0 =
 * Initial public release
@@ -141,6 +129,9 @@ Only a few options in `wp_options`:
 ---
 
 == Upgrade Notice ==
+= 1.0.7 =
+Minor update: improved documentation and compatibility with WordPress 6.8.3.
+
 = 1.0.0 =
 Review headers configuration before applying. A backup of `.htaccess` is always created.
 
@@ -161,7 +152,7 @@ Load path: `/languages` (WP.org language packs auto-loaded)
 
 If you like this plugin, then consider checking out our other plugins:
 
-- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com)  
+- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com){:target="_blank" rel="nofollow"}  
   Manage unlimited staff, services, clients, payments, and locations in one powerful system.  
 
-- [VOLIXTA Security Suite – Advanced WordPress Security Made Simple](https://volixta.com/volixta-security-suite)  
+- [VOLIXTA Security Suite – Advanced WordPress Security Made Simple](https://volixta.com/volixta-security-suite){:target="_blank" rel="ugc"} 
