@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
 Tested up to: 6.8.3
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -114,7 +114,7 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
-= 1.0.8 =
+= 1.0.10 =
 * Updated readme.txt
 
 = 1.0.0 =
@@ -129,7 +129,7 @@ Only a few options in `wp_options`:
 ---
 
 == Upgrade Notice ==
-= 1.0.9 =
+= 1.0.10 =
 Minor update: Updated readme.txt.
 
 = 1.0.0 =
