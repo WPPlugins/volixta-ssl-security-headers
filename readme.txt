@@ -1,9 +1,9 @@
 === Volixta SSL & Security Headers ===
 Contributors: volixta
-Tags: ssl, https, security headers, mixed content, redirect
+Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
 Tested up to: 6.8.3
-Stable tag: 1.0.5
+Stable tag: 1.0.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -114,7 +114,7 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
-= 1.0.7 =
+= 1.0.8 =
 * Updated readme.txt
 
 = 1.0.0 =
@@ -129,8 +129,8 @@ Only a few options in `wp_options`:
 ---
 
 == Upgrade Notice ==
-= 1.0.7 =
-Minor update: improved documentation and compatibility with WordPress 6.8.3.
+= 1.0.8 =
+Minor update: Updated readme.txt.
 
 = 1.0.0 =
 Review headers configuration before applying. A backup of `.htaccess` is always created.
