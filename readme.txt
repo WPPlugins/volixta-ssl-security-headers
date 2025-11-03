@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
 Tested up to: 6.8.3
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -129,7 +129,7 @@ Only a few options in `wp_options`:
 ---
 
 == Upgrade Notice ==
-= 1.0.8 =
+= 1.0.9 =
 Minor update: Updated readme.txt.
 
 = 1.0.0 =
@@ -152,7 +152,7 @@ Load path: `/languages` (WP.org language packs auto-loaded)
 
 If you like this plugin, then consider checking out our other plugins:
 
-- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com){:target="_blank" rel="nofollow"}  
+- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com)  
   Manage unlimited staff, services, clients, payments, and locations in one powerful system.  
 
-- [VOLIXTA Security Suite – Advanced WordPress Security Made Simple](https://volixta.com/volixta-security-suite){:target="_blank" rel="ugc"} 
+- [VOLIXTA Security Suite – Advanced WordPress Security Made Simple](https://volixta.com/volixta-security-suite)
