@@ -1,16 +1,16 @@
 <?php
 if (! defined('ABSPATH')) exit;
 /** @var array $state */
-$notice = $state['notice'] ?? null;
-$cfg    = $state['headersConfig'];
-$ms_sub = (is_multisite() && !is_main_site());
+$volissam_notice = $state['notice'] ?? null;
+$volissam_cfg    = $state['headersConfig'];
+$volissam_ms_sub = (is_multisite() && !is_main_site());
 ?>
 <div class="wrap volissam-wrap" data-volissam-state="<?php echo esc_attr(wp_json_encode($state)); ?>">
     <h1>🔒 Volixta SSL & Security Headers</h1>
 
-    <?php if (!empty($notice) && is_array($notice)): ?>
-        <div class="notice notice-<?php echo esc_attr($notice[0]); ?>">
-            <p><?php echo esc_html($notice[1]); ?></p>
+    <?php if (!empty($volissam_notice) && is_array($volissam_notice)): ?>
+        <div class="notice notice-<?php echo esc_attr($volissam_notice[0]); ?>">
+            <p><?php echo esc_html($volissam_notice[1]); ?></p>
         </div>
     <?php endif; ?>
 
@@ -45,35 +45,42 @@ $ms_sub = (is_multisite() && !is_main_site());
                     <th><?php echo esc_html__('Valid public SSL', 'volixta-ssl-security-headers'); ?></th>
                     <td><?php echo $state['sslValid'] ? '✅ ' . esc_html__('Yes', 'volixta-ssl-security-headers') : '❌ ' . esc_html__('No', 'volixta-ssl-security-headers'); ?></td>
                 </tr>
+                <?php if (!$state['httpsRequest'] && $state['sslValid']): ?>
+                    <tr>
+                        <th><?php echo esc_html__('SSL detected on server', 'volixta-ssl-security-headers'); ?></th>
+                        <td>🌐 <?php echo esc_html__('Yes, valid certificate found even if site is HTTP', 'volixta-ssl-security-headers'); ?></td>
+                    </tr>
+                <?php endif; ?>
+
                 <?php if (!$state['isLocal'] && !empty($state['sslInfo'])):
-                    $info = $state['sslInfo'];
-                    $exp  = !empty($info['validTo']) ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), (int)$info['validTo']) : '';
-                    $days = isset($info['daysRemaining']) ? (int)$info['daysRemaining'] : null;
-                    $soon = is_int($days) && $days >= 0 && $days <= 30;
+                    $volissam_notice = $state['sslInfo'];
+                    $volissam_exp  = !empty($volissam_notice['validTo']) ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), (int)$volissam_notice['validTo']) : '';
+                    $volissam_days = isset($volissam_notice['daysRemaining']) ? (int)$volissam_notice['daysRemaining'] : null;
+                    $volissam_soon = is_int($volissam_days) && $volissam_days >= 0 && $volissam_days <= 30;
                 ?>
                     <tr>
                         <th><?php echo esc_html__('SSL issuer', 'volixta-ssl-security-headers'); ?></th>
-                        <td><?php echo $info['issuer'] ? esc_html($info['issuer']) : '<em>' . esc_html__('Unknown', 'volixta-ssl-security-headers') . '</em>'; ?></td>
+                        <td><?php echo $volissam_notice['issuer'] ? esc_html($volissam_notice['issuer']) : '<em>' . esc_html__('Unknown', 'volixta-ssl-security-headers') . '</em>'; ?></td>
                     </tr>
                     <tr>
                         <th><?php echo esc_html__('SSL expires', 'volixta-ssl-security-headers'); ?></th>
                         <td>
-                            <?php if ($exp): ?>
-                                <span><?php echo esc_html($exp); ?></span>
-                                <?php if (is_int($days) && $days >= 0): ?>
-                                    <span style="margin-left:8px;<?php echo $soon ? 'color:#b71c1c;font-weight:600' : 'opacity:.8'; ?>">
+                            <?php if ($volissam_exp): ?>
+                                <span><?php echo esc_html($volissam_exp); ?></span>
+                                <?php if (is_int($volissam_days) && $volissam_days >= 0): ?>
+                                    <span style="margin-left:8px;<?php echo $volissam_soon ? 'color:#b71c1c;font-weight:600' : 'opacity:.8'; ?>">
                                         <?php
-                                        if ($soon) {
+                                        if ($volissam_soon) {
                                             printf(
                                                 /* translators: %d: Number of days until the SSL certificate expires (certificate expires soon) */
                                                 esc_html__('%d days remaining (renew soon)', 'volixta-ssl-security-headers'),
-                                                esc_html(absint($days))
+                                                esc_html(absint($volissam_days))
                                             );
                                         } else {
                                             printf(
                                                 /* translators: %d: Number of days until the SSL certificate expires */
                                                 esc_html__('%d days remaining', 'volixta-ssl-security-headers'),
-                                                esc_html(absint($days))
+                                                esc_html(absint($volissam_days))
                                             );
                                         }
                                         ?>
@@ -121,7 +128,7 @@ $ms_sub = (is_multisite() && !is_main_site());
         </table>
     </section>
 
-    <?php if ($ms_sub): ?>
+    <?php if ($volissam_ms_sub): ?>
         <div class="notice notice-info">
             <p><?php echo esc_html__('Multisite: .htaccess is shared across the network. Only the main site can modify it.', 'volixta-ssl-security-headers'); ?></p>
         </div>
@@ -136,10 +143,10 @@ $ms_sub = (is_multisite() && !is_main_site());
     <?php endif; ?>
 
     <?php if ($state['isLocal']): ?>
-        <?php $can_switch_local = ($state['httpsRequest'] && !$state['wpHttps']); ?>
+        <?php $volissam_can_switch_local = ($state['httpsRequest'] && !$state['wpHttps']); ?>
         <section class="volissam-panel">
             <h2><?php echo esc_html__('Local HTTPS (mkcert)', 'volixta-ssl-security-headers'); ?></h2>
-            <?php $https_url = preg_replace('/^http:/', 'https:', home_url('/')); ?>
+            <?php $volissam_https_url = preg_replace('/^http:/', 'https:', home_url('/')); ?>
             <p><?php echo wp_kses_post(__('To get a trusted local certificate (no browser warnings), use <code>mkcert</code> or enable a local SSL certificate in your local tool.', 'volixta-ssl-security-headers')); ?></p>
             <ol style="margin-left:1em">
                 <li><?php echo wp_kses_post(__('Install <code>mkcert</code> and trust the local CA:<br><code>mkcert -install</code>', 'volixta-ssl-security-headers')); ?></li>
@@ -161,7 +168,7 @@ $ms_sub = (is_multisite() && !is_main_site());
             <form method="post" class="volissam-actions" data-volissam-action="activate_wp_ssl">
                 <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
                 <input type="hidden" name="volissam_action" value="activate_wp_ssl" />
-                <button class="button button-primary volissam-confirm" type="submit" <?php echo $can_switch_local ? '' : 'disabled'; ?>>
+                <button class="button button-primary volissam-confirm" type="submit" <?php echo $volissam_can_switch_local ? '' : 'disabled'; ?>>
                     <?php echo esc_html__('Activate HTTPS for WordPress (local)', 'volixta-ssl-security-headers'); ?>
                 </button>
             </form>
@@ -195,12 +202,12 @@ $ms_sub = (is_multisite() && !is_main_site());
                 </div>
 
                 <div class="volissam-row">
-                    <?php $redirectApplied = ($state['htRedirect'] || $state['phpRedirectOn']); ?>
+                    <?php $volissam_redirect_applied = ($state['htRedirect'] || $state['phpRedirectOn']); ?>
                     <form method="post" class="volissam-actions" data-volissam-action="enable_https_redirect">
                         <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
                         <input type="hidden" name="volissam_action" value="enable_https_redirect" />
                         <button class="button volissam-confirm" type="submit"
-                            <?php echo ($redirectApplied || ! $state['sslValid']) ? 'disabled' : ''; ?>>
+                            <?php echo ($volissam_redirect_applied || ! $state['sslValid']) ? 'disabled' : ''; ?>>
                             🚀 <?php echo esc_html__('Enable HTTPS Redirect (301)', 'volixta-ssl-security-headers'); ?>
                         </button>
                         <?php if (! $state['sslValid']): ?>
@@ -209,7 +216,7 @@ $ms_sub = (is_multisite() && !is_main_site());
                             </p>
                         <?php endif; ?>
                     </form>
-                    <?php if ($redirectApplied): ?>
+                    <?php if ($volissam_redirect_applied): ?>
                         <form method="post" class="volissam-actions" data-volissam-action="disable_https_redirect">
                             <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
                             <input type="hidden" name="volissam_action" value="disable_https_redirect" />
@@ -347,15 +354,15 @@ $ms_sub = (is_multisite() && !is_main_site());
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($cfg as $name => $row):
-                                $key     = volissam_field_key($name);
-                                $enabled = !empty($row['enabled']);
-                                $value   = (string)($row['value'] ?? '');
+                            <?php foreach ($volissam_cfg as $volissam_name => $volissam_row):
+                                $volissam_key     = volissam_field_key($volissam_name);
+                                $volissam_enabled = !empty($volissam_row['enabled']);
+                                $volissam_value   = (string)($volissam_row['value'] ?? '');
                             ?>
                                 <tr>
-                                    <td><code><?php echo esc_html($name); ?></code></td>
-                                    <td><input type="checkbox" name="enable_<?php echo esc_attr($key); ?>" <?php checked($enabled); ?> /></td>
-                                    <td><input type="text" name="value_<?php echo esc_attr($key); ?>" value="<?php echo esc_attr($value); ?>" /></td>
+                                    <td><code><?php echo esc_html($volissam_name); ?></code></td>
+                                    <td><input type="checkbox" name="enable_<?php echo esc_attr($volissam_key); ?>" <?php checked($volissam_enabled); ?> /></td>
+                                    <td><input type="text" name="value_<?php echo esc_attr($volissam_key); ?>" value="<?php echo esc_attr($volissam_value); ?>" /></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

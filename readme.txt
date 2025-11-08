@@ -2,13 +2,13 @@
 Contributors: volixta
 Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
-Tested up to: 6.8.3
-Stable tag: 1.0.10
+Tested up to: 6.8
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Easily enable SSL/HTTPS in WordPress, force 301 redirects, fix mixed content, and apply modern security headers (HSTS, CSP, X-Frame-Options). Safe, admin-only toolkit.
+Add modern security headers, enable SSL/HTTPS, fix mixed content, and force 301 redirects. Fast and safe.
 
 == Description ==
 
@@ -114,6 +114,14 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
+= 1.1.0 – 2025-11-08 =
+- Improved code compliance: added PHPCS annotations for dynamic SQL clauses to avoid false warnings.
+- Ensured all SQL queries remain fully prepared and secure.
+- Improved SSL detection to recognize valid certificates even when the site still uses HTTP.
+- Added admin notice suggesting HTTPS activation when a valid SSL is detected.
+- Updated UI for clearer SSL and security headers status display.
+- Internal cleanup for plugin review and coding standards validation.
+
 = 1.0.10 =
 * Updated readme.txt
 

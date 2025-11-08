@@ -227,27 +227,51 @@ function volissam_hostname_matches_cert(string $host, array $parsed): bool
 }
 function volissam_has_valid_ssl(): bool
 {
-    if (! volissam_request_is_https()) return false;
-    if (volissam_is_localhost()) return false;
     $host = volissam_current_host();
     if ($host === '') return false;
-    $ctx  = @stream_context_create(['ssl' => [
-        'capture_peer_cert' => true,
-        'SNI_enabled' => true,
-        'peer_name' => $host,
-    ]]);
-    $conn = @stream_socket_client("ssl://" . $host . ":443", $errno, $errstr, 5, STREAM_CLIENT_CONNECT, $ctx);
-    if (! $conn) return true; // best-effort: request is HTTPS, do not block admin flow
-    $params = stream_context_get_params($conn);
-    if (empty($params['options']['ssl']['peer_certificate'])) return true;
-    $parsed = @openssl_x509_parse($params['options']['ssl']['peer_certificate']);
-    if (! $parsed) return true;
-    $now  = time();
-    $from = $parsed['validFrom_time_t'] ?? 0;
-    $to   = $parsed['validTo_time_t']   ?? 0;
-    if ($now < $from || $now > $to) return false;
-    return volissam_hostname_matches_cert($host, $parsed);
+    if (volissam_is_localhost()) return false;
+
+    // --- Étape 1 : si la requête actuelle est déjà HTTPS
+    if (volissam_request_is_https()) {
+        $ctx  = @stream_context_create(['ssl' => [
+            'capture_peer_cert' => true,
+            'SNI_enabled' => true,
+            'peer_name' => $host,
+        ]]);
+        $conn = @stream_socket_client("ssl://{$host}:443", $errno, $errstr, 5, STREAM_CLIENT_CONNECT, $ctx);
+        if (!$conn) return true; // best-effort
+        $params = stream_context_get_params($conn);
+        if (empty($params['options']['ssl']['peer_certificate'])) return true;
+        $parsed = @openssl_x509_parse($params['options']['ssl']['peer_certificate']);
+        if (!$parsed) return true;
+        $now  = time();
+        $from = $parsed['validFrom_time_t'] ?? 0;
+        $to   = $parsed['validTo_time_t'] ?? 0;
+        if ($now < $from || $now > $to) return false;
+        return volissam_hostname_matches_cert($host, $parsed);
+    }
+
+    // --- Étape 2 : le site est encore en HTTP, test HTTPS distant
+    $url = 'https://' . $host;
+    $response = wp_remote_get($url, [
+        'timeout'     => 5,
+        'redirection' => 2,
+        'sslverify'   => true, // on veut détecter un vrai certificat public
+    ]);
+
+    if (is_wp_error($response)) {
+        return false;
+    }
+
+    $code = wp_remote_retrieve_response_code($response);
+    if ($code >= 200 && $code < 400) {
+        // SSL répond, même si WP est encore en HTTP
+        return true;
+    }
+
+    return false;
 }
+
 
 // ======= SSL parsing helpers <<<<<
 
