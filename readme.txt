@@ -2,8 +2,8 @@
 Contributors: volixta
 Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
-Tested up to: 6.8
-Stable tag: 1.1.0
+Tested up to: 6.9
+Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -114,6 +114,9 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
+= 1.1.1 – 2025-12-07 =
+- Tested up to: 6.9
+
 = 1.1.0 – 2025-11-08 =
 - Improved code compliance: added PHPCS annotations for dynamic SQL clauses to avoid false warnings.
 - Ensured all SQL queries remain fully prepared and secure.
@@ -137,11 +140,14 @@ Only a few options in `wp_options`:
 ---
 
 == Upgrade Notice ==
+= 1.1.0 =
+This update improves SSL detection and coding standards compliance. No action required, but review the new HTTPS recommendation notice in the admin panel.
+
 = 1.0.10 =
-Minor update: Updated readme.txt.
+Minor update: updated readme.txt. No action needed.
 
 = 1.0.0 =
-Review headers configuration before applying. A backup of `.htaccess` is always created.
+Initial release. Review headers configuration before applying. A backup of `.htaccess` is always created.
 
 ---
 
