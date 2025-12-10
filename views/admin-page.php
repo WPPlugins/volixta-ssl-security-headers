@@ -275,6 +275,78 @@ $volissam_ms_sub = (is_multisite() && !is_main_site());
             </section>
 
             <section class="volissam-panel">
+                <h2><?php echo esc_html__('🔰 Security Hardening', 'volixta-ssl-security-headers'); ?></h2>
+
+                <?php $volissam_hard  = volissam_get_hardening_config(); ?>
+
+                <form method="post">
+                    <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                    <input type="hidden" name="volissam_action" value="save_hardening" />
+
+                    <table class="widefat striped">
+                        <tbody>
+                            <tr>
+                                <th>
+                                    <label for="volissam_secure_cookies">
+                                        <?php echo esc_html__('Secure & HttpOnly cookies', 'volixta-ssl-security-headers'); ?>
+                                    </label>
+                                </th>
+                                <td>
+                                    <input type="checkbox"
+                                        name="volissam_secure_cookies"
+                                        id="volissam_secure_cookies"
+                                        <?php checked($volissam_hard ['secure_cookies']); ?>>
+                                    <p class="description">
+                                        <?php echo esc_html__('Adds COOKIE_SECURE and COOKIE_HTTPONLY to wp-config.php for better session protection.', 'volixta-ssl-security-headers'); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <label for="volissam_no_indexing">
+                                        <?php echo esc_html__('Disable directory indexing', 'volixta-ssl-security-headers'); ?>
+                                    </label>
+                                </th>
+                                <td>
+                                    <input type="checkbox"
+                                        name="volissam_no_indexing"
+                                        id="volissam_no_indexing"
+                                        <?php checked($volissam_hard ['no_indexing']); ?>>
+                                    <p class="description">
+                                        <?php echo esc_html__('Writes “Options -Indexes” into .htaccess to prevent directory browsing.', 'volixta-ssl-security-headers'); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <label for="volissam_no_enum">
+                                        <?php echo esc_html__('Block user enumeration', 'volixta-ssl-security-headers'); ?>
+                                    </label>
+                                </th>
+                                <td>
+                                    <input type="checkbox"
+                                        name="volissam_no_enum"
+                                        id="volissam_no_enum"
+                                        <?php checked($volissam_hard ['no_enum']); ?>>
+                                    <p class="description">
+                                        <?php echo esc_html__('Blocks ?author=ID scans and hides /wp-json/wp/v2/users from visitors.', 'volixta-ssl-security-headers'); ?>
+                                    </p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <button class="button button-primary" type="submit">
+                        💾 <?php echo esc_html__('Save Hardening Settings', 'volixta-ssl-security-headers'); ?>
+                    </button>
+                </form>
+            </section>
+
+
+
+            <section class="volissam-panel">
                 <h2><?php echo esc_html__('Security Headers', 'volixta-ssl-security-headers'); ?></h2>
                 <p class="description">
                     <?php echo esc_html__('Apply or remove recommended security headers (HSTS, X-Frame-Options, etc.)', 'volixta-ssl-security-headers'); ?>

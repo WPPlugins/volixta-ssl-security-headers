@@ -55,6 +55,7 @@ function volissam_uninstall_delete_all_options_for_blog(): void
     delete_option('volissam_php_redirect_enabled');
     delete_option('volissam_headers_options');
     delete_option('volissam_mcf_last_scan');   // Mixed Content Fixer last scan
+    delete_option('volissam_hardening_options');
     // Transients used in admin UI
     delete_transient('volissam_flash_notice');
     delete_transient('volissam_last_error');
@@ -107,6 +108,7 @@ if (is_multisite()) {
     delete_site_option('volissam_php_redirect_enabled');
     delete_site_option('volissam_headers_options');
     delete_site_option('volissam_mcf_last_scan');
+    delete_site_option('volissam_hardening_options');
 } else {
     volissam_uninstall_delete_all_options_for_blog();
 }

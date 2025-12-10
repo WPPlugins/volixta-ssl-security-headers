@@ -3,32 +3,39 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add modern security headers, enable SSL/HTTPS, fix mixed content, and force 301 redirects. Fast and safe.
+Add modern security headers, enable SSL/HTTPS, fix mixed content, harden WordPress, and force 301 redirects. Fast and safe.
 
 == Description ==
 
 Is your WordPress site still serving pages over **HTTP** instead of **HTTPS**?  
 Do you see browser warnings like *"Not Secure"* even though you installed SSL?  
 Are you getting **mixed content errors** in Chrome or Firefox after enabling HTTPS?  
-Or is your Site Health report complaining about missing **security headers**?
+Is your Site Health report complaining about missing **security headers** or weak security settings?  
+Are bots scanning your site with **?author=1** to enumerate users?
 
 👉 **Volixta SSL & Security Headers fixes all of these in a few clicks.**
-Easily **activate SSL**, **force 301 redirects**, repair **mixed content**, and add recommended **WordPress security headers** like HSTS, CSP, and X-Frame-Options.
+
+Easily **activate SSL**, **force 301 redirects**, repair **mixed content**, enable **security hardening**, and apply recommended **WordPress security headers** like HSTS, CSP, and X-Frame-Options.
 
 ---
 
 ### 🔐 What does Volixta do?
+
 - **Activate SSL automatically**: safely update your WordPress `home` and `siteurl` to use `https://`.
 - **Force HTTPS with 301 redirect**: adds a safe `.htaccess` block on Apache/LiteSpeed, or falls back to a PHP redirect if needed.
 - **Fix mixed content**: scans your posts, postmeta, and options for `http://` links and replaces them with `https://` (serialization-safe).
-- **Apply modern HTTP Security Headers**: HSTS, Content-Security-Policy (`upgrade-insecure-requests`), X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP/COEP/CORP. All values are editable before applying.
-- **Nginx friendly**: when `.htaccess` is not available, Volixta shows ready-to-use Nginx snippets for redirects and headers.
-- **Site Health integration**: new tests for SSL validity, HTTPS redirect, and security headers presence.
+- **Apply modern HTTP Security Headers**: HSTS, Content-Security-Policy (`upgrade-insecure-requests`), X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP/COEP/CORP.
+- **Security hardening options**:
+  - ✔️ **Secure cookies**: add `COOKIE_SECURE` and `COOKIE_HTTPONLY` to protect authentication cookies  
+  - ✔️ **Disable directory indexing**: adds “Options -Indexes” to `.htaccess`  
+  - ✔️ **Block user enumeration**: blocks `?author=ID` scans and hides `/wp-json/wp/v2/users` from visitors  
+- **Nginx friendly**: when `.htaccess` is not available, Volixta shows ready-to-copy Nginx rules.
+- **Site Health integration**: checks for SSL, redirects, security headers, and hardening status.
 
 ---
 
@@ -114,6 +121,16 @@ Only a few options in `wp_options`:
 ---
 
 == Changelog ==
+= 1.1.2 – 2025-12-10 =
+- Added new Hardening module:
+  * Secure & HttpOnly cookies (adds COOKIE_SECURE and COOKIE_HTTPONLY to wp-config.php)
+  * Disable directory indexing by inserting “Options -Indexes” into .htaccess
+  * Block user enumeration (?author=ID and REST API `/wp/v2/users`)
+- Improved PHPCS compliance and sanitization for user enumeration blocking
+- Updated uninstall routine to remove new hardening options
+- UI enhancements for Security Hardening settings panel
+- Updated readme.txt
+
 = 1.1.1 – 2025-12-07 =
 - Tested up to: 6.9
 
@@ -140,6 +157,9 @@ Only a few options in `wp_options`:
 ---
 
 == Upgrade Notice ==
+= 1.1.2 =
+This update introduces new security hardening features (secure cookies, disable indexing, block user enumeration). Review the new Hardening panel and enable the protections you need.
+
 = 1.1.0 =
 This update improves SSL detection and coding standards compliance. No action required, but review the new HTTPS recommendation notice in the admin panel.
 
