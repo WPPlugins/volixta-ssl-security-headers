@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Volixta SSL & Security Headers
  * Description: Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), fix mixed content, file-permissions audit, — simple & safe.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Author: HELLO SITE LLC
  * Author URI: https://www.agence-hello-site.com/
  * Text Domain: volixta-ssl-security-headers
@@ -17,7 +17,7 @@
 
 if (! defined('ABSPATH')) exit;
 
-define('VOLISSAM_VERSION', '1.1.2');
+define('VOLISSAM_VERSION', '1.1.3');
 define('VOLISSAM_MARKER', 'Volixta Security Headers');
 define('VOLISSAM_REDIRECT_MARKER', 'Volixta HTTPS Redirect');
 define('VOLISSAM_OPT_PHP_REDIRECT', 'volissam_php_redirect_enabled');
@@ -27,8 +27,6 @@ define('VOLISSAM_BAK_KEEP', 2); // garder les 3 plus récents
 
 require_once plugin_dir_path(__FILE__) . 'includes/helpers.php';
 require_once plugin_dir_path(__FILE__) . 'includes/fs-helpers.php';
-require_once plugin_dir_path(__FILE__) . 'includes/security-hardening.php';
-
 
 
 // Load Mixed Content Fixer only in admin area.
@@ -207,7 +205,7 @@ add_action('send_headers', function () {
         // 🚫 Skip CSP upgrade if site not fully on HTTPS
         if ($name === 'Content-Security-Policy' && !$https) continue;
 
-        header($name . ': ' . $val, true);
+        header(sprintf('%s: %s', $name, $val), true);
     }
 }, 11);
 
@@ -549,15 +547,15 @@ function volissam_php_fallback_available(): array
  * ----------------------------- */
 if (! is_admin()) {
     add_action('template_redirect', function () {
+
         $enabled = (bool) get_option(VOLISSAM_OPT_PHP_REDIRECT, false);
         if (! $enabled) return;
         if (volissam_is_localhost()) return;
         if (volissam_request_is_https()) return;
 
         $host = volissam_current_host();
-
-        // nouveau :
         $uri  = volissam_server_value('REQUEST_URI');
+
         if ($uri === '') $uri = '/';
 
         if ($host) {
@@ -565,17 +563,14 @@ if (! is_admin()) {
             exit;
         }
     }, 0);
-    return;
 }
 
 /** -----------------------------
  * Admin assets (CSS/JS)
  * ----------------------------- */
 add_action('admin_enqueue_scripts', function () {
-    $screen = get_current_screen();
-    if (!$screen) {
-        return;
-    }
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen) return;
 
     // Load assets on all plugin pages (top-level + submenus)
     if (strpos($screen->id, 'volixta-ssl-security-headers') === false) {

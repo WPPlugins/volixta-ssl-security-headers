@@ -1,26 +1,25 @@
 === Volixta SSL & Security Headers ===
 Contributors: volixta
-Tags: security headers, mixed content, ssl, https
+Tags: security headers, ssl, https, mixed content, hsts, wordpress security
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add modern security headers, enable SSL/HTTPS, fix mixed content, harden WordPress, and force 301 redirects. Fast and safe.
+Add modern security headers, enable SSL/HTTPS, fix mixed content, and force 301 redirects for WordPress. Fast, safe, and easy to use.
 
 == Description ==
 
 Is your WordPress site still serving pages over **HTTP** instead of **HTTPS**?  
 Do you see browser warnings like *"Not Secure"* even though you installed SSL?  
 Are you getting **mixed content errors** in Chrome or Firefox after enabling HTTPS?  
-Is your Site Health report complaining about missing **security headers** or weak security settings?  
-Are bots scanning your site with **?author=1** to enumerate users?
+Is your Site Health report complaining about missing **security headers**?
 
 👉 **Volixta SSL & Security Headers fixes all of these in a few clicks.**
 
-Easily **activate SSL**, **force 301 redirects**, repair **mixed content**, enable **security hardening**, and apply recommended **WordPress security headers** like HSTS, CSP, and X-Frame-Options.
+Easily **activate SSL**, **force 301 redirects**, repair **mixed content**, and apply recommended **WordPress security headers** like HSTS, CSP, and X-Frame-Options.
 
 ---
 
@@ -30,97 +29,109 @@ Easily **activate SSL**, **force 301 redirects**, repair **mixed content**, enab
 - **Force HTTPS with 301 redirect**: adds a safe `.htaccess` block on Apache/LiteSpeed, or falls back to a PHP redirect if needed.
 - **Fix mixed content**: scans your posts, postmeta, and options for `http://` links and replaces them with `https://` (serialization-safe).
 - **Apply modern HTTP Security Headers**: HSTS, Content-Security-Policy (`upgrade-insecure-requests`), X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP/COEP/CORP.
-- **Security hardening options**:
-  - ✔️ **Secure cookies**: add `COOKIE_SECURE` and `COOKIE_HTTPONLY` to protect authentication cookies  
-  - ✔️ **Disable directory indexing**: adds “Options -Indexes” to `.htaccess`  
-  - ✔️ **Block user enumeration**: blocks `?author=ID` scans and hides `/wp-json/wp/v2/users` from visitors  
 - **Nginx friendly**: when `.htaccess` is not available, Volixta shows ready-to-copy Nginx rules.
-- **Site Health integration**: checks for SSL, redirects, security headers, and hardening status.
+- **Site Health integration**: checks for SSL, redirects, and security headers.
 
 ---
 
 ### ✅ Why choose Volixta?
-- **Safe by design**:  
-  Nothing is applied automatically. You choose what to enable. Each `.htaccess` write creates a timestamped backup.  
-- **Serialization-safe mixed content fixer**: no risk of breaking complex data in `postmeta` or `options`.  
-- **Admin-only**: no runtime overhead on the frontend (except optional PHP redirect).  
-- **Localhost aware**: detects local environments (`localhost`, `.local`, `.test`) and shows guided instructions with [mkcert](https://github.com/FiloSottile/mkcert).  
+
+- **Safe by design**  
+  Nothing is applied automatically. You choose what to enable. Each `.htaccess` modification creates a timestamped backup.
+
+- **Serialization-safe mixed content fixer**  
+  No risk of breaking complex serialized data in `postmeta` or `options`.
+
+- **Admin-only processing**  
+  Everything runs in the admin area. The frontend only uses the optional PHP redirect when required.
+
+- **Localhost aware**  
+  Detects local environments (`localhost`, `.local`, `.test`) and provides instructions for enabling trusted HTTPS locally with [mkcert](https://github.com/FiloSottile/mkcert).
 
 ---
 
 ### 🔎 Typical problems solved
-- *“How do I activate SSL in WordPress?”*  
-  → One click in Volixta updates your site to HTTPS safely.  
 
-- *“How do I force HTTPS with 301 redirects?”*  
-  → Volixta inserts a safe `.htaccess` 301 redirect or a PHP fallback.  
+**How do I activate SSL in WordPress?**  
+→ One click in Volixta updates your site to HTTPS safely.
 
-- *“My Site Health report says ‘No security headers detected’.”*  
-  → Apply missing **security headers** (HSTS, CSP, X-Frame-Options, Referrer-Policy, etc.) in one click.  
+**How do I force HTTPS with 301 redirects?**  
+→ Volixta inserts a safe `.htaccess` redirect or uses a PHP fallback.
 
-- *“How can I add WordPress security headers without editing code?”*  
-  → Use Volixta’s panel to configure and apply headers safely.  
+**My Site Health report says “No security headers detected”.**  
+→ Apply modern **security headers** in one click.
 
-- *“After enabling SSL, my site still shows mixed content errors.”*  
-  → Run the Mixed Content Scan + Fixer to repair unsafe links automatically.  
+**How can I add WordPress security headers without editing code?**  
+→ Configure and apply headers from the plugin interface.
 
-- *“I’m on Nginx, so .htaccess doesn’t work.”*  
-  → Copy/paste the Nginx-ready snippets Volixta provides for HTTPS redirects and headers.  
+**After enabling SSL, my site still shows mixed content errors.**  
+→ Run the Mixed Content Scan + Fixer.
+
+**I'm on Nginx, so .htaccess doesn't work.**  
+→ Volixta provides ready-to-copy Nginx configuration snippets.
 
 ---
 
 == Installation ==
-1. Upload to `/wp-content/plugins/` or install directly from the directory.
+
+1. Upload to `/wp-content/plugins/` or install from the WordPress plugin directory.
 2. Activate the plugin.
 3. Open **Volixta SSL & Security** in the admin menu.
 4. With a valid SSL certificate:
-   - Click **Activate SSL** (updates WP URLs to `https://`).
-   - Click **Enable HTTPS Redirect** (tries `.htaccess`, otherwise PHP fallback).
-   - Click **Apply Security Headers** (safe `.htaccess` block with backup).
+   - Click **Activate SSL** to update WordPress URLs to HTTPS.
+   - Click **Enable HTTPS Redirect** to force HTTPS.
+   - Click **Apply Security Headers**.
 
 ---
 
 == Frequently Asked Questions ==
 
-= How do I activate SSL in WordPress? =  
-Open Volixta → click **Activate SSL**. The plugin updates your WordPress and Site URL to use HTTPS, then you can force **301 redirects** to ensure all traffic goes over SSL.  
+= How do I activate SSL in WordPress? =
+Open Volixta → click **Activate SSL**. The plugin updates your WordPress and Site URL to HTTPS.
 
-= How do I add security headers in WordPress? =  
-Go to Volixta → Security Headers panel → select headers (HSTS, CSP, X-Frame-Options, Referrer-Policy, etc.) → click Apply. Volixta safely writes headers to `.htaccess` or provides Nginx snippets.
+= How do I add security headers in WordPress? =
+Go to the **Security Headers** panel and click **Apply Security Headers**.
 
 = Does it modify .htaccess? =
-Yes, but only when you click an action. Blocks are wrapped clearly:  
-- `# BEGIN Volixta HTTPS Redirect`  
-- `# END Volixta HTTPS Redirect`  
-A backup `.htaccess.bak-YYYYMMDD-HHMMSS` is created each time.
+Yes, but only when you trigger an action manually. Blocks are clearly wrapped:
+
+- `# BEGIN Volixta HTTPS Redirect`
+- `# END Volixta HTTPS Redirect`
+
+Each change creates a backup file.
 
 = Will it work on Nginx? =
-Yes. `.htaccess` is Apache/LiteSpeed only, but Volixta shows ready-to-copy Nginx snippets for redirects and headers. The HTTPS redirect can also use PHP fallback.
+Yes. Volixta shows Nginx configuration snippets for redirects and headers.
 
 = Does it slow down my site? =
-No. Everything runs only in the admin panel. On the frontend, only the optional PHP redirect adds minimal overhead.
+No. Everything runs only in the admin panel. On the frontend, only the optional PHP redirect runs when enabled.
 
 = Can I use it locally? =
-Yes. Local environments are auto-detected. Volixta shows a “Local HTTPS” section with instructions to set up a trusted certificate using `mkcert`.  
-No `.htaccess` or redirects are applied on localhost.
+Yes. Local environments are detected automatically and instructions are provided to enable HTTPS with mkcert.
 
 = Where are settings stored? =
-Only a few options in `wp_options`:
-- Headers configuration  
-- PHP redirect flag  
-- Last mixed-content scan result  
+Only minimal configuration is stored in `wp_options`:
+- headers configuration
+- redirect flag
+- mixed content scan results
 
 ---
 
 == Screenshots ==
+
 1. Dashboard showing SSL, redirect, headers, and server checks
-2. One-click SSL activation and HTTPS redirect (301)
-3. Mixed Content scan + fixer with serialization-safe DB replace
-4. Security headers panel with custom header configuration
+2. One-click SSL activation and HTTPS redirect
+3. Mixed content scan and fixer
+4. Security headers configuration panel
 
 ---
 
 == Changelog ==
+
+= 1.1.3 – 2026-03-09 =
+Removed the Security Hardening module that modified `wp-config.php` to improve stability and compatibility.  
+These features will be included in the upcoming **Volixta Security Suite** plugin.
+
 = 1.1.2 – 2025-12-10 =
 - Added new Hardening module:
   * Secure & HttpOnly cookies (adds COOKIE_SECURE and COOKIE_HTTPONLY to wp-config.php)
@@ -131,62 +142,47 @@ Only a few options in `wp_options`:
 - UI enhancements for Security Hardening settings panel
 - Updated readme.txt
 
-= 1.1.1 – 2025-12-07 =
-- Tested up to: 6.9
+= 1.1.1 =
+Tested up to WordPress 6.9.
 
-= 1.1.0 – 2025-11-08 =
-- Improved code compliance: added PHPCS annotations for dynamic SQL clauses to avoid false warnings.
-- Ensured all SQL queries remain fully prepared and secure.
-- Improved SSL detection to recognize valid certificates even when the site still uses HTTP.
-- Added admin notice suggesting HTTPS activation when a valid SSL is detected.
-- Updated UI for clearer SSL and security headers status display.
-- Internal cleanup for plugin review and coding standards validation.
+= 1.1.0 =
+Improved SSL detection and code compliance.
 
 = 1.0.10 =
-* Updated readme.txt
+Updated readme.
 
 = 1.0.0 =
-* Initial public release
-* SSL activation, HTTPS redirect (301)
-* Security headers with editable values
-* Mixed content scanner & fixer
-* Nginx snippets for headers/redirects
-* Site Health checks
-* Automatic `.htaccess` backups
+Initial release.
 
 ---
 
 == Upgrade Notice ==
-= 1.1.2 =
-This update introduces new security hardening features (secure cookies, disable indexing, block user enumeration). Review the new Hardening panel and enable the protections you need.
 
-= 1.1.0 =
-This update improves SSL detection and coding standards compliance. No action required, but review the new HTTPS recommendation notice in the admin panel.
-
-= 1.0.10 =
-Minor update: updated readme.txt. No action needed.
-
-= 1.0.0 =
-Initial release. Review headers configuration before applying. A backup of `.htaccess` is always created.
+= 1.1.3 =
+The Security Hardening module has been removed to improve stability and compatibility.  
+Those features will be included in the upcoming **Volixta Security Suite** plugin.
 
 ---
 
 == Privacy ==
-This plugin does not collect, store, or transmit personal data. Only saves minimal config in `wp_options`.
+
+This plugin does not collect, store, or transmit personal data.
 
 ---
 
 == Localization ==
+
 Text domain: `volixta-ssl-security-headers`  
-Load path: `/languages` (WP.org language packs auto-loaded)
+Load path: `/languages`
 
 ---
 
 == What’s Next ==
 
-If you like this plugin, then consider checking out our other plugins:
+If you like this plugin, check out our other tools:
 
-- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com)  
-  Manage unlimited staff, services, clients, payments, and locations in one powerful system.  
+- **VOLIXTA Booking – WordPress Booking Plugin**  
+  https://volixta.com
 
-- [VOLIXTA Security Suite – Advanced WordPress Security Made Simple](https://volixta.com/volixta-security-suite)
+- **VOLIXTA Security Suite – Advanced WordPress Security Tools**  
+  https://volixta.com/volixta-security-suite
