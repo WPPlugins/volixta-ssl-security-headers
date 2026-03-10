@@ -1,9 +1,9 @@
 === Volixta SSL & Security Headers ===
 Contributors: volixta
-Tags: security headers, ssl, https, mixed content, hsts, wordpress security
+Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -128,9 +128,11 @@ Only minimal configuration is stored in `wp_options`:
 
 == Changelog ==
 
+= 1.1.4 – 2026-03-11 =
+* Updated readme.txt
+
 = 1.1.3 – 2026-03-09 =
-Removed the Security Hardening module that modified `wp-config.php` to improve stability and compatibility.  
-These features will be included in the upcoming **Volixta Security Suite** plugin.
+- Removed the Security Hardening module to improve stability and compatibility.  
 
 = 1.1.2 – 2025-12-10 =
 - Added new Hardening module:
@@ -181,8 +183,7 @@ Load path: `/languages`
 
 If you like this plugin, check out our other tools:
 
-- **VOLIXTA Booking – WordPress Booking Plugin**  
-  https://volixta.com
+- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com)  
+  Manage unlimited staff, services, clients, payments, and locations in one powerful system.  
 
-- **VOLIXTA Security Suite – Advanced WordPress Security Tools**  
-  https://volixta.com/volixta-security-suite
+- [VOLIXTA Security Suite – Advanced WordPress Security Made Simple](https://volixta.com/volixta-security-suite)
