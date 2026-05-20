@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Volixta SSL & Security Headers
  * Description: Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), fix mixed content, file-permissions audit, — simple & safe.
- * Version: 1.1.4
+ * Version: 1.1.5
  * Author: HELLO SITE LLC
  * Author URI: https://www.agence-hello-site.com/
  * Text Domain: volixta-ssl-security-headers
@@ -11,13 +11,13 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 5.8
- * Tested up to: 6.9
+ * Tested up to: 7.0
  * Requires PHP: 7.4
  */
 
 if (! defined('ABSPATH')) exit;
 
-define('VOLISSAM_VERSION', '1.1.4');
+define('VOLISSAM_VERSION', '1.1.5');
 define('VOLISSAM_MARKER', 'Volixta Security Headers');
 define('VOLISSAM_REDIRECT_MARKER', 'Volixta HTTPS Redirect');
 define('VOLISSAM_OPT_PHP_REDIRECT', 'volissam_php_redirect_enabled');
@@ -55,7 +55,7 @@ function volissam_get_ssl_info(): ?array
         'capture_peer_cert' => true,
         'SNI_enabled'       => true,
         'peer_name'         => $host,
-        'verify_peer'       => false, // we only inspect; not verifying here
+        'verify_peer'       => false,
         'verify_peer_name'  => false,
     ]]);
 
