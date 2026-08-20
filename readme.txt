@@ -2,8 +2,8 @@
 Contributors: volixta
 Tags: security headers, mixed content, ssl, https
 Requires at least: 5.8
-Tested up to: 7.0
-Stable tag: 1.1.5
+Tested up to: 7.1
+Stable tag: 1.1.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -127,6 +127,9 @@ Only minimal configuration is stored in `wp_options`:
 ---
 
 == Changelog ==
+
+= 1.1.6 – 2026-08-20 =
+* Tested up to WordPress 7.1
 
 = 1.1.5 – 2026-05-21 =
 * Tested up to WordPress 7.0
