@@ -1,115 +1,2322 @@
-/* Panels */
-.volissam-wrap .volissam-panel {
+.volissam-wrap{--vs-accent:#6263d8;--vs-accent-soft:#f0f0ff;--vs-text:#2f3542;--vs-muted:#7c8492;--vs-border:#e7e9ef;--vs-bg:#f7f8fb;--vs-danger:#c63e45;--vs-success:#21864a;--vs-warning:#d5962b;margin:0 0 0 -20px;background:var(--vs-bg);min-height:calc(100vh - 32px);color:var(--vs-text);font-size:13px}.volissam-wrap *{box-sizing:border-box}.volissam-shell{max-width:1360px;margin:0 auto;padding:30px 28px 56px}.volissam-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:18px}.volissam-kicker{display:block;color:var(--vs-accent);font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.volissam-header h1{margin:4px 0 5px!important;padding:0!important;font-size:30px!important;line-height:1.1!important;color:#272d38!important;font-weight:700!important}.volissam-header p{margin:0;color:var(--vs-muted);font-size:14px}.volissam-header-status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.volissam-pill{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border:1px solid var(--vs-border);border-radius:999px;background:#fff;color:#626a78;font-size:12px;font-weight:700;white-space:nowrap}.volissam-pill i{width:8px;height:8px;border-radius:999px;background:#aab0ba}.volissam-pill.is-on i{background:#35a863}.volissam-pill.is-warn i{background:#d5962b}.volissam-tabs{display:flex;gap:5px;padding:5px;border:1px solid var(--vs-border);border-radius:12px;background:#fff;box-shadow:0 3px 14px rgba(35,43,67,.035);margin-bottom:18px;overflow:auto}.volissam-tabs button{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 15px;border-radius:8px;color:#737b89;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}.volissam-tabs button:hover,.volissam-tabs button:focus{background:#f7f7fb;color:#404755;box-shadow:none;outline:none}.volissam-tabs button.is-active{background:var(--vs-accent-soft);color:#5153c7}.volissam-wrap .notice{margin:0 0 14px;padding:10px 13px;border:1px solid var(--vs-border);border-left-width:3px;border-radius:10px;background:#fff;box-shadow:none}.volissam-wrap .notice p{margin:.25em 0}.volissam-wrap .notice-success{border-left-color:#35a863}.volissam-wrap .notice-warning{border-left-color:#d5962b}.volissam-wrap .notice-error{border-left-color:#c63e45}.volissam-wrap .notice-info{border-left-color:#6263d8}.volissam-panel{scroll-margin-top:42px;background:#fff;border:1px solid var(--vs-border);padding:18px;margin-top:14px;border-radius:13px;box-shadow:0 3px 14px rgba(35,43,67,.035);overflow:hidden}.volissam-panel>h2{margin:0 0 5px!important;padding:0!important;font-size:17px!important;line-height:1.35!important;color:#323945!important}.volissam-panel>h2+.description{margin-top:2px}.volissam-panel>p.description,.volissam-wrap .description{color:#858d9a;font-size:12px;line-height:1.5}.volissam-overview-panel{margin-top:0;padding:0;border:0}.volissam-status,.volissam-wrap table.widefat{border:1px solid #eceef2!important;border-radius:10px;border-collapse:separate!important;border-spacing:0!important;box-shadow:none!important;overflow:hidden;background:#fff}.volissam-wrap table.widefat th,.volissam-wrap table.widefat td{padding:10px 12px;border:0;border-bottom:1px solid #f0f1f4;background:#fff;vertical-align:middle;font-size:12px}.volissam-wrap table.widefat tr:last-child th,.volissam-wrap table.widefat tr:last-child td{border-bottom:0}.volissam-wrap table.widefat thead th{background:#fafbfc;color:#7c8490;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.volissam-wrap table.striped>tbody>:nth-child(odd){background:#fff}.volissam-wrap table.striped>tbody>:nth-child(odd) td,.volissam-wrap table.striped>tbody>:nth-child(odd) th{background:#fbfcfd}.volissam-status th{width:260px;color:#606977;font-weight:700}.volissam-status code,.volissam-wrap code{padding:2px 6px;border-radius:6px;background:#f3f4f7;color:#565d69;font-size:11px}.volissam-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.volissam-actions{display:inline-flex;align-items:center;gap:8px;margin:8px 0}.volissam-wrap .button,.volissam-wrap .button-secondary,.volissam-wrap .button-primary{min-height:36px;padding:0 13px;border-radius:9px!important;font-size:12px!important;font-weight:750!important;line-height:34px!important;box-shadow:none!important;transition:background .15s,border-color .15s,color .15s,transform .15s}.volissam-wrap .button-primary{border-color:var(--vs-accent)!important;background:var(--vs-accent)!important;color:#fff!important}.volissam-wrap .button-primary:hover,.volissam-wrap .button-primary:focus{border-color:#5557cb!important;background:#5557cb!important;color:#fff!important}.volissam-wrap .button-secondary,.volissam-wrap .button:not(.button-primary){border-color:#dfe2e8!important;background:#fff!important;color:#606977!important}.volissam-wrap .button-secondary:hover,.volissam-wrap .button:not(.button-primary):hover{border-color:#cfd3da!important;background:#f9fafb!important;color:#424956!important}.volissam-wrap .button[disabled],.volissam-wrap .button:disabled{opacity:.5!important;cursor:not-allowed!important}.volissam-wrap .button:focus-visible{outline:2px solid var(--vs-accent)!important;outline-offset:2px!important}.volissam-danger-check+.button,.volissam-wrap .volissam-confirm[data-confirm*="delete" i]{border-color:#efcfd2!important;background:#fff6f6!important;color:#ad323a!important}.volissam-note{color:#858d9a;font-size:11px;line-height:1.45}.volissam-warning{margin:10px 0;padding:10px 12px;border:1px solid #f0dfad;border-radius:9px;background:#fff9ea;color:#8a6622;font-size:11px;line-height:1.5}.volissam-acme-security-note,.volissam-info-box{margin-top:14px;padding:12px 14px;border:1px solid #eceef2;border-radius:10px;background:#fafbfd;color:#59616e;line-height:1.5}.volissam-info-box strong,.volissam-acme-security-note strong{color:#3f4652}.volissam-acme-status{margin-top:14px}.volissam-acme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.volissam-field{min-width:0}.volissam-field-full{grid-column:1/-1}.volissam-field>label{display:block;margin-bottom:6px;color:#444b56;font-size:12px;font-weight:750}.volissam-field input[type=text],.volissam-field input[type=email],.volissam-field input[type=password],.volissam-field select,.volissam-headers-form input[type=text]{width:100%;max-width:none;min-height:38px;border:1px solid #dfe2e8!important;border-radius:9px!important;padding:7px 10px!important;box-shadow:none!important;background:#fff;color:#343b46}.volissam-field input:focus,.volissam-field select:focus,.volissam-headers-form input[type=text]:focus{border-color:#b8b9f1!important;box-shadow:0 0 0 3px rgba(98,99,216,.09)!important;outline:0!important}.volissam-check-row{display:inline-flex!important;align-items:flex-start;gap:9px;color:#555d69;font-size:12px;font-weight:650}.volissam-check-row input[type=checkbox],.volissam-headers-form input[type=checkbox]{width:18px;height:18px;margin:0!important;border:1px solid #ccd1d9;border-radius:5px;box-shadow:none}.volissam-check-row input[type=checkbox]:checked,.volissam-headers-form input[type=checkbox]:checked{border-color:var(--vs-accent);background:var(--vs-accent)}.volissam-check-row input[type=checkbox]:checked:before,.volissam-headers-form input[type=checkbox]:checked:before{filter:brightness(0) invert(1)}.volissam-acme-details{margin-top:16px;border:1px solid #e8eaf0;border-radius:10px;padding:0 14px 14px;background:#fbfcfd}.volissam-acme-details>summary{cursor:pointer;font-weight:750;padding:12px 0;color:#535b67}.volissam-acme-terms{margin-top:16px;padding:12px 14px;border:1px solid #dedeff;border-left:3px solid var(--vs-accent);border-radius:10px;background:#f7f7ff;color:#5b5c84}.volissam-acme-actions{margin-top:14px}.volissam-muted{opacity:.72}.volissam-acme-form[aria-busy=true]{opacity:.75}.volissam-headers-form .volissam-header-value{width:100%;max-width:800px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.volissam-headers-form .button{margin-top:14px}.volissam-panel ul{color:#69717e;font-size:12px;line-height:1.55}.volissam-panel a:not(.button){color:#5b5dcc;text-decoration:none}.volissam-panel a:not(.button):hover{text-decoration:underline}.volissam-wrap hr{border:0;border-top:1px solid #f0f1f4;margin:16px 0}.volissam-wrap input[type=radio]{accent-color:var(--vs-accent)}
+@media(max-width:1000px){.volissam-header{flex-direction:column}.volissam-header-status{justify-content:flex-start}.volissam-acme-grid{grid-template-columns:1fr}.volissam-field-full{grid-column:auto}}
+@media(max-width:782px){.volissam-wrap{margin-left:-10px}.volissam-shell{padding:22px 14px 40px}.volissam-header h1{font-size:26px!important}.volissam-tabs{margin-left:-2px;margin-right:-2px}.volissam-panel{padding:14px}.volissam-wrap .volissam-panel{overflow-x:auto}.volissam-wrap table.widefat{table-layout:auto;min-width:560px}.volissam-wrap table.widefat th,.volissam-wrap table.widefat td{word-break:break-word;white-space:normal}.volissam-status th{width:42%}.volissam-status code{word-break:break-all}.volissam-row,.volissam-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}.volissam-actions .button,.volissam-actions input[type=submit]{width:100%;text-align:center}.volissam-headers-form .volissam-header-value{max-width:100%}.volissam-note{display:block}.volissam-acme-actions .button{width:100%}}
+@media(max-width:480px){.volissam-shell{padding-left:10px;padding-right:10px}.volissam-header-status{width:100%}.volissam-pill{flex:1;justify-content:center}.volissam-status th{width:48%}.volissam-panel{padding:12px;border-radius:11px}.volissam-tabs button{padding:0 12px;font-size:12px}}
+
+.volissam-tabs button{border:0;background:transparent;cursor:pointer;font-family:inherit;gap:8px}.volissam-tabs button:disabled{opacity:.38;cursor:not-allowed;background:transparent!important;color:#8c93a0!important}.volissam-tab-icon{display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center}.volissam-tab-icon svg{width:17px;height:17px;fill:currentColor}.volissam-tab-screen[hidden]{display:none!important}.volissam-tab-screen{animation:volissamFade .16s ease}.volissam-screen-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin:3px 2px 16px}.volissam-screen-heading h2{margin:3px 0 4px!important;padding:0!important;font-size:22px!important;line-height:1.2!important;color:#2d3340!important;font-weight:700!important}.volissam-screen-heading p{margin:0;max-width:760px;color:var(--vs-muted);font-size:13px;line-height:1.55}.volissam-screen-kicker{display:block;color:var(--vs-accent);font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.volissam-card-grid{display:grid;gap:14px}.volissam-card-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.volissam-card-grid>.volissam-panel{margin-top:0;height:100%}.volissam-card-stack>.volissam-panel:first-child{margin-top:0}.volissam-tab-screen>.volissam-panel:first-of-type{margin-top:0}.volissam-tab-screen .notice{margin-bottom:12px}@keyframes volissamFade{from{opacity:.55;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media(max-width:1050px){.volissam-card-grid-2{grid-template-columns:1fr}}
+@media(max-width:782px){.volissam-screen-heading{margin-bottom:12px}.volissam-screen-heading h2{font-size:20px!important}.volissam-tabs button{min-width:max-content}}
+
+/* 1.3.1 — SSL workspace hierarchy */
+.volissam-subtabs{display:flex;align-items:center;gap:4px;margin:-4px 0 16px;padding:4px;border-bottom:1px solid var(--vs-border);overflow-x:auto}.volissam-subtabs button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:0;border-radius:8px;background:transparent;color:#7a8290;font:700 12px/1 inherit;white-space:nowrap;cursor:pointer}.volissam-subtabs button:hover,.volissam-subtabs button:focus{background:#f5f6fa;color:#454c58;outline:0}.volissam-subtabs button.is-active{background:#fff;color:#5153c7;box-shadow:0 1px 4px rgba(35,43,67,.06)}.volissam-subtabs button.is-active:after{content:"";position:absolute;left:12px;right:12px;bottom:-5px;height:2px;border-radius:2px;background:var(--vs-accent)}.volissam-subtabs button:disabled{opacity:.38;cursor:not-allowed}.volissam-subtab-pane[hidden]{display:none!important}.volissam-tab-screen-secondary{animation:none}.volissam-tab-screen-secondary>.volissam-subtab-pane>.volissam-panel{margin-top:0}.volissam-section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:15px}.volissam-section-title h2{margin:2px 0 4px!important;padding:0!important;font-size:18px!important;line-height:1.3!important;color:#303743!important}.volissam-section-title .description{margin:0!important;max-width:760px}.volissam-mini-kicker{display:block;color:#8c93a0;font-size:9px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.volissam-state-badge,.volissam-step-state{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;border:1px solid #e4e7ec;border-radius:999px;background:#f8f9fb;color:#6d7582;font-size:10px;font-weight:800;white-space:nowrap}.volissam-state-badge.is-success,.volissam-step-state.is-success{border-color:#cde9d7;background:#f1fbf5;color:#247446}.volissam-state-badge.is-warning,.volissam-step-state.is-warning{border-color:#f0dfad;background:#fff9ea;color:#8a6622}.volissam-setup-steps{display:grid;gap:10px}.volissam-setup-step{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:13px;padding:14px;border:1px solid #e9ebf0;border-radius:11px;background:#fff}.volissam-setup-step.is-current{border-color:#d9daf8;background:#fbfbff}.volissam-setup-step.is-complete{border-color:#dcefe3;background:#fbfefc}.volissam-setup-step.is-disabled{opacity:.55;background:#fafbfc}.volissam-step-index{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:#f0f1f5;color:#6b7280;font-size:12px;font-weight:800}.volissam-setup-step.is-current .volissam-step-index{background:var(--vs-accent-soft);color:#5153c7}.volissam-setup-step.is-complete .volissam-step-index{background:#eaf8ef;color:#247446}.volissam-setup-step strong{display:block;color:#3b424e;font-size:12px}.volissam-setup-step p{margin:3px 0 0;color:#858d9a;font-size:11px;line-height:1.45}.volissam-setup-step .volissam-actions{margin:0;justify-self:end}.volissam-compact-action{margin-left:6px!important}.volissam-help-details{margin-top:13px;border-top:1px solid #eef0f3}.volissam-help-details>summary{cursor:pointer;padding:12px 2px 0;color:#626a78;font-size:11px;font-weight:750}.volissam-help-content{padding:4px 2px 0;color:#7c8490;font-size:11px;line-height:1.5}.volissam-help-content p{margin:7px 0 0}.volissam-action-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.volissam-action-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:142px;padding:15px;border:1px solid #e9ebf0;border-radius:11px;background:#fbfcfd}.volissam-action-card strong{color:#3d4450;font-size:12px}.volissam-action-card p{margin:4px 0 0;color:#858d9a;font-size:11px;line-height:1.5}.volissam-action-card .volissam-actions{margin:0}.volissam-acme-panel> .volissam-acme-security-note:first-of-type{margin-top:0}
+@media(max-width:782px){.volissam-subtabs{margin-bottom:12px}.volissam-section-title{flex-direction:column;align-items:flex-start}.volissam-setup-step{grid-template-columns:34px minmax(0,1fr)}.volissam-setup-step>.volissam-step-state,.volissam-setup-step>.volissam-actions{grid-column:2;justify-self:start}.volissam-action-cards{grid-template-columns:1fr}.volissam-compact-action{margin-left:0!important}}
+
+/* 1.3.2 — Guided Setup Wizard */
+.volissam-wizard-heading{margin-bottom:16px}.volissam-wizard-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}.volissam-wizard-choice{appearance:none;width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;padding:14px 15px;border:1px solid #e5e8ee;border-radius:13px;background:#fff;box-shadow:0 1px 2px rgba(20,24,40,.03);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}.volissam-wizard-choice:hover{border-color:#d2d5f5;box-shadow:0 5px 18px rgba(62,64,120,.07);transform:translateY(-1px)}.volissam-wizard-choice.is-primary{border-color:#dfe0fb}.volissam-choice-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#f0f0ff;color:#6263d8}.volissam-choice-icon svg{width:21px;height:21px;fill:currentColor}.volissam-wizard-choice strong{display:block;font-size:13px;color:#343a45}.volissam-wizard-choice small{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:#848c99}.volissam-choice-state{font-size:10px;font-weight:800;letter-spacing:.02em;padding:5px 8px;border-radius:999px;color:#717987;background:#f1f3f6}.volissam-choice-state.is-progress{background:#f0f0ff;color:#5456c7}.volissam-choice-state.is-success{background:#eaf8ef;color:#247446}
+.volissam-wizard-panel{padding:0!important;overflow:hidden}.volissam-wizard-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:13px 18px;border-bottom:1px solid #eceef2;background:#fbfcfd}.volissam-progress-node{position:relative;display:flex;align-items:center;gap:7px;color:#a0a6b1;font-size:10px;font-weight:750;white-space:nowrap}.volissam-progress-node:not(:last-child):after{content:"";height:1px;background:#e5e7ec;position:absolute;left:calc(100% - 12px);right:10px;top:50%}.volissam-progress-icon{position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f0f2f5;color:#8d95a2;font-size:10px;font-weight:850}.volissam-progress-node.is-current{color:#5255c7}.volissam-progress-node.is-current .volissam-progress-icon{background:#6263d8;color:#fff;box-shadow:0 0 0 4px #eeeeff}.volissam-progress-node.is-complete{color:#3e7f5a}.volissam-progress-node.is-complete .volissam-progress-icon{background:#e8f7ed;color:#247446}.volissam-progress-node.is-complete:after{background:#cfe9d8}
+.volissam-wizard-current{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:21px 22px}.volissam-wizard-symbol{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#f0f0ff;color:#6263d8;font-size:17px;font-weight:850}.volissam-wizard-symbol.is-success{background:#eaf8ef;color:#247446}.volissam-wizard-symbol.is-info{background:#eef6ff;color:#2b6fa8}.volissam-wizard-copy h3{margin:3px 0 5px;font-size:17px;line-height:1.25;color:#343a45}.volissam-wizard-copy p{margin:0;max-width:720px;color:#7e8794;font-size:11.5px;line-height:1.55}.volissam-text-button{appearance:none;border:0;background:none;padding:0;margin-top:7px;color:#5a5ccf;font-size:11px;font-weight:750;cursor:pointer}.volissam-text-button:hover{text-decoration:underline}.volissam-hosting-install-guide{grid-column:2/-1;margin-top:2px;padding:14px;border:1px solid #e9ebf0;border-radius:11px;background:#fbfcfd}.volissam-hosting-guide-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:11px}.volissam-hosting-guide-head strong{font-size:12px;color:#3d4450}.volissam-hosting-guide-head span{font-size:10px;font-weight:750;color:#777f8d}.volissam-mini-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.volissam-mini-steps>div{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #eceef2;border-radius:9px;background:#fff}.volissam-mini-steps b{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f0f0ff;color:#5b5dcc;font-size:9px}.volissam-mini-steps strong,.volissam-mini-steps small{display:block}.volissam-mini-steps strong{font-size:10.5px;color:#444b57}.volissam-mini-steps small{margin-top:2px;color:#89919e;font-size:9.5px;line-height:1.4}.volissam-wizard-actions{display:flex;gap:8px;align-items:center;margin-top:11px}.volissam-wizard-actions .volissam-actions{margin:0}.volissam-technical-details{margin-top:14px;border:1px solid #e7e9ee;border-radius:12px;background:#fff;overflow:hidden}.volissam-technical-details>summary{cursor:pointer;padding:13px 16px;font-size:11px;font-weight:800;color:#616a78;list-style:none}.volissam-technical-details>summary::-webkit-details-marker{display:none}.volissam-technical-details>summary:after{content:"+";float:right;color:#969daa;font-size:14px}.volissam-technical-details[open]>summary:after{content:"–"}.volissam-technical-details-body{padding:0 14px 14px}.volissam-technical-details-body .volissam-panel{margin:0}
+@media(max-width:900px){.volissam-wizard-progress{grid-template-columns:repeat(5,auto);overflow-x:auto}.volissam-progress-node>span:last-child{display:none}.volissam-progress-node:not(:last-child):after{display:none}.volissam-mini-steps{grid-template-columns:1fr}}
+@media(max-width:782px){.volissam-wizard-choice-grid{grid-template-columns:1fr}.volissam-wizard-current{grid-template-columns:44px minmax(0,1fr)}.volissam-wizard-current>.button,.volissam-wizard-current>.volissam-actions{grid-column:2;justify-self:start}.volissam-wizard-symbol{width:42px;height:42px;border-radius:12px}.volissam-hosting-install-guide{grid-column:1/-1}.volissam-hosting-guide-head{align-items:flex-start;flex-direction:column}.volissam-wizard-actions{align-items:stretch;flex-direction:column}.volissam-wizard-actions .button{width:100%;text-align:center}}
+
+/* Security Headers workspace */
+.volissam-security-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid #dedfff;border-radius:14px;background:linear-gradient(135deg,#f8f8ff 0%,#fff 72%);box-shadow:0 3px 14px rgba(35,43,67,.035)}
+.volissam-security-hero-icon{display:flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:48px;border-radius:13px;background:var(--vs-accent-soft);color:var(--vs-accent)}
+.volissam-security-hero-icon svg{width:25px;height:25px;fill:currentColor}
+.volissam-security-hero-copy{min-width:0;flex:1}.volissam-security-hero-copy h3{margin:2px 0 4px;font-size:17px;line-height:1.3;color:#303642}.volissam-security-hero-copy p{margin:0;max-width:720px;color:var(--vs-muted);font-size:12px;line-height:1.5}
+.volissam-security-hero-actions{margin-left:auto;flex:0 0 auto}.volissam-security-hero-actions .volissam-actions{margin:0}.volissam-security-applied{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #cce9d7;border-radius:999px;background:#f3fbf6;color:#237843;font-size:12px;font-weight:750}.volissam-security-applied i{width:8px;height:8px;border-radius:50%;background:#35a863}
+.volissam-security-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}.volissam-security-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--vs-border);border-radius:11px;background:#fff}.volissam-security-stat span{color:var(--vs-muted);font-size:11px;font-weight:650}.volissam-security-stat strong{color:#424956;font-size:12px}.volissam-security-stat strong.is-good{color:var(--vs-success)}.volissam-security-stat strong.is-attention{color:#ad7b1f}
+.volissam-security-tabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:14px;border:1px solid var(--vs-border);border-radius:10px;background:#fff}.volissam-security-tabs button{border:0;background:transparent;min-height:32px;padding:0 13px;border-radius:7px;color:#727b89;font-size:12px;font-weight:750;cursor:pointer}.volissam-security-tabs button:hover{background:#f7f7fb;color:#4c5360}.volissam-security-tabs button.is-active{background:var(--vs-accent-soft);color:#5153c7}.volissam-security-view[hidden]{display:none!important}.volissam-security-view{animation:volissamFade .16s ease}
+.volissam-security-group-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.volissam-security-group-card{display:flex;gap:12px;min-width:0;padding:15px;border:1px solid var(--vs-border);border-radius:12px;background:#fff;box-shadow:0 3px 14px rgba(35,43,67,.025)}.volissam-security-group-icon{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#f5f5fb;color:#6263d8}.volissam-security-group-icon svg{width:19px;height:19px;fill:currentColor}.volissam-security-group-copy{min-width:0;flex:1}.volissam-security-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.volissam-security-group-title h3{margin:0;color:#353c48;font-size:13px;line-height:1.35}.volissam-security-group-title>span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 7px;border-radius:999px;background:#f3f4f7;color:#707887;font-size:10px;font-weight:800}.volissam-security-group-copy>p{margin:5px 0 10px;color:var(--vs-muted);font-size:11px;line-height:1.45}.volissam-security-chip-row{display:flex;flex-wrap:wrap;gap:5px}.volissam-security-chip{display:inline-flex;max-width:100%;padding:4px 7px;border:1px solid #eceef2;border-radius:6px;background:#fafbfc;color:#747d8b;font:600 9px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.volissam-security-chip.is-on:before{content:"";width:6px;height:6px;margin:2px 5px 0 0;border-radius:50%;background:#35a863;flex:0 0 auto}.volissam-security-chip.is-off{opacity:.55}.volissam-security-chip.is-off:before{content:"";width:6px;height:6px;margin:2px 5px 0 0;border-radius:50%;background:#b9bec7;flex:0 0 auto}
+.volissam-compat-panel{margin-top:12px}.volissam-section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.volissam-section-title h2{margin:2px 0 4px!important;padding:0!important;font-size:16px!important;color:#323945!important}.volissam-section-title .description{margin:0;max-width:760px}.volissam-compat-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.volissam-compat-list>div{padding:10px 11px;border:1px solid #eef0f3;border-radius:9px;background:#fbfcfd}.volissam-compat-list strong{display:block;margin-bottom:3px;color:#49515d;font-size:11px}.volissam-compat-list span{display:block;color:#858d9a;font-size:10px;line-height:1.4}.volissam-remove-protection{background:#fffdfd}.volissam-remove-protection .volissam-actions{margin:0}
+.volissam-header-editor{margin-top:14px;border:1px solid #eceef2;border-radius:11px;overflow:hidden;background:#fff}.volissam-header-editor-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;padding:11px 12px;border-bottom:1px solid #f0f1f4}.volissam-header-editor-row:last-child{border-bottom:0}.volissam-header-editor-row:hover{background:#fcfcfe}.volissam-header-toggle{position:relative;display:block;width:34px;height:20px;margin-top:2px}.volissam-header-toggle input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important}.volissam-header-toggle span{display:block;width:34px;height:20px;border-radius:999px;background:#d9dde4;cursor:pointer;transition:.15s}.volissam-header-toggle span:after{content:"";display:block;width:16px;height:16px;margin:2px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(30,35,45,.2);transition:.15s}.volissam-header-toggle input:checked+span{background:var(--vs-accent)}.volissam-header-toggle input:checked+span:after{transform:translateX(14px)}.volissam-header-toggle input:focus-visible+span{outline:2px solid #b8b9f1;outline-offset:2px}.volissam-header-editor-copy{min-width:0}.volissam-header-editor-copy code{display:inline-block;margin:0 0 7px;font-size:10px}.volissam-header-editor-copy .volissam-header-value{width:100%;min-height:34px!important;padding:5px 9px!important;font-size:11px!important}.volissam-advanced-actions{display:flex;align-items:center;gap:12px;margin-top:13px}.volissam-headers-form .volissam-advanced-actions .button{margin-top:0}.volissam-reapply-form{margin:10px 0 0}.volissam-reset-panel{margin-top:12px!important}
+@media(max-width:1000px){.volissam-security-group-grid,.volissam-compat-list{grid-template-columns:1fr}.volissam-security-stats{grid-template-columns:1fr}.volissam-security-group-card{padding:13px}}
+@media(max-width:782px){.volissam-security-hero{align-items:flex-start;flex-wrap:wrap;padding:15px}.volissam-security-hero-actions{width:100%;margin-left:64px}.volissam-security-hero-actions .button{width:100%}.volissam-security-tabs{display:flex;width:100%}.volissam-security-tabs button{flex:1}.volissam-section-title{flex-direction:column}.volissam-section-title>.button,.volissam-section-title>.volissam-actions{width:100%}.volissam-advanced-actions{align-items:stretch;flex-direction:column}.volissam-header-editor-row{grid-template-columns:36px minmax(0,1fr)}}
+
+
+/* 1.3.5 — beginner-first guided setup */
+.volissam-onboarding-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:4px 2px 18px}.volissam-onboarding-hero-copy{max-width:720px}.volissam-onboarding-hero h2{margin:4px 0 7px;font-size:25px;line-height:1.15;letter-spacing:-.025em;color:#303640}.volissam-onboarding-hero p{margin:0;max-width:680px;font-size:12px;line-height:1.6;color:#7f8794}.volissam-advanced-link{appearance:none;border:0;background:transparent;color:#6263d8;font-size:11px;font-weight:750;cursor:pointer;padding:8px 0;white-space:nowrap}.volissam-advanced-link:hover{text-decoration:underline}
+.volissam-setup-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.volissam-setup-goal{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 13px;border:1px solid #e6e8ee;border-radius:12px;background:#fff;text-align:left;color:inherit}.volissam-setup-goal.is-clickable{appearance:none;width:100%;cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease}.volissam-setup-goal.is-clickable:hover{border-color:#d7d9f6;box-shadow:0 4px 15px rgba(62,64,120,.06)}.volissam-setup-goal-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#f1f1ff;color:#6263d8}.volissam-setup-goal-icon svg{width:19px;height:19px;fill:currentColor}.volissam-setup-goal strong,.volissam-setup-goal small{display:block}.volissam-setup-goal strong{font-size:12px;color:#3c4350}.volissam-setup-goal small{margin-top:2px;font-size:10px;line-height:1.4;color:#8a929e}.volissam-goal-state{padding:4px 7px;border-radius:999px;background:#f2f3f6;color:#7f8794;font-size:9px;font-weight:800}.volissam-setup-goal.is-complete .volissam-goal-state{background:#eaf8ef;color:#28744a}.volissam-setup-goal.is-complete .volissam-setup-goal-icon{background:#eaf8ef;color:#28744a}
+.volissam-onboarding-card{overflow:hidden;border:1px solid #e5e8ee;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(24,30,44,.025)}.volissam-onboarding-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fafbfc;border-bottom:1px solid #eceef2}.volissam-onboarding-progress-item{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;color:#9aa1ac;font-size:10px}.volissam-onboarding-progress-item:not(:last-child):after{content:"";position:absolute;right:-1px;top:11px;bottom:11px;width:1px;background:#eceef2}.volissam-onboarding-progress-item>span{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#eff1f4;color:#8e96a2;font-size:9px;font-weight:850}.volissam-onboarding-progress-item strong{font-size:10px;font-weight:800}.volissam-onboarding-progress-item.is-current{color:#5658ca}.volissam-onboarding-progress-item.is-current>span{background:#6263d8;color:#fff;box-shadow:0 0 0 4px #f0f0ff}.volissam-onboarding-progress-item.is-complete{color:#347b50}.volissam-onboarding-progress-item.is-complete>span{background:#e8f7ed;color:#28744a}
+.volissam-onboarding-action{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:17px;align-items:center;padding:24px}.volissam-action-icon{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:#f0f0ff;color:#5c5ed0;font-size:17px;font-weight:850}.volissam-action-icon.is-success{background:#eaf8ef;color:#28744a}.volissam-action-icon.is-info{background:#eef6ff;color:#2c6fa7}.volissam-action-copy h3{margin:3px 0 6px;font-size:18px;line-height:1.25;color:#343a45}.volissam-action-copy p{margin:0;max-width:690px;font-size:11.5px;line-height:1.6;color:#7f8794}.volissam-inline-checks{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:10px;color:#9299a4;font-size:10px;font-weight:700}.volissam-inline-checks .is-success{color:#347b50}.volissam-onboarding-action .button-hero{min-height:38px;padding:0 17px!important;white-space:nowrap}.volissam-beginner-hosting-guide{grid-column:2/-1;margin-top:2px;padding:14px;border:1px solid #e8eaf0;border-radius:11px;background:#fbfcfd}.volissam-beginner-hosting-head{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:11px}.volissam-beginner-hosting-head strong{display:block;margin-top:2px;font-size:12px;color:#3d4450}.volissam-plain-link{font-size:10px;font-weight:750;color:#5a5ccf;text-decoration:none}.volissam-plain-link:hover{text-decoration:underline}.volissam-beginner-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.volissam-beginner-steps>div{display:flex;gap:8px;align-items:flex-start;padding:9px;border:1px solid #eceef2;border-radius:9px;background:#fff}.volissam-beginner-steps>div>span{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f0f0ff;color:#595bca;font-size:9px;font-weight:850}.volissam-beginner-steps strong,.volissam-beginner-steps small{display:block}.volissam-beginner-steps strong{font-size:10px;color:#444b57}.volissam-beginner-steps small{margin-top:2px;font-size:9px;line-height:1.4;color:#8a929e}
+@media(max-width:950px){.volissam-beginner-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.volissam-onboarding-action{grid-template-columns:50px minmax(0,1fr)}.volissam-onboarding-action>.button,.volissam-onboarding-action>.volissam-actions{grid-column:2;justify-self:start}}
+@media(max-width:782px){.volissam-onboarding-hero{display:block}.volissam-advanced-link{margin-top:8px}.volissam-setup-goals{grid-template-columns:1fr}.volissam-onboarding-progress-item strong{display:none}.volissam-onboarding-action{grid-template-columns:42px minmax(0,1fr);padding:18px 15px}.volissam-action-icon{width:42px;height:42px;border-radius:12px}.volissam-beginner-hosting-guide{grid-column:1/-1}.volissam-beginner-hosting-head{align-items:flex-start;flex-direction:column}.volissam-beginner-steps{grid-template-columns:1fr}.volissam-onboarding-action>.button,.volissam-onboarding-action>.volissam-actions{grid-column:1/-1;width:100%;justify-self:stretch}.volissam-onboarding-action>.button,.volissam-onboarding-action>.volissam-actions .button{width:100%;text-align:center}}
+
+/* 1.3.6 — refined security headers UX */
+.volissam-security-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 16px}.volissam-security-stat{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;justify-content:initial;gap:11px;min-height:72px;padding:13px 14px}.volissam-security-stat-icon{display:grid!important;place-items:center;width:38px;height:38px;border-radius:10px;background:#f3f4fb;color:#6263d8}.volissam-security-stat-icon svg{width:19px;height:19px;fill:currentColor}.volissam-security-stat-copy{min-width:0}.volissam-security-stat-copy>span{display:block;margin-bottom:4px;color:#858d9a;font-size:10px;font-weight:750;letter-spacing:.01em}.volissam-security-stat-copy>strong{display:block;font-size:13px;line-height:1.25}.volissam-security-stat.is-good-card .volissam-security-stat-icon{background:#eaf8ef;color:#28744a}.volissam-security-stat.is-attention-card .volissam-security-stat-icon{background:#fff7e8;color:#b5791f}
+.volissam-security-next-action{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:13px;margin:0 0 16px;padding:13px 14px;border:1px solid #f0dfbd;border-radius:11px;background:#fffaf0}.volissam-security-next-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#fff0ce;color:#ad741e}.volissam-security-next-icon svg{width:19px;height:19px;fill:currentColor}.volissam-security-next-action strong{display:block;color:#5b4a2e;font-size:12px}.volissam-security-next-action p{margin:3px 0 0;color:#8c7655;font-size:10.5px;line-height:1.45}.volissam-security-next-action .volissam-actions{margin:0}
+.volissam-security-tabs{display:flex;width:max-content;max-width:100%;gap:5px;padding:4px;margin-bottom:14px}.volissam-security-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:34px}.volissam-security-tabs button svg{width:15px;height:15px;fill:currentColor;opacity:.85}.volissam-security-tabs button.is-active svg{opacity:1}
+.volissam-security-group-grid{grid-template-columns:1fr;gap:10px}.volissam-security-group-card{align-items:flex-start;padding:15px 16px}.volissam-security-group-copy>p{max-width:760px;margin-bottom:12px}.volissam-security-friendly-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.volissam-security-friendly-item{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:9px 10px;border:1px solid #eceef2;border-radius:9px;background:#fbfcfd}.volissam-security-friendly-check{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#e9f7ee;color:#2d7a4b;font-size:11px;font-weight:900}.volissam-security-friendly-item.is-off{opacity:.62}.volissam-security-friendly-item.is-off .volissam-security-friendly-check{background:#f0f1f3;color:#8f97a2}.volissam-security-friendly-item strong{display:block;color:#444c58;font-size:10.5px;line-height:1.35}.volissam-security-friendly-item small{display:block;margin-top:2px;color:#8a929e;font-size:9.5px;line-height:1.4}.volissam-security-friendly-item code{display:inline-block;margin-top:5px;padding:2px 5px!important;background:#f3f4f7!important;color:#747c88!important;font-size:8.5px!important}
+@media(max-width:1000px){.volissam-security-friendly-list{grid-template-columns:1fr}}
+@media(max-width:782px){.volissam-security-next-action{grid-template-columns:40px minmax(0,1fr)}.volissam-security-next-action .volissam-actions{grid-column:1/-1;width:100%}.volissam-security-next-action .button{width:100%}.volissam-security-tabs{width:100%}.volissam-security-tabs button{flex:1}.volissam-security-stat{min-height:66px}.volissam-security-friendly-item{padding:9px}}
+
+/* v1.3.7: compact optional control-panel credentials */
+.volissam-panel-credentials>summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.volissam-panel-credentials>summary small{display:inline-flex;padding:3px 8px;border-radius:999px;background:#f1f2f6;color:#7a8290;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+.volissam-panel-credentials-body{padding-top:14px}
+.volissam-panel-credentials-form [data-volissam-panel-fields][hidden]{display:none!important}
+
+/* 1.3.8 readability + SSL subtab/files UX */
+.volissam-wrap{font-size:14.5px}
+.volissam-header p,.volissam-screen-heading p{font-size:14px;line-height:1.65}
+.volissam-panel>p.description,.volissam-wrap .description{font-size:13px;line-height:1.6}
+.volissam-panel>h2{font-size:19px!important}
+.volissam-section-title h2{font-size:19px}
+.volissam-mini-kicker,.volissam-screen-kicker{font-size:11px}
+.volissam-wrap .button{font-size:13px!important}
+.volissam-wrap input[type=text],.volissam-wrap input[type=password],.volissam-wrap input[type=url],.volissam-wrap select,.volissam-wrap textarea{font-size:13.5px!important}
+.volissam-subtabs-iconic button{display:inline-flex!important;align-items:center;gap:8px;font-size:13.5px!important;padding:0 14px!important;min-height:40px!important}
+.volissam-subtabs-iconic button svg{width:17px;height:17px;fill:currentColor;flex:0 0 auto}
+.volissam-onboarding-hero p{font-size:13.5px}.volissam-setup-goal strong{font-size:13px}.volissam-setup-goal small{font-size:11.5px}.volissam-onboarding-progress-item,.volissam-onboarding-progress-item strong{font-size:11.5px}.volissam-action-copy p{font-size:13px}.volissam-inline-checks{font-size:11.5px}.volissam-beginner-steps strong{font-size:11.5px}.volissam-beginner-steps small{font-size:10.5px}
+.volissam-security-stat-copy>span{font-size:11.5px}.volissam-security-stat-copy>strong{font-size:14px}.volissam-security-next-action strong{font-size:13px}.volissam-security-next-action p{font-size:11.5px}.volissam-security-friendly-item strong{font-size:12px}.volissam-security-friendly-item small{font-size:10.5px}.volissam-security-friendly-item code{font-size:9.5px!important}
+.volissam-files-intro{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start;margin:16px 0;padding:15px 16px;border:1px solid #e3e4fa;border-radius:12px;background:#f8f8ff}.volissam-files-intro-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ececff;color:#5d5fce}.volissam-files-intro-icon svg{width:23px;height:23px;fill:currentColor}.volissam-files-intro strong{display:block;font-size:14px;color:#3c4350}.volissam-files-intro p{margin:4px 0 0;color:#737c89;font-size:12.5px;line-height:1.6}
+.volissam-file-steps{display:grid;gap:12px}.volissam-file-step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:15px;padding:17px;border:1px solid #e8eaf0;border-radius:13px;background:#fff}.volissam-file-step-icon{position:relative;display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:#f1f1ff;color:#5d5fce}.volissam-file-step-icon svg{width:24px;height:24px;fill:currentColor}.volissam-file-step-icon>span{position:absolute;right:-5px;top:-5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#6263d8;color:#fff;font-size:10px;font-weight:850;border:3px solid #fff}.volissam-file-step-kicker{display:block;margin-bottom:3px;color:#7678d6;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.08em}.volissam-file-step h3{margin:0 0 5px;font-size:16px;line-height:1.3;color:#353c47}.volissam-file-step p{margin:0 0 12px;color:#737c89;font-size:12.5px;line-height:1.6}.volissam-path-box{padding:11px 12px;border:1px solid #e8eaf0;border-radius:10px;background:#fafbfc}.volissam-path-box span,.volissam-path-relationship>div>span{display:block;margin-bottom:5px;color:#858d9a;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.045em}.volissam-path-box code,.volissam-path-relationship code{display:block;max-width:100%;padding:0!important;background:transparent!important;color:#444c58!important;font-size:11.5px!important;line-height:1.5;white-space:normal;overflow-wrap:anywhere}.volissam-path-state{display:flex;align-items:center;gap:7px;margin-top:8px;color:#727b88;font-size:11.5px;font-weight:700}.volissam-path-state svg{width:16px;height:16px;fill:currentColor}.volissam-path-state.is-good{color:#28744a}.volissam-path-state.is-warning{color:#a56c16}.volissam-file-warning{display:flex;align-items:flex-start;gap:8px;margin-top:10px;color:#936723;font-size:11.5px;line-height:1.5}.volissam-file-warning svg{width:17px;height:17px;fill:currentColor;flex:0 0 auto;margin-top:1px}.volissam-button-icon{width:16px;height:16px;fill:currentColor;vertical-align:-3px;margin-right:6px}.volissam-muted-action{display:inline-block;padding:8px 10px;border-radius:8px;background:#f5f6f8;color:#8b939f;font-size:11.5px}.volissam-path-relationship{display:grid;gap:7px}.volissam-path-relationship>div{padding:10px 12px;border:1px solid #e8eaf0;border-radius:10px;background:#fafbfc}.volissam-path-arrow{text-align:center;color:#a3a9b3;font-size:16px;line-height:1}.volissam-danger-details{margin-top:14px;border:1px solid #eceef2;border-radius:11px;background:#fff}.volissam-danger-details>summary{cursor:pointer;padding:12px 14px;color:#7a5660;font-size:12.5px;font-weight:750}.volissam-danger-details>div{padding:0 14px 14px;border-top:1px solid #f0f1f4}.volissam-danger-details p{color:#858d9a;font-size:11.5px;line-height:1.55}.volissam-staging-note{margin-top:14px!important}
+@media(max-width:782px){.volissam-wrap{font-size:14px}.volissam-subtabs-iconic button{font-size:13px!important}.volissam-file-step{grid-template-columns:1fr}.volissam-file-step-icon{width:48px;height:48px}.volissam-files-intro{grid-template-columns:40px minmax(0,1fr)}.volissam-files-intro-icon{width:40px;height:40px}}
+
+/* 1.3.9 — Guided Mixed Content workflow */
+.volissam-mixed-guide{overflow:hidden}
+.volissam-mixed-flow{display:flex;align-items:center;gap:10px;margin:22px 0 18px;padding:12px;border:1px solid #e7e9f0;border-radius:12px;background:#fafbfe}
+.volissam-mixed-step{display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:9px 10px;border-radius:9px;color:#7b8190;background:transparent}
+.volissam-mixed-step.is-active{color:#25283a;background:#fff;box-shadow:0 1px 2px rgba(18,24,40,.05)}
+.volissam-mixed-step-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:0 0 32px;background:#eef0f5;color:#7c8290}
+.volissam-mixed-step.is-active .volissam-mixed-step-icon{background:#eeeeff;color:#6263d8}
+.volissam-mixed-step-icon svg{width:17px;height:17px;fill:currentColor}
+.volissam-mixed-step small{display:block;font-size:12px;line-height:1.2;color:#8c92a1;margin-bottom:2px}
+.volissam-mixed-step strong{display:block;font-size:14px;line-height:1.3}
+.volissam-mixed-connector{color:#aeb3bf;font-size:18px;line-height:1}
+.volissam-mixed-state{display:flex;gap:16px;padding:20px;border-radius:13px;border:1px solid #e4e7ee;margin-top:16px;background:#fff}
+.volissam-mixed-state-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#f0f1f5;color:#6c7280}
+.volissam-mixed-state-icon svg{width:22px;height:22px;fill:currentColor}
+.volissam-mixed-state h3{font-size:18px;line-height:1.35;margin:0 0 6px;color:#202335}
+.volissam-mixed-state p{font-size:14px;line-height:1.65;margin:0 0 14px;color:#626979;max-width:760px}
+.volissam-mixed-state.is-success{border-color:#d8eadf;background:#fbfefc}
+.volissam-mixed-state.is-success .volissam-mixed-state-icon{background:#e9f7ee;color:#2f7d50}
+.volissam-mixed-state.is-warning{border-color:#ece3c6;background:#fffdf8}
+.volissam-mixed-state.is-warning .volissam-mixed-state-icon{background:#fff4cf;color:#98700b}
+.volissam-mixed-state-main{min-width:0;flex:1}
+.volissam-mixed-counts{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:10px;max-width:560px;margin:14px 0 16px}
+.volissam-mixed-counts span{display:flex;align-items:baseline;gap:7px;padding:11px 12px;border:1px solid #e5e7ed;border-radius:10px;background:#fff;font-size:13px;color:#707685}
+.volissam-mixed-counts strong{font-size:18px;color:#272a3b}
+.volissam-mixed-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.volissam-mixed-actions .volissam-actions{margin:0}
+@media (max-width:782px){
+  .volissam-mixed-flow{align-items:stretch;flex-direction:column}
+  .volissam-mixed-connector{display:none}
+  .volissam-mixed-step{width:auto}
+  .volissam-mixed-state{padding:16px}
+  .volissam-mixed-counts{grid-template-columns:1fr}
+}
+
+/* 1.4.0 — Runtime Mixed Content Fixer */
+.volissam-mcf-db-cleanup { margin-top: 18px; }
+.volissam-inline-status { display:flex; gap:10px; align-items:center; padding:12px 14px; margin:10px 0 14px; border:1px solid #dfe3ea; border-radius:10px; background:#fff; }
+.volissam-inline-status strong { font-size:14px; }
+.volissam-inline-status span { font-size:14px; color:#5f6673; }
+.volissam-inline-status.is-success { border-color:#bfe3cc; background:#f5fbf7; }
+
+/* 1.4.1 — Progressive Deep Mixed Content Scan */
+.volissam-deep-scan{margin-top:18px;padding:18px;border:1px solid #e5e7ef;border-radius:13px;background:#fff}
+.volissam-deep-head{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start}.volissam-deep-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#eeeeff;color:#6263d8}.volissam-deep-icon svg{width:23px;height:23px;fill:currentColor}.volissam-deep-head h3{margin:2px 0 5px;font-size:18px;color:#282d38}.volissam-deep-head p{margin:0;color:#6f7784;font-size:13.5px;line-height:1.6;max-width:820px}
+.volissam-deep-progress{margin-top:17px;padding:14px;border:1px solid #e9eaf0;border-radius:11px;background:#fafbfe}.volissam-deep-progress-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px;color:#4e5562;font-size:12.5px}.volissam-deep-progress-top strong{font-size:13px;color:#353b47}.volissam-deep-bar{height:8px;overflow:hidden;border-radius:99px;background:#e9eaf2}.volissam-deep-bar span{display:block;height:100%;border-radius:inherit;background:#6263d8;transition:width .2s ease}.volissam-deep-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:9px;color:#9298a3;font-size:10.5px;font-weight:700;text-align:center}
+.volissam-deep-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.volissam-deep-summary{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:9px;margin-top:16px}.volissam-deep-stat{padding:11px 12px;border:1px solid #e7e9ef;border-radius:10px;background:#fafbfc}.volissam-deep-stat span{display:block;color:#848b97;font-size:10.5px;font-weight:750}.volissam-deep-stat strong{display:block;margin-top:3px;color:#303642;font-size:18px}
+.volissam-deep-empty{margin-top:12px;padding:15px;border:1px solid #cfe7d8;border-radius:11px;background:#f7fcf8}.volissam-deep-empty strong{color:#28764a;font-size:14px}.volissam-deep-empty p{margin:4px 0 0;color:#68756d;font-size:12.5px;line-height:1.55}.volissam-deep-results-title{display:flex;flex-direction:column;gap:3px;margin:17px 0 9px}.volissam-deep-results-title strong{font-size:14px;color:#343945}.volissam-deep-results-title span{font-size:11.5px;color:#7e8592}
+.volissam-deep-issue-list{display:grid;gap:9px}.volissam-deep-issue{padding:13px 14px;border:1px solid #e4e6ed;border-left-width:4px;border-radius:10px;background:#fff}.volissam-deep-issue.is-upgradeable{border-left-color:#d29a26}.volissam-deep-issue.is-blocked{border-left-color:#cf5b64}.volissam-deep-issue-top{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:7px}.volissam-deep-badge{display:inline-flex;padding:3px 7px;border-radius:999px;background:#fff2cf;color:#8c6819;font-size:9.5px;font-weight:850;text-transform:uppercase;letter-spacing:.04em}.volissam-deep-issue.is-blocked .volissam-deep-badge{background:#fff0f1;color:#a64c54}.volissam-deep-source-type{color:#9399a3;font-size:10px;text-transform:capitalize}.volissam-deep-url{display:block;max-width:100%;padding:7px 9px!important;border-radius:7px;background:#f6f7f9!important;color:#4d5460!important;font-size:11px!important;white-space:normal;overflow-wrap:anywhere}.volissam-deep-source{display:flex;align-items:flex-start;gap:8px;margin-top:7px;font-size:11px}.volissam-deep-source>span{min-width:76px;color:#959ba5}.volissam-deep-source strong,.volissam-deep-source a,.volissam-deep-source code{color:#4c5360;font-size:11px!important;overflow-wrap:anywhere}
+@media(max-width:782px){.volissam-deep-summary{grid-template-columns:repeat(2,1fr)}.volissam-deep-stages{grid-template-columns:1fr;display:none}.volissam-deep-head{grid-template-columns:40px minmax(0,1fr)}.volissam-deep-icon{width:40px;height:40px}}
+
+/* 1.4.2 — contextual Deep Scan fixes */
+.volissam-deep-issue-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid #eef0f4}.volissam-deep-fix-hint{color:#7e8592;font-size:11.5px;line-height:1.45}.volissam-deep-manual-note{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff7f7;color:#8e5960;font-size:11.5px;line-height:1.5}
+
+
+/* 1.4.7 Mixed Content icon polish */
+.volissam-icon-button{display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
+.volissam-button-icon{width:17px;height:17px;display:inline-grid;place-items:center;flex:0 0 17px}
+.volissam-button-icon svg{width:17px;height:17px;display:block;fill:currentColor}
+.volissam-deep-stat{display:flex;align-items:center;gap:11px;min-height:56px}
+.volissam-deep-stat-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:9px;background:#eeeeff;color:#6263d8}
+.volissam-deep-stat-icon.is-issues{background:#fff4e5;color:#a96d16}
+.volissam-deep-stat-icon svg{width:17px;height:17px;fill:currentColor}
+.volissam-deep-stat-copy{min-width:0}
+.volissam-deep-stat-copy span{display:block;color:#777f8d;font-size:12px;font-weight:700;line-height:1.25}
+.volissam-deep-stat-copy strong{display:block;margin-top:3px;color:#2c3140;font-size:19px;line-height:1.1}
+.volissam-status-with-icon{align-items:flex-start}
+.volissam-inline-status-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:9px;background:#e9f7ee;color:#2f7d50}
+.volissam-inline-status-icon svg{width:18px;height:18px;fill:currentColor}
+.volissam-inline-status-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.volissam-inline-status-copy strong{font-size:14px;line-height:1.35}
+.volissam-inline-status-copy>span{font-size:13px;line-height:1.45;color:#5f6673}
+@media(max-width:782px){.volissam-deep-stat{min-height:52px}.volissam-button-icon{width:16px;height:16px;flex-basis:16px}.volissam-button-icon svg{width:16px;height:16px}}
+
+/* 1.4.8 Certificate beginner UX */
+.volissam-certificate-guide{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:16px;margin:4px 0 16px;padding:18px;border:1px solid #e8eaf0;border-radius:14px;background:#fbfcfe}.volissam-certificate-guide.is-live{border-color:#d9ecdf;background:#f8fdf9}.volissam-certificate-guide.is-ready{border-color:#dedffa;background:#fbfbff}.volissam-certificate-guide-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:13px;background:#eef0f5;color:#6263d8}.volissam-certificate-guide.is-live .volissam-certificate-guide-icon{background:#eaf8ef;color:#247446}.volissam-certificate-guide-icon svg{width:27px;height:27px;fill:currentColor}.volissam-certificate-eyebrow{display:block;margin-bottom:3px;color:#858d9a;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.volissam-certificate-guide h3{margin:0 0 5px;font-size:20px;line-height:1.25;color:#303743}.volissam-certificate-guide p{margin:0;max-width:720px;color:#737b88;font-size:14px;line-height:1.55}.volissam-certificate-guide-action .volissam-actions{margin:0}.volissam-certificate-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}.volissam-certificate-steps article{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 26px;gap:11px;align-items:start;padding:14px;border:1px solid #e9ebf0;border-radius:12px;background:#fff}.volissam-certificate-steps article.is-current{border-color:#d8daf8;background:#fbfbff}.volissam-certificate-steps article.is-complete{border-color:#dbeee2;background:#fbfefc}.volissam-certificate-step-icon{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#f1f2f6;color:#707887}.volissam-certificate-steps article.is-current .volissam-certificate-step-icon{background:#efeffd;color:#6263d8}.volissam-certificate-steps article.is-complete .volissam-certificate-step-icon{background:#eaf8ef;color:#247446}.volissam-certificate-step-icon svg{width:20px;height:20px;fill:currentColor}.volissam-certificate-steps small{display:block;color:#969daa;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.volissam-certificate-steps strong{display:block;margin-top:2px;color:#3a424e;font-size:14px}.volissam-certificate-steps p{margin:4px 0 0;color:#7f8794;font-size:12.5px;line-height:1.45}.volissam-certificate-step-state{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#f1f2f5;color:#7d8490;font-size:11px;font-weight:900}.volissam-certificate-steps article.is-complete .volissam-certificate-step-state{background:#dff3e6;color:#247446}.volissam-certificate-steps article.is-current .volissam-certificate-step-state{background:#e9e9fb;color:#5658c9}.volissam-certificate-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 14px}.volissam-certificate-summary>div{padding:12px 13px;border:1px solid #eceef2;border-radius:10px;background:#fafbfc}.volissam-certificate-summary span,.volissam-certificate-summary small{display:block}.volissam-certificate-summary span{color:#8b929d;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.volissam-certificate-summary strong{display:block;margin:3px 0;color:#3b424e;font-size:14px;overflow-wrap:anywhere}.volissam-certificate-summary strong.is-good{color:#247446}.volissam-certificate-summary strong.is-warn{color:#9a6b17}.volissam-certificate-summary small{color:#9198a3;font-size:11px;line-height:1.4;overflow-wrap:anywhere}.volissam-certificate-next{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:13px;align-items:center;margin:0 0 14px;padding:14px;border:1px solid #e2e3f8;border-radius:12px;background:#fbfbff}.volissam-certificate-next-icon{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#efeffd;color:#6263d8}.volissam-certificate-next-icon svg{width:21px;height:21px;fill:currentColor}.volissam-certificate-next strong{display:block;color:#3b424e;font-size:14px}.volissam-certificate-next p{margin:4px 0 0;color:#737c89;font-size:12.5px;line-height:1.5}.volissam-certificate-next-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.volissam-certificate-technical{margin-top:14px;border:1px solid #e8eaf0;border-radius:12px;background:#fff;overflow:hidden}.volissam-certificate-technical>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;cursor:pointer;color:#525a67;font-size:13px;font-weight:800}.volissam-certificate-technical>summary span{display:flex;align-items:center;gap:8px}.volissam-certificate-technical>summary svg{width:17px;height:17px;fill:#737b88}.volissam-certificate-technical>summary small{color:#9299a4;font-size:10px;text-transform:uppercase;letter-spacing:.06em}.volissam-certificate-technical-body{padding:0 15px 15px;border-top:1px solid #eef0f3}.volissam-certificate-technical-body>.volissam-acme-security-note{margin-top:15px}
+@media(max-width:960px){.volissam-certificate-guide{grid-template-columns:52px minmax(0,1fr)}.volissam-certificate-guide-action{grid-column:2}.volissam-certificate-steps{grid-template-columns:1fr}.volissam-certificate-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.volissam-certificate-next{grid-template-columns:42px minmax(0,1fr)}.volissam-certificate-next-actions{grid-column:2;justify-content:flex-start}}
+@media(max-width:600px){.volissam-certificate-guide{grid-template-columns:1fr}.volissam-certificate-guide-icon{width:46px;height:46px}.volissam-certificate-guide-action{grid-column:1}.volissam-certificate-guide-action .button{width:100%;justify-content:center}.volissam-certificate-summary{grid-template-columns:1fr}.volissam-certificate-next{grid-template-columns:1fr}.volissam-certificate-next-actions{grid-column:1}.volissam-certificate-next-actions .button{width:100%;justify-content:center}}
+
+/* 1.4.9 — Deep scan metric icon alignment */
+.volissam-deep-stat .volissam-deep-stat-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  padding:0;
+  margin:0;
+  border-radius:9px;
+  background:#eeeeff;
+  color:#6263d8;
+  font-size:0;
+  line-height:0;
+}
+.volissam-deep-stat .volissam-deep-stat-icon.is-issues{
+  background:#fff4e5;
+  color:#a96d16;
+}
+.volissam-deep-stat .volissam-deep-stat-icon svg{
+  display:block;
+  width:17px;
+  height:17px;
+  margin:0;
+  flex:0 0 17px;
+  fill:currentColor;
+}
+
+/* v1.5.0: make advanced certificate controls discoverable without overwhelming beginners */
+.volissam-certificate-technical{margin-top:16px;border:1px solid #dedffa;border-radius:14px;background:linear-gradient(180deg,#fcfcff 0%,#f8f8ff 100%);box-shadow:0 3px 12px rgba(67,68,140,.045);overflow:hidden}
+.volissam-certificate-technical>summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:13px;padding:15px 16px;cursor:pointer;list-style:none;color:#4a5260}
+.volissam-certificate-technical>summary::-webkit-details-marker{display:none}
+.volissam-certificate-technical>summary:hover{background:#f7f7ff}
+.volissam-certificate-technical>summary:focus-visible{outline:2px solid var(--vs-accent);outline-offset:-2px}
+.volissam-certificate-technical-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:42px;height:42px;border-radius:11px;background:#eeeeff;color:#5f61d1}
+.volissam-certificate-technical-icon svg{display:block;width:21px!important;height:21px!important;fill:currentColor!important}
+.volissam-certificate-technical-copy{display:block!important;min-width:0}
+.volissam-certificate-technical-copy strong{display:block;color:#353c49;font-size:14px;line-height:1.35}
+.volissam-certificate-technical-copy>span{display:block;margin-top:3px;color:#7b8390;font-size:12px;font-weight:500;line-height:1.45}
+.volissam-certificate-technical-meta{display:flex!important;align-items:center!important;gap:9px!important}
+.volissam-certificate-technical-meta small{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border:1px solid #dedffa;border-radius:999px;background:#fff;color:#6263c9!important;font-size:10px!important;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.volissam-certificate-technical-meta i{display:block;width:9px;height:9px;border-right:2px solid #8a91a0;border-bottom:2px solid #8a91a0;transform:rotate(45deg);transition:transform .18s ease;margin:-4px 3px 0 0}
+.volissam-certificate-technical[open]>.volissam-certificate-technical-meta i,.volissam-certificate-technical[open]>summary .volissam-certificate-technical-meta i{transform:rotate(225deg);margin:4px 3px 0 0}
+.volissam-certificate-technical-body{padding:0 16px 16px;border-top:1px solid #e9e9f8;background:#fff}
+@media (max-width:700px){.volissam-certificate-technical>summary{grid-template-columns:42px minmax(0,1fr);}.volissam-certificate-technical-meta{grid-column:2;justify-self:start}.volissam-certificate-technical-copy>span{font-size:11.5px}}
+
+
+/* v1.5.1: make automatic installation credentials visible and self-explanatory */
+.volissam-credentials-card{overflow:hidden;border:1px solid #dddff7!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 16px rgba(51,55,108,.045)}
+.volissam-credentials-card>summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;padding:16px 17px!important;min-height:76px;cursor:pointer;list-style:none;background:linear-gradient(180deg,#fbfbff 0%,#f8f8ff 100%);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.volissam-credentials-card>summary::-webkit-details-marker{display:none}
+.volissam-credentials-card>summary:hover{background:#f6f6ff}
+.volissam-credentials-card>summary:focus-visible{outline:3px solid rgba(98,99,216,.18);outline-offset:-3px}
+.volissam-credentials-summary-main{display:flex;align-items:center;gap:13px;min-width:0}
+.volissam-credentials-summary-icon{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#ececff!important;color:#5f61cf!important;line-height:0}
+.volissam-credentials-summary-icon svg{display:block;width:21px;height:21px;fill:currentColor;margin:0}
+.volissam-credentials-summary-copy{display:block;min-width:0}
+.volissam-credentials-summary-copy strong{display:block;color:#343a47;font-size:14.5px;line-height:1.35;font-weight:750}
+.volissam-credentials-summary-copy small{display:block;margin-top:4px;max-width:690px;color:#747d8a;font-size:12px;line-height:1.5;font-weight:500;text-transform:none;letter-spacing:0}
+.volissam-credentials-summary-meta{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto}
+.volissam-credentials-state,.volissam-credentials-optional{display:inline-flex;align-items:center;min-height:25px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.025em;white-space:nowrap}
+.volissam-credentials-state.is-configured{background:#e9f7ee;color:#28764b}
+.volissam-credentials-state.is-empty{background:#f0f1f4;color:#717986}
+.volissam-credentials-optional{background:#efefff;color:#6062c8;text-transform:uppercase}
+.volissam-credentials-summary-meta i{position:relative;display:block;width:18px;height:18px;margin-left:2px}
+.volissam-credentials-summary-meta i:before,.volissam-credentials-summary-meta i:after{content:"";position:absolute;top:8px;width:7px;height:2px;border-radius:2px;background:#858ca0;transition:transform .18s ease}
+.volissam-credentials-summary-meta i:before{left:2px;transform:rotate(45deg)}
+.volissam-credentials-summary-meta i:after{right:2px;transform:rotate(-45deg)}
+.volissam-credentials-card[open] .volissam-credentials-summary-meta i:before{transform:rotate(-45deg)}
+.volissam-credentials-card[open] .volissam-credentials-summary-meta i:after{transform:rotate(45deg)}
+.volissam-credentials-card[open]>summary{border-bottom:1px solid #e6e7f2}
+.volissam-credentials-card .volissam-panel-credentials-body{padding:17px}
+@media(max-width:782px){.volissam-credentials-card>summary{align-items:flex-start!important;flex-direction:column;gap:12px!important}.volissam-credentials-summary-meta{width:100%;justify-content:flex-start;flex-wrap:wrap}.volissam-credentials-summary-meta i{margin-left:auto}.volissam-credentials-summary-copy strong{font-size:14px}.volissam-credentials-summary-copy small{font-size:11.5px}}
+
+/* 1.5.2 — Pro / About brand pages */
+.volissam-brand-page{min-height:calc(100vh - 32px)}
+.volissam-brand-shell{max-width:1180px;margin:0 auto;padding:34px 28px 60px}
+.volissam-brand-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:44px;align-items:center;overflow:hidden;padding:38px 40px;border:1px solid #e2e4ef;border-radius:20px;background:linear-gradient(135deg,#fff 0%,#f8f8ff 58%,#f0f0ff 100%);box-shadow:0 10px 36px rgba(40,45,80,.055)}
+.volissam-brand-hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-120px;bottom:-190px;background:rgba(98,99,216,.07);pointer-events:none}
+.volissam-brand-hero-about{background:linear-gradient(135deg,#fff 0%,#fbfbff 56%,#f5f5ff 100%)}
+.volissam-brand-hero-copy{position:relative;z-index:1;min-width:0}
+.volissam-brand-eyebrow{display:block;margin-bottom:8px;color:#6263d8;font-size:11px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.volissam-brand-hero h1{max-width:720px;margin:0!important;padding:0!important;color:#252a35!important;font-size:38px!important;line-height:1.08!important;font-weight:760!important;letter-spacing:-.035em}
+.volissam-brand-hero p{max-width:720px;margin:13px 0 0;color:#697281;font-size:15px;line-height:1.7}
+.volissam-brand-hero-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;color:#89919e;font-size:12px;font-weight:650}
+.volissam-brand-status-dot{display:inline-flex;align-items:center;gap:7px;color:#575fc5}.volissam-brand-status-dot i{width:8px;height:8px;border-radius:50%;background:#6263d8;box-shadow:0 0 0 4px rgba(98,99,216,.1)}
+.volissam-brand-symbol{position:relative;z-index:1;display:grid;place-items:center;width:138px;height:138px;margin-left:auto;border:1px solid #dedff7;border-radius:32px;background:rgba(255,255,255,.76);box-shadow:0 14px 40px rgba(57,60,121,.08);color:#6263d8;transform:rotate(2deg)}
+.volissam-brand-symbol svg{width:68px;height:68px;fill:currentColor}.volissam-brand-symbol-about{transform:rotate(-2deg)}
+.volissam-brand-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.volissam-brand-actions .button{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important}
+.volissam-brand-section{margin-top:20px;padding:28px;border:1px solid #e5e7ed;border-radius:17px;background:#fff;box-shadow:0 5px 20px rgba(35,43,67,.035)}
+.volissam-brand-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:20px}.volissam-brand-section-head h2{margin:0!important;color:#303642;font-size:23px!important;line-height:1.2}.volissam-brand-section-head p{max-width:480px;margin:0;color:#7c8492;font-size:13px;line-height:1.65;text-align:right}
+.volissam-pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.volissam-suite-group-title{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:10px 0 0;color:#4a5160;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.volissam-suite-group-title:after{content:"";height:1px;flex:1;background:#ececf3}.volissam-suite-group-title:first-child{margin-top:0}.volissam-pro-card{display:grid;grid-template-columns:50px minmax(0,1fr);gap:14px;align-items:start;padding:18px;border:1px solid #e9eaf0;border-radius:14px;background:#fbfcfd;transition:border-color .15s,box-shadow .15s,transform .15s}.volissam-pro-card:hover{border-color:#dadaf4;box-shadow:0 8px 22px rgba(40,45,80,.055);transform:translateY(-1px)}
+.volissam-pro-icon,.volissam-about-icon,.volissam-product-mark,.volissam-brand-note-icon{display:grid;place-items:center;flex:0 0 auto;background:#eeeefe;color:#6263d8}.volissam-pro-icon{width:50px;height:50px;border-radius:13px}.volissam-pro-icon svg{width:23px;height:23px;fill:currentColor}.volissam-pro-card-copy{min-width:0}.volissam-pro-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.volissam-pro-card h3{margin:1px 0 5px;color:#363d49;font-size:15px;line-height:1.3}.volissam-pro-card-title span{display:inline-flex;padding:3px 8px;border-radius:999px;background:#f0f0ff;color:#6263d8;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.volissam-pro-card p{margin:0;color:#7b8491;font-size:12.5px;line-height:1.55}
+.volissam-brand-note{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:16px;padding:17px 18px;border:1px solid #e4e5f3;border-radius:14px;background:#f9f9ff}.volissam-brand-note-icon{width:42px;height:42px;border-radius:11px}.volissam-brand-note-icon svg{width:20px;height:20px;fill:currentColor}.volissam-brand-note strong{display:block;color:#404755;font-size:13px}.volissam-brand-note p{margin:3px 0 0;color:#7c8492;font-size:12px;line-height:1.55}.volissam-brand-note .button{white-space:nowrap}
+.volissam-about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.volissam-about-card{padding:19px;border:1px solid #e9eaf0;border-radius:14px;background:#fbfcfd}.volissam-about-icon{width:42px;height:42px;margin-bottom:13px;border-radius:11px}.volissam-about-icon svg{width:20px;height:20px;fill:currentColor}.volissam-about-card h3{margin:0 0 6px;color:#363d49;font-size:14px}.volissam-about-card p{margin:0;color:#7c8492;font-size:12.5px;line-height:1.6}
+.volissam-brand-products{padding-bottom:20px}.volissam-product-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:center;padding:14px 2px;border-top:1px solid #eff0f3}.volissam-product-row:first-of-type{border-top:0}.volissam-product-mark{width:44px;height:44px;border-radius:11px}.volissam-product-mark svg{width:20px;height:20px;fill:currentColor}.volissam-product-row strong{display:block;color:#3b424d;font-size:13px}.volissam-product-row>div:nth-child(2)>span{display:block;margin-top:3px;color:#838b97;font-size:11.5px;line-height:1.45}.volissam-product-badge{display:inline-flex;padding:4px 9px;border-radius:999px;background:#eaf7ef;color:#2a7b4d;font-size:10px;font-weight:800}.volissam-product-link{color:#5a5cc9;text-decoration:none;font-size:12px;font-weight:750}.volissam-product-link:hover{color:#4648b7;text-decoration:none}
+.volissam-brand-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 4px 0;color:#9aa1ac;font-size:11px}
+@media(max-width:900px){.volissam-brand-hero{grid-template-columns:1fr;padding:30px}.volissam-brand-symbol{display:none}.volissam-brand-section-head{align-items:flex-start;flex-direction:column;gap:8px}.volissam-brand-section-head p{text-align:left}.volissam-about-grid{grid-template-columns:1fr}.volissam-pro-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.volissam-brand-shell{padding:22px 16px 44px}.volissam-brand-hero{padding:24px 20px;border-radius:16px}.volissam-brand-hero h1{font-size:31px!important}.volissam-brand-section{padding:20px 16px}.volissam-brand-note{grid-template-columns:40px minmax(0,1fr)}.volissam-brand-note .button{grid-column:1/-1;width:100%}.volissam-product-row{grid-template-columns:42px minmax(0,1fr)}.volissam-product-row>:last-child{grid-column:2}.volissam-brand-footer{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* 1.5.3 — guided control-panel credentials workspace */
+.volissam-credentials-workspace{padding:20px!important;background:#fbfbfd}
+.volissam-credentials-intro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.volissam-credentials-intro-card{display:flex;gap:12px;align-items:flex-start;padding:14px 15px;border:1px solid #e4e5f0;border-radius:12px;background:#fff}
+.volissam-credentials-intro-icon{display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#efefff;color:#6062cc;line-height:0}
+.volissam-credentials-intro-icon svg{display:block;width:19px;height:19px;fill:currentColor}
+.volissam-credentials-intro-card strong{display:block;font-size:14px;line-height:1.3;color:#343946}
+.volissam-credentials-intro-card p{margin:4px 0 0;color:#707887;font-size:12.5px;line-height:1.5}
+.volissam-credential-step{padding:18px 0;border-top:1px solid #e8e9f1}
+.volissam-credential-step:first-of-type{border-top:0;padding-top:2px}
+.volissam-credential-step-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.volissam-credential-step-number{display:flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#6263d8;color:#fff;font-size:12px;font-weight:800;line-height:1}
+.volissam-credential-step-head h4{margin:1px 0 3px;font-size:15px;line-height:1.35;color:#303644}
+.volissam-credential-step-head p{margin:0;color:#737b89;font-size:12.5px;line-height:1.5}
+.volissam-panel-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.volissam-panel-choice{position:relative;display:flex;align-items:center;gap:10px;min-height:70px;padding:12px 13px;border:1px solid #dfe1eb;border-radius:12px;background:#fff;color:#414754;text-align:left;cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.volissam-panel-choice:hover{border-color:#cfd1e6;background:#fcfcff}
+.volissam-panel-choice.is-active{border-color:#8c8de6;background:#f4f4ff;box-shadow:0 0 0 2px rgba(98,99,216,.08)}
+.volissam-panel-choice:focus-visible{outline:3px solid rgba(98,99,216,.18);outline-offset:2px}
+.volissam-panel-choice-icon{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#f0f1f5;color:#737a88;line-height:0}
+.volissam-panel-choice.is-active .volissam-panel-choice-icon{background:#e5e5ff;color:#5e60cc}
+.volissam-panel-choice-icon svg{display:block;width:18px;height:18px;fill:currentColor}
+.volissam-panel-choice>span:nth-child(2){display:block;min-width:0}
+.volissam-panel-choice strong{display:block;font-size:13.5px;line-height:1.3;color:#353b48}
+.volissam-panel-choice small{display:block;margin-top:2px;color:#858c98;font-size:11px;line-height:1.25}
+.volissam-panel-choice-check{position:absolute;right:10px;top:10px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:#6263d8;color:#fff;font-size:11px;font-weight:800;opacity:0;transform:scale(.85);transition:opacity .16s ease,transform .16s ease}
+.volissam-panel-choice.is-active .volissam-panel-choice-check{opacity:1;transform:scale(1)}
+.volissam-credential-fields-card{padding:15px;border:1px solid #e1e3ec;border-radius:12px;background:#fff}
+.volissam-credential-fields-card[hidden]{display:none!important}
+.volissam-credential-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.volissam-credential-field-grid .volissam-field-full{grid-column:1/-1}
+.volissam-credential-fields-card .volissam-field label{display:block;margin-bottom:6px;color:#3f4552;font-size:12.5px}
+.volissam-credential-fields-card input[type=text],.volissam-credential-fields-card input[type=password]{width:100%;min-height:42px;border-radius:9px;border-color:#d8dbe5;background:#fff;font-size:13.5px}
+.volissam-credential-fields-card input:focus{border-color:#7d7fdd;box-shadow:0 0 0 1px #7d7fdd,0 0 0 3px rgba(98,99,216,.10)}
+.volissam-credential-fields-card .description{margin:5px 0 0;color:#858c98;font-size:11.5px;line-height:1.4}
+.volissam-secret-saved{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 8px;border-radius:999px;background:#ebf7ef;color:#287649;font-size:11.5px;font-weight:700}
+.volissam-secret-saved span{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#d8efdf}
+.volissam-credential-preference{padding-bottom:6px}
+.volissam-auto-install-choice{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #e1e3ec;border-radius:12px;background:#fff;cursor:pointer}
+.volissam-auto-install-choice>input{position:absolute;opacity:0;pointer-events:none}
+.volissam-auto-install-switch{position:relative;flex:0 0 38px;width:38px;height:22px;border-radius:999px;background:#d9dce5;transition:background .16s ease}
+.volissam-auto-install-switch:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .16s ease}
+.volissam-auto-install-choice>input:checked+.volissam-auto-install-switch{background:#6263d8}
+.volissam-auto-install-choice>input:checked+.volissam-auto-install-switch:after{transform:translateX(16px)}
+.volissam-auto-install-choice>input:focus-visible+.volissam-auto-install-switch{outline:3px solid rgba(98,99,216,.18);outline-offset:2px}
+.volissam-auto-install-choice>span:last-child{display:block;min-width:0}
+.volissam-auto-install-choice strong{display:block;color:#373d49;font-size:13.5px;line-height:1.35}
+.volissam-auto-install-choice small{display:block;margin-top:2px;color:#7d8592;font-size:11.5px;line-height:1.4}
+.volissam-credential-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;border-top:1px solid #e8e9f1}
+.volissam-credential-action-note{display:inline-flex;align-items:center;gap:7px;color:#7b8390;font-size:11.5px;line-height:1.4}
+.volissam-credential-action-note svg{display:block;width:15px;height:15px;fill:#6263d8;flex:0 0 auto}
+.volissam-credential-actions .button-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px!important}
+@media(max-width:900px){.volissam-panel-choice-grid{grid-template-columns:1fr}.volissam-credentials-intro-grid{grid-template-columns:1fr}}
+@media(max-width:782px){.volissam-credentials-workspace{padding:15px!important}.volissam-credential-field-grid{grid-template-columns:1fr}.volissam-credential-field-grid .volissam-field-full{grid-column:auto}.volissam-credential-actions{align-items:stretch;flex-direction:column}.volissam-credential-actions .button-primary{width:100%}}
+
+/* 1.5.4 — refined credentials workspace */
+.volissam-credentials-card{
+    border-color:#dfe1f5!important;
+    border-radius:16px!important;
+    box-shadow:0 8px 28px rgba(47,51,105,.055)!important;
+}
+.volissam-credentials-card>summary{
+    min-height:92px;
+    padding:19px 22px!important;
+    background:linear-gradient(180deg,#fcfcff 0%,#f9f9ff 100%)!important;
+}
+.volissam-credentials-card>summary:hover{background:#f8f8ff!important}
+.volissam-credentials-summary-main{gap:15px!important;align-items:flex-start!important}
+.volissam-credentials-summary-icon{
+    flex-basis:48px!important;width:48px!important;height:48px!important;
+    border-radius:14px!important;background:#ececff!important;
+    box-shadow:inset 0 0 0 1px rgba(98,99,216,.035);
+}
+.volissam-credentials-summary-icon svg{width:22px!important;height:22px!important}
+.volissam-credentials-summary-copy{padding-top:1px}
+.volissam-credentials-summary-copy strong{
+    font-size:16px!important;line-height:1.3!important;font-weight:760!important;color:#333947!important;
+}
+/* Override the older .volissam-panel-credentials>summary small pill rule. */
+.volissam-credentials-card>summary .volissam-credentials-summary-copy small{
+    display:block!important;
+    margin:5px 0 0!important;
+    max-width:700px!important;
+    padding:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    color:#747d8b!important;
+    font-size:13px!important;
+    line-height:1.55!important;
+    font-weight:500!important;
+    text-transform:none!important;
+    letter-spacing:0!important;
+}
+.volissam-credentials-summary-meta{gap:8px!important;padding-top:2px}
+.volissam-credentials-state,.volissam-credentials-optional{
+    min-height:28px!important;padding:0 10px!important;font-size:10.5px!important;
+    letter-spacing:.02em!important;
+}
+.volissam-credentials-card .volissam-panel-credentials-body{padding:0!important}
+.volissam-credentials-workspace{
+    padding:24px!important;
+    background:#fff!important;
+}
+.volissam-credentials-intro-grid{gap:12px!important;margin:20px 0 20px 0!important}
+.volissam-credentials-intro-card{
+    min-height:92px;
+    padding:16px 17px!important;
+    gap:13px!important;
+    border-color:#e5e7ef!important;
+    border-radius:13px!important;
+    background:#fbfcfe!important;
+}
+.volissam-credentials-intro-icon{
+    flex-basis:40px!important;width:40px!important;height:40px!important;border-radius:11px!important;
+}
+.volissam-credentials-intro-card strong{font-size:14.5px!important}
+.volissam-credentials-intro-card p{font-size:13px!important;line-height:1.55!important;color:#727b89!important}
+.volissam-credential-step{
+    margin-top:0;
+    padding:22px 0!important;
+    border-top:1px solid #eceef3!important;
+}
+.volissam-credential-step:first-of-type{padding-top:4px!important;border-top:0!important}
+.volissam-credential-step-head{gap:13px!important;margin-bottom:16px!important}
+.volissam-credential-step-number{
+    flex-basis:32px!important;width:32px!important;height:32px!important;
+    border-radius:10px!important;font-size:13px!important;
+    box-shadow:0 4px 10px rgba(98,99,216,.16);
+}
+.volissam-credential-step-head h4{margin:1px 0 4px!important;font-size:16px!important;color:#333a47!important}
+.volissam-credential-step-head p{font-size:13px!important;line-height:1.55!important;max-width:820px}
+.volissam-panel-choice-grid{gap:12px!important}
+.volissam-panel-choice{
+    min-height:84px!important;
+    padding:15px 16px!important;
+    gap:12px!important;
+    border-color:#e1e3eb!important;
+    border-radius:13px!important;
+    box-shadow:0 1px 0 rgba(27,31,52,.015);
+}
+.volissam-panel-choice:hover{border-color:#cfd1e7!important;box-shadow:0 5px 16px rgba(47,51,105,.04)!important}
+.volissam-panel-choice.is-active{
+    border-color:#7779e0!important;
+    background:linear-gradient(180deg,#f7f7ff 0%,#f2f2ff 100%)!important;
+    box-shadow:0 0 0 2px rgba(98,99,216,.075),0 6px 18px rgba(54,58,120,.05)!important;
+}
+.volissam-panel-choice-icon{flex-basis:42px!important;width:42px!important;height:42px!important;border-radius:11px!important}
+.volissam-panel-choice-icon svg{width:20px!important;height:20px!important}
+.volissam-panel-choice strong{font-size:14.5px!important}
+.volissam-panel-choice small{margin-top:3px!important;font-size:12px!important}
+.volissam-panel-choice-check{right:12px!important;top:12px!important;width:20px!important;height:20px!important}
+.volissam-credential-fields-card{
+    padding:18px!important;
+    border-color:#e5e7ef!important;
+    border-radius:13px!important;
+    background:#fbfcfe!important;
+}
+.volissam-credential-field-grid{gap:16px!important}
+.volissam-credential-fields-card .volissam-field label{margin-bottom:7px!important;font-size:13px!important;color:#3d4451!important}
+.volissam-credential-fields-card input[type=text],.volissam-credential-fields-card input[type=password]{
+    min-height:46px!important;
+    padding:9px 12px!important;
+    border-color:#d9dde7!important;
+    border-radius:10px!important;
+    font-size:14px!important;
+    background:#fff!important;
+}
+.volissam-credential-fields-card .description{margin-top:6px!important;font-size:12px!important;line-height:1.5!important}
+.volissam-secret-saved{margin-top:9px!important;padding:6px 9px!important;font-size:12px!important}
+.volissam-auto-install-choice{
+    min-height:72px;
+    padding:15px 16px!important;
+    gap:14px!important;
+    border-color:#e3e5ed!important;
+    border-radius:13px!important;
+    background:#fbfcfe!important;
+}
+.volissam-auto-install-choice:hover{border-color:#d7d9e7;background:#fafaff!important}
+.volissam-auto-install-switch{flex-basis:42px!important;width:42px!important;height:24px!important}
+.volissam-auto-install-switch:after{width:18px!important;height:18px!important}
+.volissam-auto-install-choice>input:checked+.volissam-auto-install-switch:after{transform:translateX(18px)!important}
+.volissam-auto-install-choice strong{font-size:14px!important}
+.volissam-auto-install-choice small{font-size:12px!important;line-height:1.5!important}
+.volissam-credential-actions{
+    margin-top:2px;
+    padding-top:20px!important;
+    border-top:1px solid #eceef3!important;
+}
+.volissam-credential-action-note{font-size:12px!important}
+.volissam-credential-actions .button-primary{min-height:42px!important;padding:0 17px!important;font-size:12.5px!important}
+@media(max-width:900px){
+    .volissam-credentials-card>summary{align-items:flex-start!important}
+    .volissam-credentials-summary-copy small{max-width:560px!important}
+}
+@media(max-width:782px){
+    .volissam-credentials-card>summary{padding:17px!important;min-height:0}
+    .volissam-credentials-summary-main{align-items:flex-start!important}
+    .volissam-credentials-summary-icon{flex-basis:44px!important;width:44px!important;height:44px!important}
+    .volissam-credentials-summary-copy strong{font-size:15px!important}
+    .volissam-credentials-card>summary .volissam-credentials-summary-copy small{font-size:12.5px!important}
+    .volissam-credentials-workspace{padding:17px!important}
+    .volissam-credentials-intro-card{min-height:0}
+    .volissam-panel-choice{min-height:76px!important}
+}
+
+/* 1.5.6 — credentials workspace neutral background refinement */
+.volissam-credentials-card[open] > summary{
+    border-bottom:1px solid #e8e9f3!important;
+}
+.volissam-credentials-workspace{
+    padding:22px!important;
+    background:#fff!important;
+}
+.volissam-credentials-intro-grid{
+    gap:12px!important;
+    margin:20px 0 20px 0!important;
+}
+.volissam-credentials-intro-card{
+    min-height:auto!important;
+    padding:15px 16px!important;
+    border:1px solid #e2e5ee!important;
+    background:#fff!important;
+    box-shadow:0 1px 2px rgba(25,32,56,.02)!important;
+}
+.volissam-credentials-intro-card p{
+    max-width:620px;
+}
+.volissam-panel-credentials-form{
+    display:grid;
+    gap:14px;
+}
+.volissam-credential-step,
+.volissam-credential-step:first-of-type{
+    margin:0!important;
+    padding:20px!important;
+    border:1px solid #e2e5ee!important;
+    border-radius:14px!important;
+    background:#fff!important;
+    box-shadow:0 2px 8px rgba(31,38,67,.025)!important;
+}
+.volissam-credential-step-head{
+    align-items:flex-start!important;
+    margin:0 0 17px!important;
+}
+.volissam-credential-step-number{
+    flex-basis:34px!important;
+    width:34px!important;
+    height:34px!important;
+    border-radius:10px!important;
+    box-shadow:none!important;
+}
+.volissam-credential-step-head h4{
+    margin:1px 0 4px!important;
+    font-size:16px!important;
+    line-height:1.35!important;
+}
+.volissam-credential-step-head p{
+    max-width:900px!important;
+    color:#77808e!important;
+    font-size:13px!important;
+    line-height:1.55!important;
+}
+.volissam-panel-choice-grid{
+    gap:12px!important;
+}
+.volissam-panel-choice{
+    min-height:90px!important;
+    padding:16px 17px!important;
+    border:1px solid #dfe3ec!important;
+    border-radius:13px!important;
+    background:#fcfdff!important;
+    box-shadow:none!important;
+}
+.volissam-panel-choice:hover{
+    border-color:#c9cde2!important;
+    background:#fafaff!important;
+    box-shadow:0 3px 10px rgba(52,57,111,.035)!important;
+}
+.volissam-panel-choice.is-active{
+    border-color:#7779e0!important;
+    background:#f4f4ff!important;
+    box-shadow:0 0 0 2px rgba(98,99,216,.08)!important;
+}
+.volissam-panel-choice-icon{
+    flex-basis:44px!important;
+    width:44px!important;
+    height:44px!important;
+    border-radius:12px!important;
+}
+.volissam-panel-choice strong{
+    font-size:15px!important;
+    line-height:1.3!important;
+}
+.volissam-panel-choice small{
+    margin-top:4px!important;
+    font-size:12.5px!important;
+    line-height:1.35!important;
+}
+.volissam-panel-choice-check{
+    right:13px!important;
+    top:13px!important;
+    width:22px!important;
+    height:22px!important;
+    font-size:12px!important;
+}
+.volissam-credential-fields-card{
+    padding:18px!important;
+    border:1px solid #e4e7ef!important;
+    border-radius:12px!important;
+    background:#f9fafc!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.volissam-credential-field-grid{
+    gap:17px 16px!important;
+}
+.volissam-credential-fields-card .volissam-field label{
+    color:#373e4c!important;
+    font-size:13.5px!important;
+    font-weight:650!important;
+}
+.volissam-credential-fields-card input[type=text],
+.volissam-credential-fields-card input[type=password]{
+    min-height:46px!important;
+    border:1px solid #d6dae5!important;
+    background:#fff!important;
+    box-shadow:0 1px 1px rgba(25,31,51,.015)!important;
+}
+.volissam-credential-fields-card input[type=text]:hover,
+.volissam-credential-fields-card input[type=password]:hover{
+    border-color:#c9cedc!important;
+}
+.volissam-credential-preference{
+    padding:20px!important;
+}
+.volissam-auto-install-choice{
+    min-height:76px!important;
+    margin:0!important;
+    border:1px solid #e3e6ee!important;
+    background:#f9fafc!important;
+}
+.volissam-credential-actions{
+    margin-top:0!important;
+    padding:17px 2px 2px!important;
+    border-top:0!important;
+}
+.volissam-credential-action-note{
+    color:#7b8391!important;
+    font-size:12px!important;
+}
+.volissam-credential-actions .button-primary{
+    min-height:42px!important;
+    padding:0 17px!important;
+    border-radius:9px!important;
+}
+@media (max-width:900px){
+    .volissam-credentials-workspace{padding:16px!important}
+    .volissam-panel-choice-grid{grid-template-columns:1fr!important}
+}
+@media (max-width:782px){
+    .volissam-credentials-workspace{padding:13px!important}
+    .volissam-credential-step,.volissam-credential-step:first-of-type{padding:16px!important}
+    .volissam-credentials-intro-grid{grid-template-columns:1fr!important}
+    .volissam-credential-step-head{gap:10px!important}
+    .volissam-panel-choice{min-height:80px!important}
+}
+
+/* 1.5.8: compact certificate state when SSL is already active */
+.volissam-certificate-compact{display:grid;grid-template-columns:minmax(280px,1.2fr) minmax(420px,1.8fr) auto;gap:16px;align-items:center;padding:16px 17px;border:1px solid #dcece2;border-radius:13px;background:#fff}
+.volissam-certificate-compact-status{display:flex;align-items:center;gap:12px;min-width:0}.volissam-certificate-compact-icon{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border-radius:11px;background:#eaf8ef;color:#247446}.volissam-certificate-compact-icon svg{display:block;width:23px;height:23px;fill:currentColor}.volissam-certificate-compact-status strong{display:block;margin:0 0 3px;color:#303743;font-size:16px;line-height:1.3}.volissam-certificate-compact-status span:not(.volissam-certificate-compact-icon){display:block;color:#78818e;font-size:13px;line-height:1.45}
+.volissam-certificate-compact-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-left:1px solid #eceef2;border-right:1px solid #eceef2}.volissam-certificate-compact-meta>div{min-width:0;padding:2px 14px}.volissam-certificate-compact-meta>div+div{border-left:1px solid #f0f1f4}.volissam-certificate-compact-meta span{display:block;margin-bottom:3px;color:#9299a5;font-size:10px;font-weight:800;letter-spacing:.055em;text-transform:uppercase}.volissam-certificate-compact-meta strong{display:block;color:#3b424e;font-size:13px;line-height:1.35;overflow-wrap:anywhere}.volissam-certificate-compact-meta strong small{color:#8c94a0;font-size:11px;font-weight:600}.volissam-certificate-compact-action{display:flex;justify-content:flex-end}.volissam-certificate-compact-action .button{white-space:nowrap}
+@media(max-width:1180px){.volissam-certificate-compact{grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr)}.volissam-certificate-compact-action{grid-column:1/-1;justify-content:flex-end}.volissam-certificate-compact-meta{border-right:0}}
+@media(max-width:820px){.volissam-certificate-compact{grid-template-columns:1fr}.volissam-certificate-compact-meta{grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid #eceef2;border-bottom:1px solid #eceef2;padding:8px 0}.volissam-certificate-compact-meta>div{padding:7px 10px}.volissam-certificate-compact-meta>div:nth-child(3){border-left:0}.volissam-certificate-compact-action{grid-column:auto;justify-content:flex-start}}
+@media(max-width:520px){.volissam-certificate-compact-meta{grid-template-columns:1fr}.volissam-certificate-compact-meta>div+div{border-left:0;border-top:1px solid #f0f1f4}.volissam-certificate-compact-action .button{width:100%;justify-content:center}}
+
+/* 1.5.9 — compact advanced certificate controls */
+.volissam-certificate-technical-body{padding:14px 16px 16px!important;background:#fff}
+.volissam-certificate-technical-body>.volissam-advanced-section{margin:0 0 10px!important}
+.volissam-certificate-technical-body>.volissam-advanced-section:last-child{margin-bottom:0!important}
+.volissam-advanced-section{border:1px solid #e7e9ef;border-radius:12px;background:#fff;overflow:hidden;box-shadow:none}
+.volissam-advanced-section>summary{display:grid;grid-template-columns:38px minmax(0,1fr) auto 10px;align-items:center;gap:11px;padding:13px 14px;cursor:pointer;list-style:none;background:#fff;color:#3f4652}
+.volissam-advanced-section>summary::-webkit-details-marker{display:none}
+.volissam-advanced-section>summary:hover{background:#fafaff}
+.volissam-advanced-section>summary:focus-visible{outline:2px solid var(--vs-accent);outline-offset:-2px}
+.volissam-advanced-section-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:36px;height:36px;border-radius:10px;background:#f0f0ff;color:#6263d8}
+.volissam-advanced-section-icon svg{display:block;width:18px;height:18px;fill:currentColor}
+.volissam-advanced-section-copy{display:block!important;min-width:0}
+.volissam-advanced-section-copy strong{display:block;color:#383f4c;font-size:14px;line-height:1.3}
+.volissam-advanced-section-copy small{display:block;margin-top:2px;color:#7d8592;font-size:12px;font-weight:500;line-height:1.4}
+.volissam-advanced-section-status{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:0 9px;border-radius:999px;background:#f1f2f5;color:#737b87;font-size:10.5px;font-weight:800;white-space:nowrap}
+.volissam-advanced-section-status.is-good{background:#eaf8ef;color:#247446}
+.volissam-advanced-chevron{display:block;width:8px;height:8px;border-right:2px solid #9299a4;border-bottom:2px solid #9299a4;transform:rotate(45deg);transition:transform .18s ease;margin-top:-4px}
+.volissam-advanced-section[open]>summary .volissam-advanced-chevron{transform:rotate(225deg);margin-top:4px}
+.volissam-advanced-section-body{padding:13px 14px 14px;border-top:1px solid #eceef3;background:#fcfcfd}
+.volissam-advanced-section-body>.volissam-acme-security-note{margin:0 0 10px;padding:11px 12px;border-radius:10px}
+.volissam-advanced-hosting-box{margin:0!important;padding:12px!important;border-radius:10px!important}
+.volissam-advanced-hosting-box p{font-size:12.5px!important;line-height:1.5!important}
+/* The credentials component already has its own rich summary. Keep it compact inside Advanced. */
+.volissam-advanced-credentials>summary{min-height:0!important;margin:0!important}
+.volissam-advanced-credentials .volissam-credentials-summary-copy small{font-size:12px!important;line-height:1.4!important}
+.volissam-advanced-credentials[open]>.volissam-panel-credentials-body{border-top:1px solid #eceef3}
+.volissam-history-body{padding:0!important;background:#fff}
+.volissam-history-body .volissam-acme-status{margin:0!important;border:0!important;box-shadow:none!important}
+.volissam-history-body .volissam-acme-status th,.volissam-history-body .volissam-acme-status td{padding:10px 12px!important;font-size:12.5px!important;line-height:1.45!important}
+.volissam-history-body .notice{margin:10px 12px 12px!important}
+@media(max-width:700px){
+ .volissam-advanced-section>summary{grid-template-columns:36px minmax(0,1fr) 9px;gap:9px}
+ .volissam-advanced-section-status{grid-column:2;justify-self:start;margin-top:4px}
+ .volissam-advanced-chevron{grid-column:3;grid-row:1/3}
+ .volissam-advanced-section-copy small{font-size:11.5px}
+}
+
+/* 1.6.0 — beginner-friendly advanced certificate tools */
+.volissam-certificate-technical-body{display:grid;gap:10px;padding:12px!important}
+.volissam-advanced-hosting-summary{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:11px;padding:12px 13px;border:1px solid #e7e9ef;border-radius:12px;background:#fff}
+.volissam-advanced-hosting-summary-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#f0f0ff;color:#6263d8;line-height:0}
+.volissam-advanced-hosting-summary-icon svg{display:block;width:18px;height:18px;fill:currentColor}
+.volissam-advanced-hosting-summary-copy{display:block;min-width:0}
+.volissam-advanced-hosting-summary-copy strong{display:block;color:#383f4c;font-size:14px;line-height:1.3}
+.volissam-advanced-hosting-summary-copy small{display:block;margin-top:2px;color:#7d8592;font-size:12px;line-height:1.4}
+.volissam-advanced-hosting-link{white-space:nowrap}
+
+/* Automatic installation stays compact until the user deliberately opens it. */
+.volissam-advanced-credentials{margin:0!important;border:1px solid #e7e9ef!important;border-radius:12px!important;box-shadow:none!important}
+.volissam-advanced-credentials>summary{min-height:0!important;padding:12px 13px!important;background:#fff!important}
+.volissam-advanced-credentials>summary:hover{background:#fafaff!important}
+.volissam-advanced-credentials .volissam-credentials-summary-main{gap:11px!important;align-items:center!important}
+.volissam-advanced-credentials .volissam-credentials-summary-icon{flex-basis:36px!important;width:36px!important;height:36px!important;border-radius:10px!important;background:#f0f0ff!important}
+.volissam-advanced-credentials .volissam-credentials-summary-icon svg{width:18px!important;height:18px!important}
+.volissam-advanced-credentials .volissam-credentials-summary-copy{padding:0!important}
+.volissam-advanced-credentials .volissam-credentials-summary-copy strong{font-size:14px!important;line-height:1.3!important;letter-spacing:0!important}
+.volissam-advanced-credentials .volissam-credentials-summary-copy small{max-width:640px!important;margin-top:2px!important;font-size:12px!important;line-height:1.4!important}
+.volissam-advanced-credentials .volissam-credentials-summary-meta{gap:6px!important}
+.volissam-advanced-credentials .volissam-credentials-state,.volissam-advanced-credentials .volissam-credentials-optional{min-height:24px!important;padding:0 8px!important;font-size:10px!important}
+.volissam-advanced-credentials[open]>.volissam-panel-credentials-body{border-top:1px solid #eceef3!important}
+.volissam-advanced-credentials .volissam-credentials-workspace{padding:14px!important;background:#fff!important}
+.volissam-credential-security-line{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:9px 10px;border-radius:9px;background:#f7f7fb;color:#747c89;font-size:11.5px;line-height:1.4}
+.volissam-credential-security-line svg{display:block;flex:0 0 15px;width:15px;height:15px;fill:#6263d8}
+.volissam-advanced-credentials .volissam-panel-credentials-form{display:grid;gap:16px}
+.volissam-advanced-credentials .volissam-credential-step,.volissam-advanced-credentials .volissam-credential-step:first-of-type{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.volissam-credential-simple-head{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
+.volissam-credential-simple-head strong{color:#3b424f;font-size:13px;line-height:1.35}
+.volissam-credential-simple-head span{color:#8a929e;font-size:11.5px;line-height:1.4}
+.volissam-advanced-credentials .volissam-panel-choice-grid{gap:8px!important}
+.volissam-advanced-credentials .volissam-panel-choice{min-height:64px!important;padding:10px 11px!important;border-radius:10px!important;gap:9px!important}
+.volissam-advanced-credentials .volissam-panel-choice-icon{flex-basis:34px!important;width:34px!important;height:34px!important;border-radius:9px!important}
+.volissam-advanced-credentials .volissam-panel-choice-icon svg{width:17px!important;height:17px!important}
+.volissam-advanced-credentials .volissam-panel-choice strong{font-size:13px!important}
+.volissam-advanced-credentials .volissam-panel-choice small{font-size:10.5px!important;margin-top:1px!important}
+.volissam-advanced-credentials .volissam-panel-choice-check{right:8px!important;top:8px!important;width:17px!important;height:17px!important;font-size:10px!important}
+.volissam-advanced-credentials .volissam-credential-fields-card{padding:13px!important;border-radius:10px!important;background:#fbfcfe!important}
+.volissam-advanced-credentials .volissam-credential-field-grid{gap:12px!important}
+.volissam-advanced-credentials .volissam-credential-fields-card input[type=text],.volissam-advanced-credentials .volissam-credential-fields-card input[type=password]{min-height:40px!important;font-size:13px!important}
+.volissam-advanced-credentials .volissam-credential-fields-card .description{font-size:11px!important;line-height:1.35!important}
+.volissam-advanced-credentials .volissam-auto-install-choice{min-height:58px!important;padding:11px 12px!important;border-radius:10px!important;background:#fff!important}
+.volissam-advanced-credentials .volissam-auto-install-choice strong{font-size:13px!important}
+.volissam-advanced-credentials .volissam-auto-install-choice small{font-size:11px!important;line-height:1.35!important}
+.volissam-advanced-credentials .volissam-credential-actions{margin:0!important;padding-top:12px!important}
+.volissam-advanced-credentials .volissam-credential-action-note{font-size:11px!important}
+.volissam-advanced-credentials .volissam-credential-actions .button-primary{min-height:38px!important;font-size:12px!important}
+
+@media(max-width:760px){
+ .volissam-advanced-hosting-summary{grid-template-columns:36px minmax(0,1fr) auto}
+ .volissam-advanced-hosting-link{grid-column:2/-1;justify-self:start}
+ .volissam-advanced-credentials .volissam-credentials-summary-meta{grid-column:2;justify-self:start;margin-top:4px}
+ .volissam-credential-simple-head{display:block}
+ .volissam-credential-simple-head span{display:block;margin-top:2px}
+}
+
+
+/* 1.6.2 — clearer automatic-installation accordion */
+.volissam-advanced-credentials{
+    border:1px solid #e2e4ec!important;
+    border-radius:14px!important;
+    overflow:hidden!important;
+    background:#fff!important;
+    transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+.volissam-advanced-credentials:hover{
+    border-color:#cfd1ea!important;
+    box-shadow:0 3px 12px rgba(45,49,93,.045)!important;
+}
+.volissam-advanced-credentials[open]{
+    border-color:#c9caef!important;
+    box-shadow:0 5px 18px rgba(58,61,125,.06)!important;
+}
+.volissam-advanced-credentials>summary{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    align-items:center!important;
+    gap:16px!important;
+    padding:15px 16px!important;
+    min-height:72px!important;
+    background:#fff!important;
+    cursor:pointer!important;
+    user-select:none!important;
+}
+.volissam-advanced-credentials>summary:hover{background:#fafaff!important}
+.volissam-advanced-credentials>summary:focus-visible{
+    outline:3px solid rgba(98,99,216,.18)!important;
+    outline-offset:-3px!important;
+}
+.volissam-advanced-credentials .volissam-credentials-summary-main{
+    display:grid!important;
+    grid-template-columns:42px minmax(0,1fr)!important;
+    align-items:center!important;
+    gap:12px!important;
+    min-width:0!important;
+}
+.volissam-advanced-credentials .volissam-credentials-summary-icon{
+    width:42px!important;
+    height:42px!important;
+    flex-basis:42px!important;
+    border-radius:11px!important;
+    background:#f0f0ff!important;
+    color:#6263d8!important;
+}
+.volissam-advanced-credentials .volissam-credentials-summary-copy strong{
+    font-size:14.5px!important;
+    line-height:1.35!important;
+    color:#343a47!important;
+}
+.volissam-advanced-credentials .volissam-credentials-summary-copy small{
+    max-width:620px!important;
+    margin-top:3px!important;
+    font-size:12.5px!important;
+    line-height:1.45!important;
+    color:#7a8290!important;
+}
+.volissam-advanced-credentials .volissam-credentials-summary-meta{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:7px!important;
+    white-space:nowrap!important;
+}
+.volissam-credentials-open-label{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:30px!important;
+    padding:0 11px!important;
+    border:1px solid #d8d9f2!important;
+    border-radius:8px!important;
+    background:#f8f8ff!important;
+    color:#5557c5!important;
+    font-size:11.5px!important;
+    font-weight:700!important;
+    line-height:1!important;
+}
+.volissam-advanced-credentials>summary:hover .volissam-credentials-open-label{
+    background:#f0f0ff!important;
+    border-color:#c9caef!important;
+}
+.volissam-advanced-credentials .volissam-credentials-chevron{
+    position:relative!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:30px!important;
+    height:30px!important;
+    margin-left:2px!important;
+    border:1px solid #e0e2ea!important;
+    border-radius:8px!important;
+    background:#fff!important;
+}
+.volissam-advanced-credentials .volissam-credentials-chevron:before{
+    content:""!important;
+    width:7px!important;
+    height:7px!important;
+    border-right:2px solid #7e8592!important;
+    border-bottom:2px solid #7e8592!important;
+    transform:rotate(45deg) translate(-1px,-1px)!important;
+    transition:transform .18s ease!important;
+}
+.volissam-advanced-credentials .volissam-credentials-chevron:after{content:none!important}
+.volissam-advanced-credentials[open] .volissam-credentials-chevron:before{
+    transform:rotate(225deg) translate(-1px,-1px)!important;
+}
+.volissam-advanced-credentials[open]>summary{
+    background:#fbfbff!important;
+    border-bottom:1px solid #ececf6!important;
+}
+.volissam-advanced-credentials[open] .volissam-credentials-open-label{
+    background:#ececff!important;
+    border-color:#d3d4f5!important;
+}
+@media(max-width:900px){
+    .volissam-advanced-credentials>summary{grid-template-columns:1fr!important;gap:11px!important}
+    .volissam-advanced-credentials .volissam-credentials-summary-meta{
+        justify-content:flex-start!important;
+        padding-left:54px!important;
+        white-space:normal!important;
+        flex-wrap:wrap!important;
+    }
+}
+@media(max-width:600px){
+    .volissam-advanced-credentials>summary{padding:14px!important}
+    .volissam-advanced-credentials .volissam-credentials-summary-main{grid-template-columns:38px minmax(0,1fr)!important;gap:10px!important}
+    .volissam-advanced-credentials .volissam-credentials-summary-icon{width:38px!important;height:38px!important;flex-basis:38px!important}
+    .volissam-advanced-credentials .volissam-credentials-summary-meta{padding-left:48px!important}
+    .volissam-advanced-credentials .volissam-credentials-optional{display:none!important}
+}
+
+/* 1.6.2 — Automatic installation uses the same accordion language as Certificate history */
+.volissam-certificate-technical-body > .volissam-advanced-credentials{
+    margin:0 0 10px!important;
+    border:1px solid #e7e9ef!important;
+    border-radius:12px!important;
+    background:#fff!important;
+    box-shadow:none!important;
+    overflow:hidden!important;
+}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary{
+    display:grid!important;
+    grid-template-columns:38px minmax(0,1fr) auto 10px!important;
+    align-items:center!important;
+    gap:11px!important;
+    min-height:0!important;
+    padding:13px 14px!important;
+    background:#fff!important;
+    cursor:pointer!important;
+    list-style:none!important;
+}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary:hover{background:#fafaff!important}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary:focus-visible{outline:2px solid var(--vs-accent)!important;outline-offset:-2px!important}
+.volissam-certificate-technical-body > .volissam-advanced-credentials[open] > summary{background:#fff!important;border-bottom:1px solid #eceef3!important}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > .volissam-panel-credentials-body{border-top:0!important}
+@media(max-width:700px){
+    .volissam-certificate-technical-body > .volissam-advanced-credentials > summary{
+        grid-template-columns:36px minmax(0,1fr) 9px!important;
+        gap:9px!important;
+    }
+    .volissam-certificate-technical-body > .volissam-advanced-credentials > summary .volissam-advanced-section-status{
+        grid-column:2!important;
+        justify-self:start!important;
+        margin-top:4px!important;
+    }
+    .volissam-certificate-technical-body > .volissam-advanced-credentials > summary .volissam-advanced-chevron{
+        grid-column:3!important;
+        grid-row:1/3!important;
+    }
+}
+
+/* 1.6.3 — distinguish Advanced tool cards by purpose without adding heavy backgrounds */
+/* Hosting: live environment / active platform */
+.volissam-advanced-hosting-summary{
+    border-color:#dceee9;
+}
+.volissam-advanced-hosting-summary-icon{
+    background:#eaf8f5;
+    color:#24796d;
+}
+.volissam-advanced-hosting-summary:hover{
+    border-color:#cde5df;
+}
+
+/* Automatic installation: Volixta configuration / action */
+.volissam-certificate-technical-body > .volissam-advanced-credentials{
+    border-color:#e3e3fb!important;
+}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary .volissam-advanced-section-icon,
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary .volissam-credentials-summary-icon{
+    background:#f0f0ff!important;
+    color:#6263d8!important;
+}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary:hover{
+    background:#fbfbff!important;
+}
+.volissam-certificate-technical-body > .volissam-advanced-credentials > summary .volissam-advanced-section-status{
+    background:#f1f1ff;
+    color:#5d5fc8;
+}
+
+/* Certificate history: informational / archive */
+.volissam-certificate-history{
+    border-color:#dfeaf5;
+}
+.volissam-certificate-history > summary .volissam-advanced-section-icon{
+    background:#eef6ff;
+    color:#3477b7;
+}
+.volissam-certificate-history > summary:hover{
+    background:#f8fbff;
+}
+.volissam-certificate-history > summary .volissam-advanced-section-status{
+    background:#eef6ff;
+    color:#3f76a8;
+}
+
+/* Keep all three rows equally calm and readable. */
+.volissam-advanced-hosting-summary,
+.volissam-certificate-technical-body > .volissam-advanced-credentials,
+.volissam-certificate-history{
+    transition:border-color .16s ease, background-color .16s ease;
+}
+
+/* 1.6.4 — Distinct Mixed Content visual roles */
+.volissam-mixed-state.is-neutral{
+  border-color:#d7ece5;
+  background:#fbfefd;
+}
+.volissam-mixed-state.is-neutral .volissam-mixed-state-icon{
+  background:#e9f7f2;
+  color:#2b806d;
+}
+.volissam-mixed-state.is-neutral .button.button-primary{
+  background:#2f806f;
+  border-color:#2f806f;
+  color:#fff;
+  box-shadow:none;
+}
+.volissam-mixed-state.is-neutral .button.button-primary:hover,
+.volissam-mixed-state.is-neutral .button.button-primary:focus{
+  background:#276f61;
+  border-color:#276f61;
+  color:#fff;
+}
+.volissam-deep-scan{
+  border-color:#dce3fb;
+  background:#fcfdff;
+}
+.volissam-deep-scan .volissam-deep-icon{
+  background:#eef1ff;
+  color:#5266d6;
+}
+.volissam-deep-scan .volissam-mini-kicker{
+  color:#6675cf;
+}
+.volissam-deep-scan .volissam-deep-actions .button.button-primary{
+  background:#5669d8;
+  border-color:#5669d8;
+  color:#fff;
+  box-shadow:none;
+}
+.volissam-deep-scan .volissam-deep-actions .button.button-primary:hover,
+.volissam-deep-scan .volissam-deep-actions .button.button-primary:focus{
+  background:#485bc2;
+  border-color:#485bc2;
+  color:#fff;
+}
+.volissam-deep-scan .volissam-deep-bar > span{
+  background:#5669d8;
+}
+
+/* 1.6.5 — Guided Let's Encrypt workspace */
+.volissam-acme-guided{background:#fff}
+.volissam-acme-hero{align-items:flex-start;gap:20px}
+.volissam-acme-hero-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border:1px solid #dfe2ff;border-radius:999px;background:#f7f7ff;color:#5b5fc7;font-size:12px;font-weight:700;white-space:nowrap}
+.volissam-acme-guided-form{display:grid;gap:16px;margin-top:18px}
+.volissam-acme-card{border:1px solid #e2e5ef;border-radius:14px;background:#fff;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.02)}
+.volissam-acme-card-request{border-color:#dfe3fb}
+.volissam-acme-card-hosting{border-color:#d8ece8}
+.volissam-acme-card-renewal{border-color:#e7e0f5}
+.volissam-acme-card-terms{border-color:#e8e8ee}
+.volissam-acme-card-heading{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.volissam-acme-card-heading h3{margin:2px 0 4px;font-size:18px;line-height:1.3;color:#31384a}
+.volissam-acme-card-heading p{margin:0;color:#768093;font-size:14px;line-height:1.55}
+.volissam-acme-step-label{display:block;color:#6a6ed1;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.volissam-acme-card-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:0 0 44px;border-radius:12px;background:#f0f0ff;color:#6063d8}
+.volissam-acme-card-hosting .volissam-acme-card-icon{background:#edf8f5;color:#2f846f}
+.volissam-acme-card-renewal .volissam-acme-card-icon{background:#f5f0fb;color:#7359b3}
+.volissam-acme-card-terms .volissam-acme-card-icon{background:#f3f4f7;color:#667085}
+.volissam-acme-card-icon svg{display:block;width:22px;height:22px;fill:currentColor}
+.volissam-acme-form-grid{gap:16px}
+.volissam-readonly-value{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;border:1px solid #dfe3ea;border-radius:9px;background:#fafbfc;color:#31384a;font-weight:600}
+.volissam-inline-status{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.volissam-inline-status.is-good{background:#eaf7ef;color:#26784e}
+.volissam-acme-inline-option{padding:13px 14px;border:1px solid #e6e8ef;border-radius:10px;background:#fbfbfd}
+.volissam-acme-inline-option .volissam-check-row{align-items:flex-start;margin:0}
+.volissam-acme-inline-option .volissam-check-row span{display:grid;gap:3px}
+.volissam-acme-inline-option small{font-size:13px;font-weight:400;color:#7a8395;line-height:1.45}
+.volissam-hosting-summary-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.volissam-hosting-summary-card>div{padding:13px 14px;border:1px solid #e3e9e7;border-radius:10px;background:#fbfefd;min-width:0}
+.volissam-hosting-summary-card span{display:block;margin-bottom:4px;color:#7a8394;font-size:12px;font-weight:600}
+.volissam-hosting-summary-card strong{display:block;color:#31384a;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.volissam-acme-compact-details,.volissam-acme-tech-details{border-top:1px solid #eceef3;margin-top:2px;padding-top:2px}
+.volissam-acme-compact-details>summary,.volissam-acme-tech-details>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 2px;color:#596274;font-size:13px;font-weight:700;list-style:none}
+.volissam-acme-compact-details>summary::-webkit-details-marker,.volissam-acme-tech-details>summary::-webkit-details-marker{display:none}
+.volissam-acme-compact-details>summary::after,.volissam-acme-tech-details>summary::after{content:'›';margin-left:auto;color:#8b93a4;font-size:20px;line-height:1;transform:rotate(90deg);transition:transform .16s ease}
+.volissam-acme-compact-details[open]>summary::after,.volissam-acme-tech-details[open]>summary::after{transform:rotate(-90deg)}
+.volissam-acme-advanced-grid{padding-top:12px}
+.volissam-acme-neutral-note{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #e5e7ec;border-radius:10px;background:#fbfbfc}
+.volissam-acme-neutral-note span{color:#727b8c;font-size:13px;line-height:1.5}
+.volissam-acme-renewal-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);gap:18px;align-items:end}
+.volissam-acme-renewal-row>.volissam-check-row{min-height:56px;padding:12px 14px;border:1px solid #e7e3ef;border-radius:10px;background:#fdfcff;align-items:flex-start}
+.volissam-acme-renewal-row>.volissam-check-row span{display:grid;gap:3px}
+.volissam-acme-renewal-row small{font-size:13px;font-weight:400;color:#7b8495;line-height:1.45}
+.volissam-environment-field{margin:0}
+.volissam-acme-terms-compact{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0;border:0;background:transparent}
+.volissam-terms-accepted{display:flex;align-items:center;gap:10px;color:#2d6f4f}
+.volissam-terms-accepted>span{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e9f7ef;font-weight:800}
+.volissam-terms-accepted div{display:grid;gap:1px}
+.volissam-terms-accepted small{color:#7a8393;font-size:12px}
+.volissam-inline-link{font-size:13px;font-weight:700;text-decoration:none}
+.volissam-acme-tech-details{margin:0 4px;padding-top:0;border:1px solid #e6e8ee;border-radius:11px;background:#fbfbfc}
+.volissam-acme-tech-details>summary{padding:12px 14px}
+.volissam-acme-tech-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 14px 14px}
+.volissam-acme-tech-grid>div{display:grid;gap:3px;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid #eceef2}
+.volissam-acme-tech-grid strong{font-size:12px;color:#50596a}
+.volissam-acme-tech-grid span{font-size:12px;color:#798294}
+.volissam-acme-ready-box{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;border:1px solid #dbe7df;border-radius:13px;background:#fbfefc}
+.volissam-acme-ready-copy{display:flex;align-items:center;gap:11px;min-width:0}
+.volissam-acme-ready-copy>div{display:grid;gap:3px}
+.volissam-acme-ready-copy strong{color:#33413a;font-size:14px}
+.volissam-acme-ready-copy span{color:#728078;font-size:13px;line-height:1.45}
+.volissam-acme-ready-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:0 0 36px;border-radius:10px;background:#e8f6ed;color:#2d7b50}
+.volissam-acme-ready-icon svg{width:20px;height:20px;fill:currentColor}
+.volissam-acme-actions-guided{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;flex-wrap:wrap}
+.volissam-acme-actions-guided .button{min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.volissam-acme-actions-guided .button-primary{min-width:160px;justify-content:center}
+@media (max-width:900px){.volissam-hosting-summary-card,.volissam-acme-tech-grid{grid-template-columns:1fr}.volissam-acme-renewal-row{grid-template-columns:1fr}.volissam-acme-ready-box{align-items:flex-start;flex-direction:column}.volissam-acme-actions-guided{width:100%;justify-content:flex-start}}
+@media (max-width:640px){.volissam-acme-card{padding:16px}.volissam-acme-card-heading{gap:11px}.volissam-acme-card-icon{width:40px;height:40px;flex-basis:40px}.volissam-acme-terms-compact{align-items:flex-start;flex-direction:column}.volissam-acme-actions-guided{display:grid;grid-template-columns:1fr}.volissam-acme-actions-guided .button{width:100%;justify-content:center}.volissam-acme-hero-badge{display:none}}
+
+
+/* 1.6.6 — Visible hosting settings accordion */
+.volissam-hosting-settings-details{border:1px solid #dfe4ef!important;border-radius:12px!important;margin-top:14px!important;padding:0!important;background:#fff;overflow:hidden}
+.volissam-hosting-settings-details>summary{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 18px;align-items:center;gap:12px;padding:14px 16px!important;color:#353c4e!important;font-size:14px!important;list-style:none;cursor:pointer;background:#fff;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.volissam-hosting-settings-details>summary:hover{background:#fbfbfe}
+.volissam-hosting-settings-details>summary:focus-visible{outline:2px solid #6865e8;outline-offset:-2px}
+.volissam-hosting-settings-details[open]>summary{background:#fafaff;border-bottom:1px solid #ececf6}
+.volissam-hosting-settings-details>summary::after{content:none!important}
+.volissam-hosting-settings-icon{width:44px;height:44px;border-radius:11px;background:#f0efff;color:#6663dc;display:flex;align-items:center;justify-content:center;line-height:0}
+.volissam-hosting-settings-icon svg{width:20px;height:20px;fill:currentColor;display:block}
+.volissam-hosting-settings-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.volissam-hosting-settings-copy strong{font-size:15px;line-height:1.3;color:#31384a}
+.volissam-hosting-settings-copy small{font-size:13px;line-height:1.45;color:#788194;font-weight:500}
+.volissam-hosting-settings-status{display:inline-flex;align-items:center;padding:7px 10px;border-radius:999px;background:#f2f3f6;color:#697183;font-size:12px;font-weight:700;white-space:nowrap}
+.volissam-hosting-settings-chevron{width:9px;height:9px;border-right:2px solid #9299aa;border-bottom:2px solid #9299aa;transform:rotate(45deg);transition:transform .16s ease;margin-right:2px}
+.volissam-hosting-settings-details[open] .volissam-hosting-settings-chevron{transform:rotate(225deg)}
+.volissam-hosting-settings-details>.volissam-acme-grid{padding:16px 16px 18px}
+@media (max-width:760px){.volissam-hosting-settings-details>summary{grid-template-columns:40px minmax(0,1fr) 16px;padding:13px!important}.volissam-hosting-settings-icon{width:40px;height:40px}.volissam-hosting-settings-status{grid-column:2/3;justify-self:start;margin-top:3px}.volissam-hosting-settings-chevron{grid-column:3;grid-row:1/3}}
+
+/* 1.6.8 — user-controlled .htaccess safety backup */
+.volissam-safety-backup{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:flex-start;margin:0 0 16px;padding:18px 20px;border:1px solid #eadfbf;border-radius:14px;background:#fffdf8;box-shadow:0 2px 8px rgba(42,34,12,.025)}
+.volissam-safety-backup.is-ready{border-color:#cfe8d8;background:#fbfefc}
+.volissam-safety-backup-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff4d8;color:#9a6a13;line-height:0}
+.volissam-safety-backup.is-ready .volissam-safety-backup-icon{background:#eaf8ef;color:#28744a}
+.volissam-safety-backup-icon svg{display:block;width:22px;height:22px;fill:currentColor;margin:0}
+.volissam-safety-backup-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.volissam-safety-backup-heading h3{margin:0;font-size:17px;line-height:1.3;color:#343a45}.volissam-safety-backup-main>p{margin:7px 0 0;max-width:860px;font-size:13px;line-height:1.6;color:#6f7885}
+.volissam-safety-state{display:inline-flex;align-items:center;margin-top:10px;padding:5px 9px;border-radius:999px;background:#eef1f5;color:#66717f;font-size:11px;font-weight:800}.volissam-safety-state.is-neutral{background:#f1f3f6;color:#66717f}
+.volissam-safety-meta{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:#66717f}.volissam-safety-meta strong{color:#28744a}.volissam-safety-meta code{font-size:11px;background:#f0f4f2;border-radius:5px;padding:2px 5px;color:#416153}
+.volissam-safety-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}.volissam-safety-actions form{margin:0}.volissam-safety-actions .button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:36px}.volissam-btn-svg{display:inline-flex;align-items:center;justify-content:center;line-height:0}.volissam-btn-svg svg{display:block;width:16px;height:16px;fill:currentColor}
+.volissam-restore-help{margin-top:14px;border-top:1px solid #e9ecef;padding-top:12px}.volissam-restore-help summary{cursor:pointer;display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;font-size:12.5px;font-weight:800;color:#5658ca;list-style:none}.volissam-restore-help summary::-webkit-details-marker{display:none}.volissam-restore-help summary:before{content:"+";display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f0f0ff;color:#5c5ed0;font-size:14px}.volissam-restore-help[open] summary:before{content:"−"}
+.volissam-restore-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.volissam-restore-steps>div{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #e8ebef;border-radius:10px;background:#fff}.volissam-restore-steps>div>span{flex:0 0 auto;display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#f0f0ff;color:#595bca;font-size:10px;font-weight:850}.volissam-restore-steps p{margin:0}.volissam-restore-steps strong,.volissam-restore-steps small{display:block}.volissam-restore-steps strong{font-size:11.5px;color:#3f4651;line-height:1.35}.volissam-restore-steps small{margin-top:3px;font-size:10.5px;line-height:1.45;color:#7e8793}
+.volissam-restore-example{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding:10px 11px;border-radius:9px;background:#f7f8fa;font-size:11px;color:#707986}.volissam-restore-example code{font-size:10.5px;background:#fff;border:1px solid #e5e8ed;border-radius:5px;padding:3px 6px;color:#4a5260}.volissam-restore-example b{color:#6263d8}.volissam-restore-location{margin-top:8px;font-size:11px;color:#777f8b}.volissam-restore-location code{font-size:10.5px;word-break:break-all}.volissam-restore-note{margin-top:10px!important;padding:10px 12px;border-left:3px solid #d9b55d;background:#fffaf0;border-radius:0 8px 8px 0;color:#6b6048!important}.volissam-safety-footnote{margin-top:12px!important;font-size:11px!important;color:#8b939e!important}
+@media(max-width:1050px){.volissam-restore-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:782px){.volissam-safety-backup{grid-template-columns:40px minmax(0,1fr);padding:15px}.volissam-safety-backup-icon{width:40px;height:40px}.volissam-safety-backup-heading{display:block}.volissam-safety-actions{grid-column:1/-1}.volissam-safety-actions,.volissam-safety-actions form,.volissam-safety-actions .button{width:100%}.volissam-restore-steps{grid-template-columns:1fr}.volissam-restore-example{align-items:flex-start;flex-direction:column}.volissam-safety-backup-main{min-width:0}}
+
+
+/* 1.7.1 — readable recovery guide and visible technical diagnostics */
+.volissam-restore-help{margin-top:18px;padding-top:16px}
+.volissam-restore-help summary{font-size:15px!important;line-height:1.35!important;gap:9px!important;color:#4f52c5!important}
+.volissam-restore-help summary:before{width:26px!important;height:26px!important;border-radius:8px!important;font-size:17px!important}
+.volissam-restore-steps{gap:12px!important;margin-top:16px!important}
+.volissam-restore-steps>div{gap:11px!important;padding:15px!important;border-radius:12px!important}
+.volissam-restore-steps>div>span{width:29px!important;height:29px!important;border-radius:8px!important;font-size:12px!important}
+.volissam-restore-steps strong{font-size:14px!important;line-height:1.4!important;color:#373e49!important}
+.volissam-restore-steps small{margin-top:5px!important;font-size:13px!important;line-height:1.6!important;color:#687382!important}
+.volissam-restore-example{gap:9px!important;margin-top:14px!important;padding:13px 14px!important;border-radius:11px!important;font-size:13px!important;line-height:1.5!important}
+.volissam-restore-example code{font-size:12.5px!important;padding:5px 8px!important}
+.volissam-restore-location{margin-top:12px!important;font-size:13px!important;line-height:1.6!important;color:#5f6875!important}
+.volissam-restore-location code{font-size:12.5px!important;line-height:1.55!important}
+.volissam-restore-note{margin-top:13px!important;padding:13px 15px!important;font-size:13px!important;line-height:1.65!important}
+.volissam-safety-footnote{margin-top:14px!important;font-size:12.5px!important;line-height:1.6!important;color:#717b89!important}
+
+.volissam-technical-details{margin-top:18px!important;border:1px solid #dfe4ee!important;border-radius:14px!important;background:#fff!important;box-shadow:0 1px 2px rgba(20,26,40,.025);overflow:hidden}
+.volissam-technical-details>summary{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 16px!important;align-items:center!important;gap:12px!important;padding:15px 16px!important;list-style:none!important;cursor:pointer!important;background:#fff!important;color:#343b49!important;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important}
+.volissam-technical-details>summary::-webkit-details-marker{display:none!important}
+.volissam-technical-details>summary:after{content:none!important}
+.volissam-technical-details>summary:hover{background:#fafbff!important}
+.volissam-technical-details>summary:focus-visible{outline:2px solid #6967e4!important;outline-offset:-2px!important}
+.volissam-technical-details[open]>summary{background:#fafaff!important;border-bottom:1px solid #e9ebf2!important}
+.volissam-technical-details-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#eef3ff;color:#4f68bd;line-height:0}
+.volissam-technical-details-icon svg{display:block;width:20px;height:20px;fill:currentColor;margin:0}
+.volissam-technical-details-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.volissam-technical-details-copy strong{font-size:15px!important;line-height:1.3!important;color:#313845!important}
+.volissam-technical-details-copy small{font-size:13px!important;line-height:1.5!important;color:#707b8b!important;font-weight:500!important}
+.volissam-technical-details-badge{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;background:#eef3ff;color:#4f68bd;font-size:11.5px;font-weight:800;white-space:nowrap}
+.volissam-technical-details-chevron{width:9px;height:9px;border-right:2px solid #9299a8;border-bottom:2px solid #9299a8;transform:rotate(45deg);transition:transform .16s ease;margin-right:2px}
+.volissam-technical-details[open] .volissam-technical-details-chevron{transform:rotate(225deg)}
+.volissam-technical-details-body{padding:14px 16px 16px!important}
+@media(max-width:782px){
+  .volissam-technical-details>summary{grid-template-columns:40px minmax(0,1fr) 15px!important;padding:13px 14px!important}
+  .volissam-technical-details-icon{width:40px;height:40px}
+  .volissam-technical-details-badge{grid-column:2/3;justify-self:start;margin-top:3px}
+  .volissam-technical-details-chevron{grid-column:3;grid-row:1/3}
+  .volissam-restore-steps strong{font-size:14px!important}
+  .volissam-restore-steps small,.volissam-restore-location,.volissam-restore-note{font-size:13px!important}
+}
+
+/* 1.7.4 — responsive technical status table */
+.volissam-technical-details .volissam-status{
+    width:100%;
+    table-layout:fixed;
+    border:1px solid #e7eaf0!important;
+    border-radius:12px!important;
+    overflow:hidden;
+    background:#fff;
+}
+.volissam-technical-details .volissam-status tr{
+    display:grid;
+    grid-template-columns:minmax(210px,280px) minmax(0,1fr);
+    align-items:stretch;
+    border-bottom:1px solid #edf0f4;
+    background:#fff!important;
+}
+.volissam-technical-details .volissam-status tr:last-child{border-bottom:0}
+.volissam-technical-details .volissam-status th,
+.volissam-technical-details .volissam-status td{
+    display:block;
+    width:auto!important;
+    min-width:0;
+    border:0!important;
+    background:#fff!important;
+    padding:12px 14px!important;
+    font-size:13px!important;
+    line-height:1.55!important;
+    word-break:normal;
+    overflow-wrap:anywhere;
+}
+.volissam-technical-details .volissam-status th{
+    color:#596372;
+    font-weight:750;
+    background:#fafbfc!important;
+    border-right:1px solid #edf0f4!important;
+}
+.volissam-technical-details .volissam-status td{
+    color:#343c48;
+    font-weight:500;
+}
+.volissam-technical-details .volissam-status code{
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+    font-size:12.5px!important;
+}
+
+@media(max-width:782px){
+    .volissam-technical-details-body{
+        padding:12px!important;
+    }
+    .volissam-technical-details .volissam-overview-panel{
+        overflow:visible!important;
+    }
+    .volissam-technical-details .volissam-status{
+        min-width:0!important;
+        width:100%!important;
+        table-layout:auto!important;
+        border-radius:10px!important;
+    }
+    .volissam-technical-details .volissam-status tbody{
+        display:block;
+        width:100%;
+    }
+    .volissam-technical-details .volissam-status tr{
+        display:grid!important;
+        grid-template-columns:minmax(118px,42%) minmax(0,1fr)!important;
+        width:100%;
+        margin:0;
+        border-bottom:1px solid #eceff3;
+    }
+    .volissam-technical-details .volissam-status th,
+    .volissam-technical-details .volissam-status td{
+        display:block!important;
+        width:auto!important;
+        min-width:0!important;
+        padding:10px 11px!important;
+        font-size:13px!important;
+        line-height:1.5!important;
+        white-space:normal!important;
+        overflow-wrap:anywhere!important;
+        word-break:normal!important;
+    }
+    .volissam-technical-details .volissam-status th{
+        background:#fafbfc!important;
+        border-right:1px solid #eceff3!important;
+        color:#5f6875;
+    }
+    .volissam-technical-details .volissam-status td{
+        background:#fff!important;
+        color:#343b46;
+    }
+    .volissam-technical-details .volissam-status td span[style*="margin-left"]{
+        display:block;
+        margin-left:0!important;
+        margin-top:3px;
+    }
+}
+
+@media(max-width:420px){
+    .volissam-technical-details .volissam-status tr{
+        grid-template-columns:minmax(112px,40%) minmax(0,1fr)!important;
+    }
+    .volissam-technical-details .volissam-status th,
+    .volissam-technical-details .volissam-status td{
+        padding:9px 10px!important;
+        font-size:12.5px!important;
+    }
+}
+
+
+/* 1.7.7 — Permanent database cleanup safety UX */
+.volissam-mcf-db-cleanup .volissam-help-content{padding-top:12px}
+.volissam-db-cleanup-warning{display:flex;align-items:flex-start;gap:13px;margin:0 0 14px;padding:15px 16px;border:1px solid #f0d59f;border-radius:12px;background:#fffaf0;color:#5f4a24}
+.volissam-db-cleanup-warning-icon{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#fff1cf;color:#9a6a16;line-height:0}
+.volissam-db-cleanup-warning-icon svg{display:block;width:19px;height:19px;fill:currentColor}
+.volissam-db-cleanup-warning h4{margin:2px 0 5px;font-size:15px;line-height:1.35;color:#4e3b1d}
+.volissam-db-cleanup-warning p{margin:0!important;font-size:13px;line-height:1.6;color:#765f35}
+.volissam-db-cleanup-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.volissam-db-cleanup-flow>div{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;padding:12px;border:1px solid #e7e9ee;border-radius:11px;background:#fff}
+.volissam-db-cleanup-flow>div>span{grid-row:1/3;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:#f2f3f7;color:#626a78;font-size:12px;font-weight:800}
+.volissam-db-cleanup-flow strong{font-size:12px;color:#3d4450}
+.volissam-db-cleanup-flow small{font-size:11px;line-height:1.45;color:#848c98}
+.volissam-db-cleanup-confirm{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:10px!important;margin-top:14px!important}
+.volissam-db-backup-check{display:flex;align-items:flex-start;gap:10px;max-width:620px;padding:12px 13px;border:1px solid #ecd9b8;border-radius:10px;background:#fffdf8;cursor:pointer}
+.volissam-db-backup-check input{margin-top:3px}
+.volissam-db-backup-check span{display:flex;flex-direction:column;gap:2px}
+.volissam-db-backup-check strong{font-size:12px;color:#4e4433}
+.volissam-db-backup-check small{font-size:11px;line-height:1.45;color:#81745f}
+.volissam-danger-button{display:inline-flex!important;align-items:center!important;gap:7px!important;border-color:#b42318!important;background:#b42318!important;color:#fff!important;box-shadow:none!important}
+.volissam-danger-button:hover,.volissam-danger-button:focus{border-color:#912018!important;background:#912018!important;color:#fff!important}
+@media(max-width:700px){.volissam-db-cleanup-flow{grid-template-columns:1fr}.volissam-db-cleanup-warning{padding:13px}.volissam-db-cleanup-warning p{font-size:12.5px}}
+
+
+
+/* 1.7.8 — AJAX database cleanup + clearer destructive actions */
+.volissam-mcf-db-cleanup > summary{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+}
+.volissam-db-summary-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 36px;
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    background:#fff3e8;
+    color:#b54708;
+    line-height:0;
+}
+.volissam-db-summary-icon svg{width:18px;height:18px;display:block;fill:currentColor}
+.volissam-db-summary-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.volissam-db-summary-copy strong{font-size:14px;line-height:1.35;color:#2f3540}
+.volissam-db-summary-copy small{font-size:12.5px;line-height:1.45;color:#707784}
+.volissam-db-summary-badge{
+    margin-left:auto;
+    padding:5px 9px;
+    border-radius:999px;
+    background:#fff3e8;
+    color:#9a4a08;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.volissam-db-cleanup-status{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    margin:14px 0;
+    padding:13px 14px;
+    border:1px solid #e6e9ef;
+    border-radius:12px;
+    background:#fff;
+}
+.volissam-db-cleanup-status-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 32px;
+    width:32px;
+    height:32px;
+    border-radius:9px;
+    background:#f3f5f9;
+    color:#5f6774;
+    line-height:0;
+}
+.volissam-db-cleanup-status-icon svg{display:block;width:17px;height:17px;fill:currentColor}
+.volissam-db-cleanup-status>div{display:flex;flex-direction:column;gap:2px}
+.volissam-db-cleanup-status strong{font-size:13.5px;color:#343b46}
+.volissam-db-cleanup-status span{font-size:12.5px;line-height:1.45;color:#707784}
+.volissam-db-result-counts{margin:12px 0 4px}
+.volissam-db-cleanup-actions{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.volissam-db-cleanup-danger{
+    padding:14px;
+    border:1px solid #f1c7c3;
+    border-radius:12px;
+    background:#fffafa;
+}
+.volissam-db-cleanup-danger-head{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:12px;
+}
+.volissam-db-cleanup-danger-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 32px;
+    width:32px;
+    height:32px;
+    border-radius:9px;
+    background:#feeceb;
+    color:#b42318;
+    line-height:0;
+}
+.volissam-db-cleanup-danger-icon svg{display:block;width:17px;height:17px;fill:currentColor}
+.volissam-db-cleanup-danger-head>div{display:flex;flex-direction:column;gap:2px}
+.volissam-db-cleanup-danger-head strong{font-size:13.5px;color:#7a271a}
+.volissam-db-cleanup-danger-head span{font-size:12.5px;line-height:1.45;color:#8f5148}
+.volissam-db-backup-check{
+    width:min(100%,680px);
+    box-sizing:border-box;
+    padding:13px 14px!important;
+    border:1px solid #ecc8c4!important;
+    background:#fff!important;
+}
+.volissam-db-backup-check input{
+    width:18px;
+    height:18px;
+    margin:2px 0 0!important;
+    flex:0 0 18px;
+}
+.volissam-db-backup-check strong{font-size:13px!important;color:#5d2b24!important}
+.volissam-db-backup-check small{font-size:12px!important;color:#7e5d58!important}
+.volissam-danger-button{
+    min-height:38px!important;
+    padding:0 14px!important;
+    border-color:#b42318!important;
+    background:#b42318!important;
+    color:#fff!important;
+}
+.volissam-danger-button:hover:not(:disabled),
+.volissam-danger-button:focus:not(:disabled){
+    border-color:#8f1d14!important;
+    background:#8f1d14!important;
+    color:#fff!important;
+}
+.volissam-danger-button:disabled{
+    border-color:#e5b8b3!important;
+    background:#e5b8b3!important;
+    color:#fff!important;
+    cursor:not-allowed!important;
+    opacity:.72;
+}
+.volissam-db-cleanup-feedback{
+    display:block;
+    min-height:0;
+    margin:8px 0 0;
+    padding:0;
+    font-size:12.5px;
+    line-height:1.5;
+    font-weight:600;
+}
+.volissam-db-cleanup-feedback:empty{display:none}
+.volissam-db-cleanup-feedback.is-working{color:#5f6774}
+.volissam-db-cleanup-feedback.is-success{color:#067647}
+.volissam-db-cleanup-feedback.is-warning{color:#9a6700}
+.volissam-db-cleanup-feedback.is-error{color:#b42318}
+
+/* Make removal visibly secondary-destructive rather than an ordinary panel. */
+.volissam-remove-protection{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    border-color:#f0d5d2!important;
+    background:#fffdfd!important;
+}
+.volissam-remove-protection-copy{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.volissam-remove-protection-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    border-radius:11px;
+    background:#fff0ef;
+    color:#b42318;
+    line-height:0;
+}
+.volissam-remove-protection-icon svg{display:block;width:19px;height:19px;fill:currentColor}
+.volissam-remove-protection h2{margin:1px 0 3px!important;font-size:15px!important}
+.volissam-remove-protection .description{margin:0!important;font-size:12.5px!important;line-height:1.5}
+.volissam-remove-button{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:7px!important;
+    border-color:#d92d20!important;
+    color:#b42318!important;
+    background:#fff!important;
+}
+.volissam-remove-button:hover,.volissam-remove-button:focus{
+    border-color:#b42318!important;
+    color:#8f1d14!important;
+    background:#fff5f4!important;
+}
+@media(max-width:700px){
+    .volissam-mcf-db-cleanup > summary{align-items:flex-start;padding:13px}
+    .volissam-db-summary-badge{margin-left:0}
+    .volissam-db-cleanup-flow{grid-template-columns:1fr}
+    .volissam-remove-protection{align-items:flex-start;flex-direction:column}
+}
+
+/* 1.7.9 — Guided setup focus: compact completed backup and secondary controls */
+.volissam-safety-backup.is-compact-ready{
+    grid-template-columns:40px minmax(0,1fr);
+    gap:12px;
+    padding:14px 16px;
+    margin-bottom:14px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-safety-backup-icon{
+    width:40px;
+    height:40px;
+    border-radius:10px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-safety-backup-heading{
+    gap:7px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-safety-backup-heading h3{
+    font-size:15px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-safety-backup-main>p{
+    margin-top:4px;
+    font-size:12.5px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-safety-meta{
+    margin-top:8px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-safety-actions{
+    margin-top:9px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-restore-help{
+    margin-top:10px;
+    padding-top:9px;
+}
+.volissam-safety-backup.is-compact-ready .volissam-restore-help summary{
+    font-size:13px!important;
+}
+.volissam-safety-backup.is-compact-ready .volissam-restore-help summary:before{
+    width:22px!important;
+    height:22px!important;
+    font-size:14px!important;
+}
+.volissam-setup-secondary-links{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:10px;
+    padding:0 2px;
+}
+.volissam-setup-secondary-links .volissam-advanced-link{
+    font-size:12.5px;
+    padding:8px 0;
+}
+@media(max-width:782px){
+    .volissam-safety-backup.is-compact-ready{
+        grid-template-columns:38px minmax(0,1fr);
+        padding:13px 14px;
+    }
+    .volissam-safety-backup.is-compact-ready .volissam-safety-backup-icon{
+        width:38px;
+        height:38px;
+    }
+    .volissam-setup-secondary-links{
+        justify-content:flex-start;
+    }
+}
+
+/* 1.8.0 — Safety backup first, compact accordion after completion */
+.volissam-safety-ready-accordion{
+    margin:0 0 14px;
+    border:1px solid #cfe8d8;
+    border-radius:14px;
+    background:#fff;
+    overflow:hidden;
+    box-shadow:0 2px 8px rgba(42,34,12,.02);
+}
+.volissam-safety-ready-accordion > summary{
+    list-style:none;
+    cursor:pointer;
+    display:grid;
+    grid-template-columns:42px minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px;
+    padding:13px 15px;
+    min-height:70px;
+    transition:background .16s ease,border-color .16s ease;
+}
+.volissam-safety-ready-accordion > summary::-webkit-details-marker{display:none}
+.volissam-safety-ready-accordion > summary:hover{background:#fbfefc}
+.volissam-safety-ready-accordion > summary:focus-visible{outline:2px solid #6263d8;outline-offset:-2px}
+.volissam-safety-ready-icon{
+    width:42px;
+    height:42px;
+    border-radius:11px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    line-height:0;
+    background:#eaf8ef;
+    color:#28744a;
+}
+.volissam-safety-ready-icon svg{display:block;width:20px;height:20px;fill:currentColor;margin:0}
+.volissam-safety-ready-copy{min-width:0}
+.volissam-safety-ready-copy .volissam-screen-kicker{display:block;margin:0 0 2px;font-size:10px;line-height:1.2}
+.volissam-safety-ready-copy strong{display:block;color:#353b47;font-size:15px;line-height:1.3}
+.volissam-safety-ready-copy small{display:block;margin-top:3px;color:#7b8491;font-size:12.5px;line-height:1.45}
+.volissam-safety-ready-meta{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.volissam-safety-ready-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#eaf8ef;color:#28744a;font-size:10.5px;font-weight:800;line-height:1.2}
+.volissam-safety-ready-chevron{width:24px;height:24px;display:grid;place-items:center;color:#8a929e;transition:transform .18s ease}
+.volissam-safety-ready-chevron svg{width:18px;height:18px;fill:currentColor}
+.volissam-safety-ready-accordion[open] .volissam-safety-ready-chevron{transform:rotate(180deg)}
+.volissam-safety-ready-accordion[open] > summary{border-bottom:1px solid #e7efe9;background:#fbfefc}
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion{
+    display:block;
+    margin:0;
+    padding:14px 16px 16px;
+    border:0;
+    border-radius:0;
+    background:#fff;
+    box-shadow:none;
+}
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion > .volissam-safety-backup-icon,
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion .volissam-safety-backup-heading,
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion .volissam-safety-backup-main > p,
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion .volissam-safety-meta{
+    display:none!important;
+}
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion .volissam-safety-actions{margin:0 0 12px}
+.volissam-safety-ready-accordion .volissam-safety-backup.is-inside-accordion .volissam-restore-help{margin-top:0;padding-top:12px}
+@media(max-width:782px){
+    .volissam-safety-ready-accordion > summary{grid-template-columns:38px minmax(0,1fr);padding:12px 13px}
+    .volissam-safety-ready-icon{width:38px;height:38px}
+    .volissam-safety-ready-meta{grid-column:2;justify-content:flex-start;white-space:normal;margin-top:2px}
+    .volissam-safety-ready-badge{white-space:normal}
+}
+
+/* 1.8.1 — completed safety backup moves beside diagnostics */
+.volissam-safety-ready-accordion-secondary {
+    margin-top: 18px;
+    margin-bottom: 12px;
+}
+
+
+/* 1.8.2 — ACME request progress */
+.volissam-acme-loading {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid #dfe3f4;
+  border-radius: 12px;
   background: #fff;
-  border: 1px solid #ccd0d4;
-  padding: 16px;
-  margin-top: 16px;
-  border-radius: 4px;
-}
-
-.volissam-wrap .volissam-panel > h2 {
-  margin-top: 0;
-  margin-bottom: 12px;
-}
-
-/* Status table */
-.volissam-status th { width: 260px; }
-
-/* Action rows */
-.volissam-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin: 8px 0;
-}
-
-.volissam-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
+  align-items: flex-start;
+  gap: 14px;
+}
+.volissam-acme-loading[hidden] { display: none !important; }
+.volissam-acme-loading-spinner {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 3px solid #e7e8fb;
+  border-top-color: #6263d8;
+  border-radius: 50%;
+  animation: volissam-acme-spin .8s linear infinite;
+  margin-top: 1px;
+}
+@keyframes volissam-acme-spin { to { transform: rotate(360deg); } }
+.volissam-acme-loading-copy { min-width: 0; display: grid; gap: 5px; }
+.volissam-acme-loading-copy > strong { font-size: 16px; line-height: 1.35; color: #202238; }
+.volissam-acme-loading-copy > span { font-size: 14px; line-height: 1.55; color: #62677a; }
+.volissam-acme-loading-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; color: #777c91; font-size: 12.5px; font-weight: 600; }
+.volissam-acme-loading-steps i { width: 14px; height: 1px; background: #d8dbea; }
+.volissam-acme-guided-form.is-requesting-certificate .volissam-acme-actions-guided { opacity: .72; }
+.volissam-acme-guided-form .button.is-loading { cursor: wait; }
+@media (max-width: 700px) {
+  .volissam-acme-loading { padding: 16px; }
+  .volissam-acme-loading-steps { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  .volissam-acme-loading-steps i { display: none; }
 }
 
-/* Notes & warnings */
-.volissam-note {
-  color: #646970;
-  font-style: italic;
+/* 1.8.3 - certificate-ready guidance */
+.volissam-action-notice{padding:12px 14px!important}.volissam-action-notice-copy{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.volissam-action-notice-copy p{margin:0!important;flex:1 1 420px}.volissam-action-notice-copy .button{display:inline-flex;align-items:center;gap:7px;min-height:36px}
+.volissam-files-ready-card{margin:18px 0 22px;padding:20px;border:1px solid #cde9df;border-radius:14px;background:#fbfffd}.volissam-files-ready-head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}.volissam-files-ready-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:#e6f7f1;color:#168364}.volissam-files-ready-icon svg{display:block;width:24px;height:24px;fill:currentColor}.volissam-files-ready-head h3{margin:3px 0 5px;font-size:19px;line-height:1.3}.volissam-files-ready-head p{margin:0;color:#5e6875;font-size:14px;line-height:1.6}.volissam-install-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.volissam-install-flow>div{position:relative;padding:14px 14px 14px 48px;border:1px solid #e3e8ec;border-radius:11px;background:#fff;min-height:72px}.volissam-install-flow>div>span{position:absolute;left:14px;top:14px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#eef1ff;color:#5658c9;font-size:12px;font-weight:800}.volissam-install-flow strong{display:block;font-size:14px;color:#313947;margin-bottom:3px}.volissam-install-flow small{display:block;font-size:12.5px;line-height:1.45;color:#6d7784}.volissam-files-ready-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:6px}.volissam-files-ready-actions .button{display:inline-flex;align-items:center;gap:7px;min-height:38px}.volissam-files-import-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.volissam-files-import-map span{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:9px;background:#f6f8fa;border:1px solid #e8ebef}.volissam-files-import-map strong{font-size:12px;color:#636d79}.volissam-files-import-map code{font-size:12px;overflow-wrap:anywhere}.volissam-files-reference-title{margin:26px 0 10px}.volissam-files-reference-title h3{margin:3px 0 0;font-size:17px}
+@media(max-width:782px){.volissam-files-ready-card{padding:16px}.volissam-files-ready-head{grid-template-columns:40px minmax(0,1fr)}.volissam-files-ready-icon{width:40px;height:40px}.volissam-install-flow,.volissam-files-import-map{grid-template-columns:1fr}.volissam-action-notice-copy{align-items:flex-start}.volissam-action-notice-copy .button{width:100%;justify-content:center}}
+
+/* 1.8.5 - concise Files & Paths reference */
+.volissam-files-reference-card{margin-top:18px;padding:16px 17px;border:1px solid #e8ebf0;border-radius:13px;background:#fff}.volissam-files-reference-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}.volissam-files-reference-icon{display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#f1f3f7;color:#687385}.volissam-files-reference-icon svg{width:20px;height:20px;fill:currentColor}.volissam-files-reference-head h3{margin:0 0 4px;color:#343b46;font-size:16px;line-height:1.35}.volissam-files-reference-head p{margin:0;color:#77808d;font-size:13px;line-height:1.5}.volissam-storage-reference-grid{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:10px;align-items:stretch}.volissam-storage-reference-item{min-width:0;padding:12px 13px;border:1px solid #edf0f3;border-radius:10px;background:#fafbfc}.volissam-storage-reference-item>span,.volissam-storage-reference-item>small{display:block}.volissam-storage-reference-item>span{margin-bottom:5px;color:#7b8491;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.volissam-storage-reference-item code{display:block;padding:0;background:none;color:#353d49;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;white-space:normal}.volissam-storage-reference-item small{margin-top:6px;color:#8a929e;font-size:11.5px}.volissam-storage-reference-item small.is-good{color:#247446}.volissam-storage-reference-item small.is-warning{color:#9a6b17}.volissam-storage-reference-arrow{display:flex;align-items:center;justify-content:center;color:#a2a8b2;font-size:18px;font-weight:700}@media(max-width:782px){.volissam-storage-reference-grid{grid-template-columns:1fr}.volissam-storage-reference-arrow{height:18px;transform:rotate(90deg)}.volissam-files-reference-card{padding:14px}}
+
+/* 1.8.7 — Setup backup status + Files & Paths recovery files */
+.volissam-backup-status-only{
+    display:grid;
+    grid-template-columns:38px minmax(0,1fr) auto;
+    align-items:center;
+    gap:11px;
+    margin:18px 0 12px;
+    padding:11px 13px;
+    border:1px solid #d8eadf;
+    border-radius:12px;
+    background:#fff;
+}
+.volissam-backup-status-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#eaf8ef;color:#28744a}
+.volissam-backup-status-icon svg{width:19px;height:19px;fill:currentColor}
+.volissam-backup-status-copy{min-width:0}
+.volissam-backup-status-copy strong{display:block;font-size:14px;line-height:1.35;color:#343b46}
+.volissam-backup-status-copy small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#7b8491}
+.volissam-backup-status-link{display:inline;padding:0;border:0;background:transparent;color:#5d5fc9;font:inherit;font-weight:700;line-height:inherit;cursor:pointer;text-decoration:none;vertical-align:baseline}.volissam-backup-status-link:hover,.volissam-backup-status-link:focus{color:#4547b5;text-decoration:underline;outline:none}.volissam-backup-status-link:focus-visible{outline:2px solid #6263d8;outline-offset:2px;border-radius:3px}
+.volissam-backup-status-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#eaf8ef;color:#28744a;font-size:10.5px;font-weight:800;white-space:nowrap}
+.volissam-recovery-files-card{margin-top:18px;padding:17px;border:1px solid #e1e5eb;border-radius:13px;background:#fff}
+.volissam-recovery-files-head{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start}
+.volissam-recovery-files-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#eef1ff;color:#5d5fc9}
+.volissam-recovery-files-icon svg{width:21px;height:21px;fill:currentColor}
+.volissam-recovery-files-head h3{margin:2px 0 4px;font-size:16px;line-height:1.35;color:#343b46}
+.volissam-recovery-files-head p{margin:0;font-size:13px;line-height:1.5;color:#737d8a}
+.volissam-recovery-state{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f3f4f6;color:#777f8a;font-size:10.5px;font-weight:800;white-space:nowrap}
+.volissam-recovery-state.is-ready{background:#eaf8ef;color:#28744a}
+.volissam-recovery-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0;padding:11px 12px;border:1px solid #edf0f3;border-radius:9px;background:#fafbfc;color:#6f7885;font-size:12px}
+.volissam-recovery-meta code{font-size:11.5px}
+.volissam-recovery-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.volissam-recovery-actions form{margin:0}
+.volissam-recovery-actions .button{display:inline-flex;align-items:center;gap:7px;min-height:36px}
+.volissam-recovery-note{margin-top:13px;padding:10px 12px;border-radius:9px;background:#f7f8fa;color:#68727e;font-size:12.5px;line-height:1.5}
+.volissam-recovery-restore{margin-top:14px;border-top:1px solid #edf0f3;padding-top:12px}
+.volissam-recovery-restore>summary{cursor:pointer;font-weight:700;color:#4d5663;font-size:13px}
+.volissam-recovery-restore .volissam-restore-steps{margin-top:13px}
+@media(max-width:782px){
+    .volissam-backup-status-only{grid-template-columns:36px minmax(0,1fr)}
+    .volissam-backup-status-badge{grid-column:2;justify-self:start;white-space:normal}
+    .volissam-recovery-files-head{grid-template-columns:38px minmax(0,1fr)}
+    .volissam-recovery-files-icon{width:38px;height:38px}
+    .volissam-recovery-state{grid-column:2;justify-self:start}
 }
 
-.volissam-warning {
-  background: #fff3cd;
-  border: 1px solid #ffeeba;
-  color: #856404;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  border-radius: 3px;
+/* 1.9.0 — Automatic installation credentials UI fixes */
+.volissam-advanced-credentials .volissam-credential-fields-card input[type="url"]{
+    width:100%!important;
+    max-width:none!important;
+    min-height:40px!important;
+    padding:7px 10px!important;
+    border:1px solid #dfe2e8!important;
+    border-radius:9px!important;
+    background:#fff!important;
+    color:#343b46!important;
+    font-size:13px!important;
+    box-shadow:none!important;
+}
+.volissam-advanced-credentials .volissam-credential-fields-card input[type="url"]:focus{
+    border-color:#b8b9f1!important;
+    box-shadow:0 0 0 3px rgba(98,99,216,.09)!important;
+    outline:0!important;
+}
+.volissam-advanced-credentials .volissam-secret-saved{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:6px!important;
+    max-width:100%!important;
+    margin:9px 0 0!important;
+    padding:5px 9px!important;
+    border-radius:999px!important;
+    white-space:nowrap!important;
+    vertical-align:middle!important;
+}
+/* Only the check icon is circular. Do not constrain the saved-status text. */
+.volissam-advanced-credentials .volissam-secret-saved > span:first-child{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex:0 0 16px!important;
+    width:16px!important;
+    height:16px!important;
+    border-radius:50%!important;
+    background:#d8efdf!important;
+}
+.volissam-advanced-credentials .volissam-secret-saved > span:not(:first-child){
+    display:inline!important;
+    width:auto!important;
+    height:auto!important;
+    min-width:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    line-height:1.35!important;
+}
+.volissam-advanced-credentials .volissam-secret-saved + .volissam-danger-check{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:7px!important;
+    margin:9px 0 0 10px!important;
+    padding:4px 0!important;
+    vertical-align:middle!important;
+    color:#666e7b!important;
+    font-size:11.5px!important;
+    line-height:1.35!important;
+}
+.volissam-advanced-credentials .volissam-secret-saved + .volissam-danger-check input[type="checkbox"]{
+    flex:0 0 18px!important;
+}
+.volissam-advanced-credentials .volissam-credential-field-grid{
+    align-items:start!important;
+}
+.volissam-advanced-credentials .volissam-credential-fields-card .volissam-field > label{
+    margin-bottom:7px!important;
+}
+.volissam-advanced-credentials .volissam-credential-actions{
+    align-items:center!important;
+}
+@media(max-width:760px){
+    .volissam-advanced-credentials .volissam-secret-saved + .volissam-danger-check{
+        display:flex!important;
+        width:max-content!important;
+        max-width:100%!important;
+        margin-left:0!important;
+    }
 }
 
-/* Inputs */
-.volissam-headers-form .volissam-header-value {
-  width: 100%;
-  max-width: 800px;
-  font-family: var(--wp--preset--font-family--monospace, monospace);
+
+/* 1.9.1 — reliable certificate history toggle and verified-only certificate summary */
+.volissam-certificate-compact-meta{grid-template-columns:repeat(3,minmax(0,1fr))}
+.volissam-certificate-history>.volissam-advanced-section-toggle{appearance:none;-webkit-appearance:none;width:100%;border:0;margin:0;text-align:left;font:inherit;display:grid;grid-template-columns:38px minmax(0,1fr) auto 10px;align-items:center;gap:11px;padding:13px 14px;cursor:pointer;background:#fff;color:#3f4652}
+.volissam-certificate-history>.volissam-advanced-section-toggle:hover{background:#f8fbff}
+.volissam-certificate-history>.volissam-advanced-section-toggle:focus-visible{outline:2px solid var(--vs-accent);outline-offset:-2px}
+.volissam-certificate-history.is-open>.volissam-advanced-section-toggle .volissam-advanced-chevron{transform:rotate(225deg);margin-top:4px}
+.volissam-history-empty{padding:16px 14px;background:#fff}
+.volissam-history-empty strong{display:block;color:#3d4551;font-size:13px;line-height:1.4}
+.volissam-history-empty p{margin:4px 0 0;max-width:760px;color:#7c8592;font-size:12.5px;line-height:1.5}
+@media(max-width:700px){
+ .volissam-certificate-history>.volissam-advanced-section-toggle{grid-template-columns:36px minmax(0,1fr) 9px;gap:9px}
+ .volissam-certificate-history>.volissam-advanced-section-toggle .volissam-advanced-section-status{grid-column:2;justify-self:start;margin-top:4px}
+ .volissam-certificate-history>.volissam-advanced-section-toggle .volissam-advanced-chevron{grid-column:3;grid-row:1/3}
 }
 
-/* Buttons: accessibility & disabled state */
-.volissam-wrap .button[disabled],
-.volissam-wrap .button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+#ssl-files-installation{scroll-margin-top:32px}
 
-.volissam-wrap .button:focus-visible {
-  outline: 2px solid #2271b1;
-  outline-offset: 2px;
+/* 1.9.3 — make automatic certificate installation flow explicit */
+.volissam-auto-install-explainer {
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    margin:0 0 18px;
+    padding:14px 16px;
+    border:1px solid #e2e5ef;
+    border-radius:12px;
+    background:#fff;
 }
-
-/* --------- Responsive (≤ 782px) --------- */
+.volissam-auto-install-explainer-icon {
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:#f0efff;
+    color:#6263d8;
+}
+.volissam-auto-install-explainer-icon svg { width:18px; height:18px; fill:currentColor; }
+.volissam-auto-install-explainer-copy { min-width:0; }
+.volissam-auto-install-explainer-copy > strong { display:block; margin:1px 0 4px; font-size:14px; color:#303747; }
+.volissam-auto-install-explainer-copy p { margin:0; color:#687386; line-height:1.55; }
+.volissam-auto-install-explainer-copy .button { margin-top:10px; }
 @media (max-width: 782px) {
-  /* Panneaux compacts */
-  .volissam-wrap .volissam-panel { padding: 12px; }
+    .volissam-auto-install-explainer { padding:13px; }
+}
 
-  /* Les tableaux ne doivent pas casser la mise en page */
-  .volissam-wrap .volissam-panel { overflow-x: auto; } /* scroll horizontal si besoin */
-  .volissam-wrap table.widefat { table-layout: fixed; min-width: 520px; } /* évite les sauts */
-  .volissam-wrap table.widefat th,
-  .volissam-wrap table.widefat td {
-    word-break: break-word;
-    white-space: normal;
-  }
-  .volissam-status th { width: 42%; } /* un peu plus étroit que 50/50 */
-  .volissam-status code { word-break: break-all; }
+/* 1.9.4 — clearer Certificate / Let's Encrypt responsibilities */
+.volissam-auto-install-compact-note{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:11px 12px;border:1px solid #e7e9f2;border-radius:10px;background:#fafaff}.volissam-auto-install-compact-note strong{font-size:13px;color:#383f4c}.volissam-auto-install-compact-note span{font-size:12px;line-height:1.5;color:#727b89}.volissam-acme-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}.volissam-acme-overview>div{padding:11px 13px;border:1px solid #e8eaf0;border-radius:11px;background:#fff}.volissam-acme-overview span{display:block;color:#8a929f;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.volissam-acme-overview strong{display:block;margin-top:4px;color:#414957;font-size:13.5px}.volissam-acme-overview strong.is-good,.volissam-installation-summary strong.is-good{color:#247446}.volissam-installation-summary>div small{display:block;margin-top:3px;color:#8a929f;font-size:11px;line-height:1.35}.volissam-configure-auto-install{margin-top:10px!important}.volissam-advanced-credentials{scroll-margin-top:96px}
+@media (max-width:700px){.volissam-acme-overview{grid-template-columns:1fr}.volissam-configure-auto-install{width:100%;justify-content:center}}
 
-  /* Lignes d’actions = colonnes empilées et pleine largeur */
-  .volissam-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .volissam-actions {
+/* 1.9.5 — manual / automatic installation actions */
+.volissam-installation-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:14px}
+.volissam-installation-actions .button{margin:0}
+@media(max-width:782px){.volissam-installation-actions{align-items:stretch;flex-direction:column}.volissam-installation-actions .button{width:100%;text-align:center}}
+
+
+/* 1.11.9 — keep the Let's Encrypt rate-limit notice balanced on desktop */
+.volissam-acme-rate-limit-box{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    column-gap:24px;
+}
+.volissam-acme-rate-limit-box .volissam-acme-ready-copy{
+    min-width:0;
+}
+.volissam-acme-rate-limit-box .volissam-acme-actions-guided{
+    flex-wrap:nowrap;
+    margin:0;
+    white-space:nowrap;
+}
+.volissam-acme-rate-limit-box .volissam-acme-actions-guided .button{
+    margin:0;
+}
+.volissam-acme-rate-limit-box .volissam-acme-actions-guided .button[disabled]{
+    opacity:1!important;
+    border-color:#e2e5e9!important;
+    background:#f5f6f7!important;
+    color:#9aa1aa!important;
+}
+@media(max-width:980px){
+    .volissam-acme-rate-limit-box{
+        grid-template-columns:1fr;
+        align-items:start;
+        row-gap:14px;
+    }
+    .volissam-acme-rate-limit-box .volissam-acme-actions-guided{
+        width:100%;
+        justify-content:flex-start;
+        flex-wrap:wrap;
+    }
+}
+@media(max-width:640px){
+    .volissam-acme-rate-limit-box .volissam-acme-actions-guided{
+        display:grid;
+        grid-template-columns:1fr;
+    }
+}
+
+
+/* 1.11.10 — Let’s Encrypt rate-limit countdown */
+.volissam-rate-limit-countdown{display:inline-flex!important;align-items:center;width:max-content;margin-top:3px;padding:4px 8px;border-radius:999px;background:#eef6f1;color:#456553!important;font-size:12px!important;font-weight:700;line-height:1.35!important}
+.volissam-acme-rate-limit-box.is-rate-limit-expired{border-color:#dbe7df;background:#fbfefc}
+.volissam-acme-rate-limit-box.is-rate-limit-expired .volissam-acme-ready-icon{background:#e8f6ed;color:#2d7b50}
+
+/* 1.11.11 — Security Headers status cards responsive fix */
+@media (max-width:1000px){
+    .volissam-security-stats{
+        grid-template-columns:1fr;
+    }
+}
+@media (max-width:782px){
+    .volissam-security-stats{
+        gap:9px;
+        margin:12px 0 14px;
+    }
+    .volissam-security-stat{
+        width:100%;
+        min-width:0;
+        min-height:62px;
+        box-sizing:border-box;
+        padding:11px 12px;
+    }
+    .volissam-security-stat-copy{
+        min-width:0;
+    }
+    .volissam-security-stat-copy>span,
+    .volissam-security-stat-copy>strong{
+        overflow-wrap:anywhere;
+    }
+}
+
+/* 1.11.18 — Guided setup redesign + recovery navigation.
+   Scoped to the Volixta admin UI to avoid changing existing screens. */
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-hero-clean {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 28px 2px;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-onboarding-hero-copy {
+    min-width: 0;
+    max-width: 860px;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-onboarding-hero-copy h2 {
+    margin: 8px 0;
+    font-size: 28px;
+    line-height: 1.18;
+    color: #182338;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-onboarding-hero-copy p {
+    max-width: 850px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #758197;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-screen-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #5c61e6;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 0 0 auto;
+    min-width: 230px;
+    padding: 18px 22px;
+    border: 1px solid #dfe5ee;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(24,35,56,.035);
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact > strong {
+    white-space: nowrap;
+    font-size: 36px;
+    line-height: 1;
+    color: #101b33;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact > strong small {
+    font-size: 13px;
+    font-weight: 700;
+    color: #738095;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact > div {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    width: 100%;
-    margin: 6px 0;
-  }
-  .volissam-actions .button,
-  .volissam-actions input[type="submit"] {
-    width: 100%;
-  }
-
-  /* Formulaire des headers : champs sur toute la largeur */
-  .volissam-headers-form .volissam-header-value {
-    max-width: 100%;
-  }
-
-  /* Petites marges pour les notes */
-  .volissam-note { display: block; line-height: 1.4; }
+    gap: 4px;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact > div span {
+    font-size: 12px;
+    color: #738095;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact > div b {
+    font-size: 13px;
+    color: #172033;
 }
 
-/* --------- Micro-breakpoint (≤ 480px) --------- */
-@media (max-width: 480px) {
-  .volissam-status th { width: 48%; } /* un peu plus lisible sur très petit écran */
-  .volissam-wrap .volissam-panel { padding: 10px; }
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-simple-card {
+    overflow: hidden;
+    border: 1px solid #dce3ed;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(24,35,56,.025);
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 22px;
+    min-height: 108px;
+    padding: 22px 30px;
+    border-bottom: 1px solid #edf0f4;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row:last-child {
+    border-bottom: 0;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row.is-current {
+    background: #fbfcfe;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row.is-later {
+    opacity: .68;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-number {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #eef2f7;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row.is-complete .volissam-setup-step-number {
+    background: #e8f7ee;
+    color: #137a42;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row.is-current .volissam-setup-step-number {
+    background: #172033;
+    color: #fff;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row strong {
+    font-size: 16px;
+    color: #172033;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row p {
+    margin: 7px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #667085;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-mini-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 10px;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-mini-checks span {
+    font-size: 12px;
+    color: #9aa3b2;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-mini-checks span.is-good,
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-state.is-good {
+    color: #137a42;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-state {
+    font-size: 12px;
+    font-weight: 700;
+    color: #778195;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-action {
+    justify-self: end;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-action .button,
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row > .button {
+    min-height: 44px;
+    padding: 7px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Compact but noticeable safety backup link below the setup steps. */
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-footer-tools {
+    display: grid;
+    grid-template-columns: 36px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid #d9e0f2;
+    border-left: 4px solid #5c61e6;
+    border-radius: 12px;
+    background: #f8f9ff;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #eceeff;
+    color: #565bdc;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-copy {
+    min-width: 0;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-title strong {
+    font-size: 13px;
+    color: #202b40;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-title span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #eceeff;
+    color: #565bdc;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-copy p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #6f7b91;
+}
+.volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-footer-tools .button {
+    min-height: 34px;
+    padding: 3px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Focus state used after Backup & recovery navigation. */
+#htaccess-recovery-files.volissam-jump-highlight {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, .24), 0 12px 30px rgba(180, 83, 9, .12);
+    animation: volissamRecoveryPulse 1.35s ease-out 1;
+}
+#htaccess-recovery-files.volissam-jump-highlight .volissam-recovery-files-icon {
+    background: #fef3c7;
+    color: #b45309;
+}
+@keyframes volissamRecoveryPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, .58), 0 8px 22px rgba(180, 83, 9, .08); }
+    50%  { box-shadow: 0 0 0 9px rgba(245, 158, 11, .17), 0 12px 30px rgba(180, 83, 9, .13); }
+    100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, .24), 0 12px 30px rgba(180, 83, 9, .12); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #htaccess-recovery-files.volissam-jump-highlight { animation: none; }
+}
+
+@media (max-width: 782px) {
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-hero-clean {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        padding-top: 20px;
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-score-compact {
+        min-width: 0;
+        width: auto;
+        align-self: stretch;
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row {
+        grid-template-columns: 42px minmax(0,1fr);
+        gap: 14px;
+        min-height: 0;
+        padding: 19px 18px;
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-action,
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row > .button,
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-row > .volissam-setup-step-state {
+        grid-column: 2;
+        justify-self: start;
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-step-action .button {
+        white-space: normal;
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-footer-tools {
+        grid-template-columns: 32px minmax(0,1fr);
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-footer-tools .button {
+        grid-column: 2;
+        justify-self: start;
+        white-space: normal;
+    }
+    .volissam-recovery-intro,
+    .volissam-files-safety-intro {
+        padding: 10px 11px;
+    }
+}
+
+/* Recovery files UX refinement */
+.volissam-recovery-files-card{
+    position:relative;
+    padding:18px 20px;
+    border-color:#dfe3f4;
+    border-left:4px solid #6263d8;
+    background:linear-gradient(90deg,#fbfbff 0,#fff 34%);
+}
+.volissam-recovery-files-head{
+    grid-template-columns:44px minmax(0,1fr) minmax(220px,auto);
+    gap:14px;
+    align-items:center;
+}
+.volissam-recovery-files-icon{
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    background:#eef0ff;
+    color:#5558d7;
+}
+.volissam-recovery-files-copy{min-width:0}
+.volissam-recovery-files-copy .volissam-mini-kicker{display:block;margin-bottom:3px;color:#7a8290;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.volissam-recovery-files-copy h3{margin:0 0 5px;font-size:16px;line-height:1.3;color:#303744}
+.volissam-recovery-files-copy p{max-width:760px;margin:0;color:#6f7886;font-size:12.75px;line-height:1.5}
+.volissam-recovery-files-copy p strong{color:#4f5865;font-weight:700}
+.volissam-recovery-files-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:9px;min-width:0}
+.volissam-recovery-state{padding:5px 10px;background:#f0f2f5;color:#747d89}
+.volissam-recovery-actions-top{justify-content:flex-end;margin:0}
+.volissam-recovery-actions-top .button{min-height:38px}
+.volissam-recovery-actions-top .button-primary{min-width:156px;justify-content:center}
+.volissam-recovery-note,.volissam-recovery-meta,.volissam-recovery-restore{margin-left:58px}
+@media(max-width:900px){
+  .volissam-recovery-files-head{grid-template-columns:44px minmax(0,1fr)}
+  .volissam-recovery-files-side{grid-column:2;align-items:flex-start;margin-top:4px}
+  .volissam-recovery-actions-top{justify-content:flex-start}
+}
+@media(max-width:600px){
+  .volissam-recovery-files-card{padding:15px 14px}
+  .volissam-recovery-files-head{grid-template-columns:40px minmax(0,1fr);gap:11px;align-items:start}
+  .volissam-recovery-files-icon{width:40px;height:40px}
+  .volissam-recovery-files-side{grid-column:1/-1;align-items:stretch;margin-top:6px}
+  .volissam-recovery-actions-top{display:grid;grid-template-columns:1fr;margin:0}
+  .volissam-recovery-actions-top form,.volissam-recovery-actions-top .button{width:100%}
+  .volissam-recovery-state{align-self:flex-start}
+  .volissam-recovery-note,.volissam-recovery-meta,.volissam-recovery-restore{margin-left:0}
+}
+
+
+/* 1.11.20 — Setup backup action hierarchy */
+.volissam-setup-backup-priority .volissam-setup-backup-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    margin-left:auto;
+    flex-wrap:wrap;
+}
+.volissam-setup-backup-priority .volissam-setup-backup-actions form{margin:0}
+.volissam-setup-backup-priority .volissam-setup-backup-actions .button-primary{
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 18px;
+}
+.volissam-setup-backup-manage.button-link{
+    min-height:36px;
+    padding:0 3px;
+    text-decoration:none;
+    font-weight:700;
+    color:#5d6674;
+}
+.volissam-setup-backup-manage.button-link:hover,
+.volissam-setup-backup-manage.button-link:focus{color:#5557d8;text-decoration:none}
+@media(max-width:782px){
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-priority{
+        grid-template-columns:32px minmax(0,1fr);
+    }
+    .volissam-setup-backup-priority .volissam-setup-backup-actions{
+        grid-column:1 / -1;
+        display:grid;
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+        width:100%;
+        min-width:0;
+        margin-left:0;
+        padding-left:0;
+        gap:10px;
+    }
+    .volissam-setup-backup-priority .volissam-setup-backup-actions form{
+        width:100%;
+        min-width:0;
+    }
+    .volissam-setup-backup-priority .volissam-setup-backup-actions .button-primary,
+    .volissam-setup-backup-priority .volissam-setup-backup-manage.button-link{
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        width:100%;
+        max-width:none;
+        min-width:0;
+        min-height:44px;
+        box-sizing:border-box;
+        padding:8px 12px;
+        white-space:normal;
+        line-height:1.3;
+        text-align:center;
+        overflow-wrap:normal;
+        word-break:normal;
+    }
+}
+@media(max-width:520px){
+    .volissam-setup-backup-priority .volissam-setup-backup-actions{
+        grid-template-columns:1fr;
+        align-items:stretch;
+    }
+    .volissam-setup-backup-priority .volissam-setup-backup-actions form,
+    .volissam-setup-backup-priority .volissam-setup-backup-actions .button-primary,
+    .volissam-setup-backup-priority .volissam-setup-backup-manage.button-link{
+        width:100%;
+    }
+}
+
+/* Very small screens: keep only the primary backup action before a backup exists. */
+@media (max-width: 410px) {
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-priority .volissam-setup-backup-actions {
+        grid-template-columns: 1fr;
+    }
+    .volissam-tab-screen[data-volissam-view="setup"] .volissam-setup-backup-priority .volissam-setup-backup-manage {
+        display: none !important;
+    }
 }
