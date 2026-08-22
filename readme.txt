@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https, lets encrypt
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.3.0
+Stable tag: 1.3.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -230,6 +230,16 @@ Some features communicate with external services only when required for an opera
 ---
 
 == Changelog ==
+
+= 1.3.2 – 2026-08-22 =
+
+* Updated readme.txt
+
+= 1.3.1 – 2026-08-22 =
+
+* Improved wp-config.php handling and safety.
+* Improved Secure Cookie Protection reliability.
+* Minor security and stability improvements.
 
 = 1.3.0 – 2026-08-22 =
 
