@@ -204,6 +204,12 @@ function volissam_atomic_replace_wpconfig(string $file, string $snapshot, string
     }
 
     try {
+        if (! function_exists('volissam_fs_marker_only_replacement_is_safe')
+            || ! volissam_fs_marker_only_replacement_is_safe($snapshot, $replacement, VOLISSAM_WPCONFIG_COOKIE_MARKER)) {
+            volissam_set_last_error('Volixta refused the wp-config.php update because bytes outside its managed block were not preserved exactly.');
+            return false;
+        }
+
         if ($file === '' || is_link($file) || ! volissam_fs_is_file($file) || ! volissam_fs_is_readable($file) || ! volissam_fs_is_writable($file)) {
             volissam_set_last_error('wp-config.php is not a readable/writable regular file. Runtime cookie protection can still be used.');
             return false;
@@ -260,7 +266,7 @@ function volissam_atomic_replace_wpconfig(string $file, string $snapshot, string
             return false;
         }
 
-        if (! volissam_fs_move($tmp, $file, true)) {
+        if (! volissam_fs_atomic_replace_existing_no_delete($tmp, $file)) {
             volissam_fs_delete($tmp);
             volissam_set_last_error('The atomic wp-config.php replacement failed. The original file was left in place.');
             return false;

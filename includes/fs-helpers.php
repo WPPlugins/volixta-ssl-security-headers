@@ -94,6 +94,74 @@ function volissam_fs_move(string $src, string $dst, bool $overwrite = true): boo
     return $fs ? (bool) $fs->move($src, $dst, $overwrite) : false;
 }
 
+/**
+ * Atomically replace an existing local file without ever deleting or truncating
+ * the destination first. This is intentionally stricter than
+ * WP_Filesystem_Direct::move( ..., true ), which may delete the destination
+ * before attempting the rename.
+ *
+ * The source and destination must be regular, non-symlink files in the same
+ * directory. A native same-directory rename is atomic on platforms that support
+ * replacement of an existing file. On platforms where that operation is not
+ * supported, rename() fails and the existing destination remains untouched.
+ * There is deliberately no copy/delete fallback for sensitive files such as
+ * wp-config.php.
+ */
+function volissam_fs_atomic_replace_existing_no_delete(string $src, string $dst): bool
+{
+    if ($src === '' || $dst === '' || $src === $dst) return false;
+    if (is_link($src) || is_link($dst)) return false;
+    if (! is_file($src) || ! is_file($dst)) return false;
+
+    $src_dir = realpath(dirname($src));
+    $dst_dir = realpath(dirname($dst));
+    if (! is_string($src_dir) || ! is_string($dst_dir) || $src_dir !== $dst_dir) return false;
+
+    // Native rename is the only replacement operation used here. Do not add a
+    // delete, copy-to-destination, fopen('w'), or WP_Filesystem overwrite
+    // fallback: failing closed is what protects the existing destination.
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- native same-directory rename is required for atomic no-delete replacement semantics.
+    return @rename($src, $dst);
+}
+
+/**
+ * Verify that a managed marker block is the only byte-level difference between
+ * two sensitive configuration snapshots. The block may be added, removed, or
+ * replaced, but every byte outside it must remain identical. Malformed or
+ * duplicate markers fail closed.
+ */
+function volissam_fs_marker_only_replacement_is_safe(string $before, string $after, string $marker): bool
+{
+    if ($before === '' || $after === '' || $marker === '' || preg_match('/[\r\n]/', $marker)) return false;
+
+    $strip = static function (string $contents) use ($marker) {
+        $quoted = preg_quote($marker, '/');
+        preg_match_all('/^# BEGIN ' . $quoted . '[ \t]*\r?$/m', $contents, $begins, PREG_OFFSET_CAPTURE);
+        preg_match_all('/^# END ' . $quoted . '[ \t]*\r?$/m', $contents, $ends, PREG_OFFSET_CAPTURE);
+
+        $begin_count = count($begins[0] ?? []);
+        $end_count   = count($ends[0] ?? []);
+        if ($begin_count !== $end_count || $begin_count > 1) return false;
+        if ($begin_count === 0) return $contents;
+
+        $start     = (int) $begins[0][0][1];
+        $end_start = (int) $ends[0][0][1];
+        if ($end_start <= $start) return false;
+
+        $end = $end_start + strlen((string) $ends[0][0][0]);
+        if (substr($contents, $end, 2) === "\r\n") $end += 2;
+        elseif (substr($contents, $end, 1) === "\n" || substr($contents, $end, 1) === "\r") $end += 1;
+
+        return substr($contents, 0, $start) . substr($contents, $end);
+    };
+
+    $before_unmanaged = $strip($before);
+    $after_unmanaged  = $strip($after);
+    if (! is_string($before_unmanaged) || ! is_string($after_unmanaged)) return false;
+
+    return hash_equals(hash('sha256', $before_unmanaged), hash('sha256', $after_unmanaged));
+}
+
 function volissam_fs_delete(string $path, bool $recursive = false, $type = false): bool
 {
     $fs = volissam_fs();
@@ -198,6 +266,10 @@ function volissam_fs_create_or_verify_exact(string $path, string $contents, int 
     }
     if ($length === 0) $ok = true;
     @fflush($handle);
+    if (function_exists('fsync')) {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fsync -- durability barrier for a sensitive temporary replacement file.
+        @fsync($handle);
+    }
     // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the exclusive native handle used to guarantee no-overwrite creation.
     @fclose($handle);
     volissam_fs_chmod($path, $mode);

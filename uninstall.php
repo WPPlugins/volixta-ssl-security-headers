@@ -223,6 +223,11 @@ function volissam_uninstall_remove_wpconfig_cookie_block(): void
         elseif (substr($contents, $end, 1) === "\n" || substr($contents, $end, 1) === "\r") $end += 1;
         $new = substr($contents, 0, $start) . substr($contents, $end);
 
+        if (! function_exists('volissam_fs_marker_only_replacement_is_safe')
+            || ! volissam_fs_marker_only_replacement_is_safe($contents, $new, VOLISSAM_WPCONFIG_COOKIE_MARKER)) {
+            return;
+        }
+
         $current = volissam_fs_get_contents($file);
         if ($current === false || ! hash_equals(hash('sha256', $contents), hash('sha256', $current))) return;
         $dir = dirname($file);
@@ -253,7 +258,7 @@ function volissam_uninstall_remove_wpconfig_cookie_block(): void
             volissam_fs_delete($tmp);
             return;
         }
-        if (! volissam_fs_move($tmp, $file, true)) {
+        if (! volissam_fs_atomic_replace_existing_no_delete($tmp, $file)) {
             volissam_fs_delete($tmp);
             return;
         }
