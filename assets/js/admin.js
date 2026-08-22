@@ -1064,3 +1064,94 @@
     });
   });
 })();
+
+
+(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    const wrap = document.querySelector('.volissam-wrap');
+    if (!wrap) return;
+    const tabs = Array.from(wrap.querySelectorAll('[data-volissam-security-category]'));
+    const views = Array.from(wrap.querySelectorAll('[data-volissam-security-category-view]'));
+    if (!tabs.length || !views.length) return;
+    const storageKey = 'volixta_ssl_security_category';
+
+    function activate(key, remember) {
+      if (!views.some((view) => view.dataset.volissamSecurityCategoryView === key)) key = 'headers';
+      tabs.forEach((tab) => {
+        const active = tab.dataset.volissamSecurityCategory === key;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+      });
+      views.forEach((view) => {
+        const active = view.dataset.volissamSecurityCategoryView === key;
+        view.hidden = !active;
+        view.classList.toggle('is-active', active);
+      });
+      if (remember) {
+        try { window.sessionStorage.setItem(storageKey, key); } catch (e) {}
+      }
+    }
+
+    let initial = 'headers';
+    try {
+      const stored = window.sessionStorage.getItem(storageKey);
+      if (stored) initial = stored;
+    } catch (e) {}
+    activate(initial, false);
+    tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.volissamSecurityCategory, true)));
+  });
+})();
+
+
+(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('.volissam-browser-security-form[data-volissam-action="save_browser_security"]');
+    const safety = document.querySelector('[data-volissam-wpconfig-safety]');
+    if (!form || !safety) return;
+
+    const checkbox = form.querySelector('input[name="secure_cookies"]');
+    const downloadButton = safety.querySelector('[data-volissam-download-wpconfig]');
+    if (!checkbox) return;
+
+    let backupRecent = form.dataset.volissamWpconfigBackupRecent === '1';
+    const wasEnabled = form.dataset.volissamCookieEnabled === '1';
+    const persistentManaged = form.dataset.volissamWpconfigManaged === '1';
+    const persistentPossible = form.dataset.volissamWpconfigPersistentPossible === '1';
+
+    function highlightSafety() {
+      safety.classList.remove('is-required-attention');
+      void safety.offsetWidth;
+      safety.classList.add('is-required-attention');
+      safety.scrollIntoView({behavior: 'smooth', block: 'center'});
+      window.setTimeout(function () {
+        if (downloadButton) downloadButton.focus({preventScroll: true});
+      }, 450);
+    }
+
+    if (downloadButton) {
+      downloadButton.closest('form')?.addEventListener('submit', function () {
+        // The server still validates the transient. This only keeps the current UI
+        // in sync after the browser starts the direct file download.
+        backupRecent = true;
+        form.dataset.volissamWpconfigBackupRecent = '1';
+        safety.classList.remove('is-required-attention');
+      });
+    }
+
+    form.addEventListener('submit', function (event) {
+      const wantsEnabled = checkbox.checked;
+      const isChanging = wantsEnabled !== wasEnabled;
+      if (!isChanging) return;
+
+      const needsBackup = wantsEnabled ? persistentPossible : persistentManaged;
+      if (!needsBackup || backupRecent) return;
+
+      event.preventDefault();
+      highlightSafety();
+      window.alert(wantsEnabled
+        ? 'Download your wp-config.php Backup first.'
+        : 'Download a fresh wp-config.php Backup first.');
+    });
+  });
+})();

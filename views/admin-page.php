@@ -4,6 +4,9 @@ if (! defined('ABSPATH')) exit;
 $volissam_notice = $state['notice'] ?? null;
 $volissam_notice_action = is_array($state['noticeAction'] ?? null) ? $state['noticeAction'] : [];
 $volissam_cfg    = $state['headersConfig'];
+$volissam_cookie_status = is_array($state['secureCookies'] ?? null) ? $state['secureCookies'] : [];
+$volissam_csp_reporting = !empty($state['cspReporting']);
+$volissam_csp_reports = is_array($state['cspReports'] ?? null) ? $state['cspReports'] : [];
 $volissam_ms_sub = (is_multisite() && !is_main_site());
 $volissam_mcf_last = get_option(VOLISSAM_OPT_MCF_LAST, []);
 $volissam_mcf_has_scan = is_array($volissam_mcf_last) && !empty($volissam_mcf_last['ts']);
@@ -21,7 +24,7 @@ $volissam_headers_groups = [
     'core' => [
         'label' => __('Core protection', 'volixta-ssl-security-headers'),
         'description' => __('Essential browser protections against downgrade, framing and MIME-type attacks.', 'volixta-ssl-security-headers'),
-        'headers' => ['Content-Security-Policy', 'X-Content-Type-Options', 'X-Frame-Options', 'Strict-Transport-Security'],
+        'headers' => ['X-Content-Type-Options', 'X-Frame-Options', 'Strict-Transport-Security'],
     ],
     'privacy' => [
         'label' => __('Privacy & permissions', 'volixta-ssl-security-headers'),
@@ -37,6 +40,7 @@ $volissam_headers_groups = [
 
 $volissam_header_friendly = [
     'Content-Security-Policy' => [__('Content injection protection', 'volixta-ssl-security-headers'), __('Helps browsers block unsafe content and insecure resource upgrades.', 'volixta-ssl-security-headers')],
+    'Content-Security-Policy-Report-Only' => [__('CSP monitoring', 'volixta-ssl-security-headers'), __('Tests a stricter content policy and records violations without blocking visitors.', 'volixta-ssl-security-headers')],
     'X-Content-Type-Options' => [__('MIME type protection', 'volixta-ssl-security-headers'), __('Stops browsers from guessing a file type different from the one declared.', 'volixta-ssl-security-headers')],
     'X-Frame-Options' => [__('Clickjacking protection', 'volixta-ssl-security-headers'), __('Prevents other websites from framing your pages unless explicitly allowed.', 'volixta-ssl-security-headers')],
     'Strict-Transport-Security' => [__('Strict HTTPS', 'volixta-ssl-security-headers'), __('Tells supported browsers to keep using HTTPS after a secure visit.', 'volixta-ssl-security-headers')],
@@ -377,7 +381,7 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                 <div>
                     <span class="volissam-screen-kicker"><?php echo esc_html__('Secure connection', 'volixta-ssl-security-headers'); ?></span>
                     <h2><?php echo esc_html__('SSL & HTTPS', 'volixta-ssl-security-headers'); ?></h2>
-                    <p><?php echo esc_html__('Manage certificates, HTTPS, redirects and related files.', 'volixta-ssl-security-headers'); ?></p>
+                    <p><?php echo esc_html__('Manage certificates, HTTPS, redirects, secure cookies and related files.', 'volixta-ssl-security-headers'); ?></p>
                 </div>
             </div>
             <nav class="volissam-subtabs volissam-subtabs-iconic" aria-label="<?php echo esc_attr__('SSL & HTTPS sections', 'volixta-ssl-security-headers'); ?>" role="tablist">
@@ -386,6 +390,7 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                 <button type="button" data-volissam-subtab="letsencrypt" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5.25 3.84 9.74 9 10 5.16-.26 9-4.75 9-10V6l-9-4Zm0 17.98C8.18 19.7 5 16.33 5 12V7.3l7-3.11 7 3.11V12c0 4.33-3.18 7.7-7 7.98ZM11 7h2v4h3l-4 5-4-5h3V7Z"/></svg><span><?php echo esc_html__('Let’s Encrypt', 'volixta-ssl-security-headers'); ?></span></button>
                 <button type="button" data-volissam-subtab="files" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Zm10 14H4V6h5.17l2 2H20v10Z"/></svg><span><?php echo esc_html__('Files & Paths', 'volixta-ssl-security-headers'); ?></span></button>
                 <button type="button" data-volissam-subtab="mixed" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 13.41a2 2 0 0 0 2.82 0l3-3a2 2 0 1 0-2.82-2.82l-1 1-1.41-1.42 1-1a4 4 0 1 1 5.66 5.66l-3 3a4 4 0 0 1-5.66 0l-.59-.59 1.42-1.41.58.58Zm2.82-2.82-1.42 1.41-.58-.58a2 2 0 0 0-2.82 0l-3 3a2 2 0 1 0 2.82 2.82l1-1 1.41 1.42-1 1a4 4 0 1 1-5.66-5.66l3-3a4 4 0 0 1 5.66 0l.59.59Z"/></svg><span><?php echo esc_html__('Mixed Content', 'volixta-ssl-security-headers'); ?></span></button>
+                <button type="button" data-volissam-subtab="cookies" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9h14v-9a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4V7Zm7 11H7v-7h10v7Zm-6-5h2v3h-2v-3Z"/></svg><span><?php echo esc_html__('Secure Cookies', 'volixta-ssl-security-headers'); ?></span></button>
             </nav>
         <div class="volissam-subtab-pane" data-volissam-subview="certificate" role="tabpanel" hidden>
         <section id="volissam-certificate" class="volissam-panel volissam-acme-panel">
@@ -1600,6 +1605,66 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                         </details>
                     </section>
                 </div>
+
+                <div class="volissam-subtab-pane" data-volissam-subview="cookies" role="tabpanel" hidden>
+                    <section class="volissam-panel volissam-browser-security-panel">
+                        <div class="volissam-section-title">
+                            <div>
+                                <span class="volissam-mini-kicker"><?php echo esc_html__('Session protection', 'volixta-ssl-security-headers'); ?></span>
+                                <h2><?php echo esc_html__('Secure Cookies', 'volixta-ssl-security-headers'); ?></h2>
+                                <p class="description"><?php echo esc_html__('Protect WordPress authentication cookies and PHP session cookies on HTTPS.', 'volixta-ssl-security-headers'); ?></p>
+                            </div>
+                        </div>
+
+                        <div class="volissam-wpconfig-download" data-volissam-wpconfig-safety>
+                            <div>
+                                <strong><?php echo esc_html__('wp-config.php Safety Backup', 'volixta-ssl-security-headers'); ?></strong>
+                                <span><?php echo esc_html__('Download your current wp-config.php before applying persistent Secure Cookie settings.', 'volixta-ssl-security-headers'); ?></span>
+                                <small><?php echo esc_html__('Downloaded directly to your computer. Nothing is stored on the server.', 'volixta-ssl-security-headers'); ?></small>
+                            </div>
+                            <form method="post">
+                                <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                                <input type="hidden" name="volissam_action" value="download_wpconfig_backup" />
+                                <button type="submit" class="button button-secondary" data-volissam-download-wpconfig><?php echo esc_html__('Download Backup', 'volixta-ssl-security-headers'); ?></button>
+                            </form>
+                        </div>
+
+                        <form method="post" class="volissam-browser-security-form" data-volissam-action="save_browser_security" data-volissam-cookie-enabled="<?php echo !empty($volissam_cookie_status['enabled']) ? '1' : '0'; ?>" data-volissam-wpconfig-backup-recent="<?php echo volissam_wpconfig_backup_downloaded_recently() ? '1' : '0'; ?>" data-volissam-wpconfig-managed="<?php echo !empty($volissam_cookie_status['wpconfig_managed']) ? '1' : '0'; ?>" data-volissam-wpconfig-persistent-possible="<?php $volissam_wpconfig_path_ui = volissam_wpconfig_path(); echo ($volissam_wpconfig_path_ui !== '' && !is_link($volissam_wpconfig_path_ui) && volissam_fs_is_file($volissam_wpconfig_path_ui) && volissam_fs_is_readable($volissam_wpconfig_path_ui) && volissam_fs_is_writable($volissam_wpconfig_path_ui) && volissam_fs_is_dir(dirname($volissam_wpconfig_path_ui)) && volissam_fs_is_writable(dirname($volissam_wpconfig_path_ui))) ? '1' : '0'; ?>">
+                            <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                            <input type="hidden" name="volissam_action" value="save_browser_security" />
+                            <?php if ($volissam_csp_reporting): ?><input type="hidden" name="csp_reporting" value="1" /><?php endif; ?>
+                            <label class="volissam-browser-security-card volissam-browser-security-card-single">
+                                <span class="volissam-browser-security-card-head">
+                                    <span><strong><?php echo esc_html__('Secure Cookie Protection', 'volixta-ssl-security-headers'); ?></strong><small><?php echo esc_html__('WordPress auth cookies + PHP session cookies', 'volixta-ssl-security-headers'); ?></small><em class="volissam-cookie-master-status <?php echo !empty($volissam_cookie_status['enabled']) ? 'is-enabled' : 'is-disabled'; ?>"><?php echo !empty($volissam_cookie_status['enabled']) ? esc_html__('Enabled', 'volixta-ssl-security-headers') : esc_html__('Disabled', 'volixta-ssl-security-headers'); ?></em></span>
+                                    <span class="volissam-switch"><input type="checkbox" name="secure_cookies" value="1" <?php checked(!empty($volissam_cookie_status['enabled'])); ?> /><i aria-hidden="true"></i></span>
+                                </span>
+                                <span class="volissam-browser-security-status-list">
+                                    <span><b><?php echo esc_html__('WordPress Secure', 'volixta-ssl-security-headers'); ?></b><em class="<?php echo !empty($volissam_cookie_status['wp_auth_secure']) ? 'is-good' : ''; ?>"><?php echo !empty($volissam_cookie_status['wp_auth_forced']) ? esc_html__('Volixta enforced', 'volixta-ssl-security-headers') : (!empty($volissam_cookie_status['wp_auth_secure']) ? esc_html__('Core protected', 'volixta-ssl-security-headers') : esc_html__('Inactive', 'volixta-ssl-security-headers')); ?></em></span>
+                                    <span><b><?php echo esc_html__('WordPress HttpOnly', 'volixta-ssl-security-headers'); ?></b><em class="is-good"><?php echo esc_html__('Core protected', 'volixta-ssl-security-headers'); ?></em></span>
+                                    <span><b><?php echo esc_html__('PHP Secure / HttpOnly', 'volixta-ssl-security-headers'); ?></b><em class="<?php echo !empty($volissam_cookie_status['enabled']) && !empty($volissam_cookie_status['php_secure']) && !empty($volissam_cookie_status['php_httponly']) ? 'is-good' : ''; ?>"><?php
+                                        if (empty($volissam_cookie_status['enabled'])) {
+                                            echo esc_html__('Not fully enabled', 'volixta-ssl-security-headers');
+                                        } else {
+                                            echo (!empty($volissam_cookie_status['php_secure']) && !empty($volissam_cookie_status['php_httponly']))
+                                                ? esc_html__('Enabled', 'volixta-ssl-security-headers')
+                                                : esc_html__('Not fully enabled', 'volixta-ssl-security-headers');
+                                        }
+                                    ?></em></span>
+                                    <span><b><?php echo esc_html__('PHP SameSite', 'volixta-ssl-security-headers'); ?></b><em class="<?php echo !empty($volissam_cookie_status['enabled']) && in_array(strtolower((string)($volissam_cookie_status['php_samesite'] ?? '')), ['lax', 'strict'], true) ? 'is-good' : ''; ?>"><?php
+                                        $volissam_php_samesite = (string)($volissam_cookie_status['php_samesite'] ?? __('Not set', 'volixta-ssl-security-headers'));
+                                        if (empty($volissam_cookie_status['enabled'])) {
+                                            echo esc_html__('Not set', 'volixta-ssl-security-headers');
+                                        } else {
+                                            echo esc_html($volissam_php_samesite);
+                                        }
+                                    ?></em></span>
+                                    <span><b><?php echo esc_html__('Persistence', 'volixta-ssl-security-headers'); ?></b><em class="<?php echo !empty($volissam_cookie_status['wpconfig_managed']) ? 'is-good' : ''; ?>"><?php echo !empty($volissam_cookie_status['wpconfig_managed']) ? esc_html__('wp-config.php managed block', 'volixta-ssl-security-headers') : (!empty($volissam_cookie_status['runtime_fallback']) ? esc_html__('Runtime fallback', 'volixta-ssl-security-headers') : esc_html__('Not configured', 'volixta-ssl-security-headers')); ?></em></span>
+                                </span>
+                            </label>
+                            <div class="volissam-browser-security-actions"><button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html__('Save Secure Cookies', 'volixta-ssl-security-headers'); ?></button></div>
+                        </form>
+                    </section>
+                </div>
             </section>
         <?php endif; ?>
             <section class="volissam-tab-screen" data-volissam-view="security" role="tabpanel" hidden>
@@ -1654,6 +1719,29 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                     </section>
                 <?php endif; ?>
 
+                <nav class="volissam-security-category-tabs volissam-security-category-cards" role="tablist" aria-label="<?php echo esc_attr__('Security sections', 'volixta-ssl-security-headers'); ?>">
+                    <button type="button" class="is-active" data-volissam-security-category="headers" role="tab" aria-selected="true">
+                        <span class="volissam-security-category-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6Zm0 5h10v2H4v-2Zm0 5h16v2H4v-2Zm12-6 4 3-4 3v-2h-2v-2h2v-2Z"/></svg>
+                        </span>
+                        <span class="volissam-security-category-copy">
+                            <strong><?php echo esc_html__('Headers', 'volixta-ssl-security-headers'); ?></strong>
+                            <small><?php echo esc_html__('Browser protection headers', 'volixta-ssl-security-headers'); ?></small>
+                        </span>
+                    </button>
+                    <button type="button" data-volissam-security-category="csp" role="tab" aria-selected="false">
+                        <span class="volissam-security-category-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5l-8-3Zm0 3.1 5 1.9v4c0 3.7-2.3 7.1-5 8.2-2.7-1.1-5-4.5-5-8.2V7l5-1.9Zm-1 3.4h2v5h-2v-5Zm0 6.5h2v2h-2v-2Z"/></svg>
+                        </span>
+                        <span class="volissam-security-category-copy">
+                            <strong><?php echo esc_html__('Content Security Policy', 'volixta-ssl-security-headers'); ?></strong>
+                            <small><?php echo esc_html__('Control trusted content sources', 'volixta-ssl-security-headers'); ?></small>
+                        </span>
+                    </button>
+
+                </nav>
+
+                <div class="volissam-security-category-view" data-volissam-security-category-view="headers" role="tabpanel">
                 <nav class="volissam-security-tabs" role="tablist" aria-label="<?php echo esc_attr__('Security headers sections', 'volixta-ssl-security-headers'); ?>">
                     <button type="button" class="is-active" data-volissam-security-tab="recommended" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.2 16.2-4.1-4.1-1.4 1.4 5.5 5.5L20.3 7.9l-1.4-1.4-9.7 9.7Z"/></svg><span><?php echo esc_html__('Recommended', 'volixta-ssl-security-headers'); ?></span></button>
                     <button type="button" data-volissam-security-tab="advanced" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10v2H4V7Zm0 8h6v2H4v-2Zm12-9h4v4h-4V6Zm-4 8h8v2h-8v-2Z"/></svg><span><?php echo esc_html__('Advanced', 'volixta-ssl-security-headers'); ?></span></button>
@@ -1748,6 +1836,7 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                             <input type="hidden" name="volissam_action" value="save_custom_headers" />
                             <div class="volissam-header-editor">
                                 <?php foreach ($volissam_cfg as $volissam_name => $volissam_row):
+                                    if (in_array($volissam_name, ['Content-Security-Policy', 'Content-Security-Policy-Report-Only', 'X-Content-Security-Policy'], true)) continue;
                                     $volissam_key = volissam_field_key($volissam_name);
                                     $volissam_enabled = !empty($volissam_row['enabled']);
                                     $volissam_value = (string)($volissam_row['value'] ?? '');
@@ -1798,6 +1887,99 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                         </div>
                     </section>
                 </div>
+                </div>
+
+                <div class="volissam-security-category-view" data-volissam-security-category-view="csp" role="tabpanel" hidden>
+                    <section class="volissam-panel">
+                        <div class="volissam-section-title">
+                            <div>
+                                <span class="volissam-mini-kicker"><?php echo esc_html__('Content protection', 'volixta-ssl-security-headers'); ?></span>
+                                <h2><?php echo esc_html__('Content Security Policy', 'volixta-ssl-security-headers'); ?></h2>
+                                <p class="description"><?php echo esc_html__('Configure CSP enforcement and test stricter policies in Report-Only mode before they affect visitors.', 'volixta-ssl-security-headers'); ?></p>
+                            </div>
+                        </div>
+
+                        <form method="post" class="volissam-headers-form" data-volissam-action="save_csp_headers">
+                            <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                            <input type="hidden" name="volissam_action" value="save_csp_headers" />
+                            <div class="volissam-header-editor">
+                                <?php foreach (['Content-Security-Policy', 'Content-Security-Policy-Report-Only', 'X-Content-Security-Policy'] as $volissam_name):
+                                    if (!isset($volissam_cfg[$volissam_name])) continue;
+                                    $volissam_row = $volissam_cfg[$volissam_name];
+                                    $volissam_key = volissam_field_key($volissam_name);
+                                    $volissam_enabled = !empty($volissam_row['enabled']);
+                                    $volissam_value = (string)($volissam_row['value'] ?? '');
+                                ?>
+                                    <div class="volissam-header-editor-row">
+                                        <label class="volissam-header-toggle" for="volissam-csp-enable-<?php echo esc_attr($volissam_key); ?>">
+                                            <input id="volissam-csp-enable-<?php echo esc_attr($volissam_key); ?>" type="checkbox" name="enable_<?php echo esc_attr($volissam_key); ?>" <?php checked($volissam_enabled); ?> />
+                                            <span aria-hidden="true"></span>
+                                        </label>
+                                        <div class="volissam-header-editor-copy">
+                                            <code><?php echo esc_html($volissam_name); ?></code>
+                                            <input class="volissam-header-value" type="text" name="value_<?php echo esc_attr($volissam_key); ?>" value="<?php echo esc_attr($volissam_value); ?>" />
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="volissam-advanced-actions">
+                                <button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html__('Save CSP configuration', 'volixta-ssl-security-headers'); ?></button>
+                                <?php if ($state['htHeaders']): ?><span class="volissam-note"><?php echo esc_html__('Re-apply the headers after changing enforced CSP values.', 'volixta-ssl-security-headers'); ?></span><?php endif; ?>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="volissam-panel volissam-browser-security-panel">
+                        <div class="volissam-section-title">
+                            <div>
+                                <span class="volissam-mini-kicker"><?php echo esc_html__('Safe testing', 'volixta-ssl-security-headers'); ?></span>
+                                <h2><?php echo esc_html__('CSP Report-Only Monitoring', 'volixta-ssl-security-headers'); ?></h2>
+                                <p class="description"><?php echo esc_html__('Collect policy violations without blocking visitors.', 'volixta-ssl-security-headers'); ?></p>
+                            </div>
+                        </div>
+                        <form method="post" class="volissam-browser-security-form" data-volissam-action="save_browser_security">
+                            <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                            <input type="hidden" name="volissam_action" value="save_browser_security" />
+                            <?php if (!empty($volissam_cookie_status['enabled'])): ?><input type="hidden" name="secure_cookies" value="1" /><?php endif; ?>
+                            <label class="volissam-browser-security-card volissam-browser-security-card-single">
+                                <span class="volissam-browser-security-card-head">
+                                    <span><strong><?php echo esc_html__('CSP Report-Only Monitoring', 'volixta-ssl-security-headers'); ?></strong><small><?php echo esc_html__('Observe violations before enforcement', 'volixta-ssl-security-headers'); ?></small></span>
+                                    <span class="volissam-switch"><input type="checkbox" name="csp_reporting" value="1" <?php checked($volissam_csp_reporting); ?> /><i aria-hidden="true"></i></span>
+                                </span>
+                                <span class="volissam-browser-security-status-list">
+                                    <span><b><?php echo esc_html__('Mode', 'volixta-ssl-security-headers'); ?></b><em class="<?php echo $volissam_csp_reporting ? 'is-good' : ''; ?>"><?php echo $volissam_csp_reporting ? esc_html__('Report only', 'volixta-ssl-security-headers') : esc_html__('Inactive', 'volixta-ssl-security-headers'); ?></em></span>
+                                    <span><b><?php echo esc_html__('Stored reports', 'volixta-ssl-security-headers'); ?></b><em><?php echo esc_html(number_format_i18n(count($volissam_csp_reports))); ?></em></span>
+                                    <span><b><?php echo esc_html__('Visitor impact', 'volixta-ssl-security-headers'); ?></b><em class="is-good"><?php echo esc_html__('Non-blocking', 'volixta-ssl-security-headers'); ?></em></span>
+                                </span>
+                            </label>
+                            <div class="volissam-browser-security-actions"><button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html__('Save CSP Monitoring', 'volixta-ssl-security-headers'); ?></button></div>
+                        </form>
+
+                        <?php if (!empty($volissam_csp_reports)): ?>
+                            <div class="volissam-csp-report-log">
+                                <div class="volissam-csp-report-log-head">
+                                    <div><strong><?php echo esc_html__('Recent CSP violations', 'volixta-ssl-security-headers'); ?></strong><span><?php echo esc_html__('Newest reports collected by this site.', 'volixta-ssl-security-headers'); ?></span></div>
+                                    <form method="post" class="volissam-actions" data-volissam-action="clear_csp_reports">
+                                        <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                                        <input type="hidden" name="volissam_action" value="clear_csp_reports" />
+                                        <button class="button button-secondary volissam-confirm" type="submit" data-confirm="<?php echo esc_attr__('Clear all stored CSP violation reports?', 'volixta-ssl-security-headers'); ?>"><?php echo esc_html__('Clear reports', 'volixta-ssl-security-headers'); ?></button>
+                                    </form>
+                                </div>
+                                <div class="volissam-csp-report-items">
+                                    <?php foreach (array_slice($volissam_csp_reports, 0, 8) as $volissam_report): ?>
+                                        <div class="volissam-csp-report-item">
+                                            <div><strong><?php echo esc_html((string)($volissam_report['directive'] ?? __('Unknown directive', 'volixta-ssl-security-headers'))); ?></strong><span><?php echo esc_html((string)($volissam_report['blocked'] ?? '')); ?></span></div>
+                                            <small><?php echo !empty($volissam_report['time']) ? esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), (int)$volissam_report['time'])) : ''; ?></small>
+                                            <?php if (!empty($volissam_report['document'])): ?><code><?php echo esc_html((string)$volissam_report['document']); ?></code><?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </section>
+                </div>
+
+
             </section>
 
     <?php endif; ?>

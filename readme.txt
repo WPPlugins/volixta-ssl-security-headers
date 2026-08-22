@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https, lets encrypt
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,333 +12,25 @@ Set up WordPress SSL, HTTPS redirects, Let’s Encrypt certificates, mixed conte
 
 == Description ==
 
-**Volixta SSL & Security Headers** helps you set up, verify, and manage HTTPS on WordPress without manually editing sensitive server configuration.
-
-Request a free **Let’s Encrypt SSL certificate**, install it through supported hosting panels, switch WordPress to HTTPS, force **301 HTTPS redirects**, find and repair **mixed content**, configure modern **security headers**, and keep recovery files before server rules are changed.
-
-Volixta guides you through the important steps while keeping advanced SSL and server controls available when you need them.
-
-👉 **From SSL certificate setup to final HTTPS protection, Volixta keeps the whole process in one place.**
-
----
-
-### 🔐 What does Volixta do?
-
-- **Request free Let’s Encrypt certificates**: issue SSL certificates directly from WordPress using ACME v2 and HTTP-01 validation.
-- **Install SSL certificates**: use supported cPanel, Plesk, and DirectAdmin integrations, or download the certificate files for manual installation.
-- **Renew managed certificates**: automatically check eligible production certificates with WP-Cron and renew them when required.
-- **Activate WordPress HTTPS**: safely update your WordPress `home` and `siteurl` to use `https://`.
-- **Force HTTPS with a 301 redirect**: add a managed `.htaccess` block on Apache/LiteSpeed or use Nginx configuration guidance.
-- **Fix mixed content**: check the frontend, run a Deep Scan, use the Live Fixer when needed, or perform serialization-safe Database Cleanup.
-- **Apply modern HTTP Security Headers**: configure HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, COEP, and CORP.
-- **Protect .htaccess changes**: create Safety Backups and automatic rollback copies before sensitive server changes.
-- **Check SSL and server status**: view certificate, HTTPS, redirect, server, file, and Security Header information from WordPress.
-- **Nginx friendly**: get ready-to-copy configuration when `.htaccess` is not available.
-- **Localhost aware**: handle local environments separately and provide optional trusted HTTPS guidance with mkcert.
-- **Site Health integration**: check important SSL, HTTPS, redirect, and Security Header states from WordPress Site Health.
-
----
-
-### 🔐 Let’s Encrypt SSL Certificates
-
-Volixta includes a native **ACME v2 client** for requesting Let’s Encrypt certificates directly from WordPress.
-
-- **Request certificates**: use the ACME HTTP-01 challenge to request a free Let’s Encrypt SSL certificate.
-- **Generate keys locally**: ACME account keys and certificate private keys are generated on your server.
-- **Validate certificate files**: certificate and private-key pairs are checked before installation.
-- **Use staging mode**: test the certificate workflow against the Let’s Encrypt staging environment before using production.
-- **Detect managed certificates**: Volixta can identify certificate files it already manages.
-- **View certificate information**: check the issuer, expiration date, and current certificate state.
-- **Keep failed installations recoverable**: generated certificate files remain available if hosting installation does not complete.
-- **Download certificate files**: use the generated files for manual installation when required.
-- **Handle rate limits**: if Let’s Encrypt provides a retry time, Volixta temporarily prevents additional requests until that time has passed.
-
----
-
-### ⚡ Hosting-Aware SSL Installation
-
-Volixta can install generated SSL certificates automatically when a supported hosting integration is configured.
-
-Supported hosting panels include:
-
-- **cPanel**
-- **Plesk**
-- **DirectAdmin**
-
-- **Automatic installation**: send the generated certificate to a configured supported hosting panel.
-- **Public verification**: check the certificate actually served by the website after installation.
-- **Manual installation fallback**: keep certificate files available when automatic installation is unavailable or unsuccessful.
-- **Optional integration**: you can continue using certificates already managed by your hosting provider without configuring a hosting connection in Volixta.
-
----
-
-### 🔄 Automatic Certificate Renewal
-
-Eligible Volixta-managed production certificates can be checked using WP-Cron.
-
-- **Renewal monitoring**: Volixta checks eligible managed certificates as they approach expiration.
-- **30-day renewal window**: by default, renewal becomes available within 30 days of expiration.
-- **Automatic replacement**: a new certificate can be requested when renewal is required.
-- **Automatic installation**: the renewed certificate can be installed when the required hosting integration is configured.
-- **Manual renewal**: certificate renewal can also be started manually.
-
----
-
-### 🔒 WordPress HTTPS Setup
-
-Having a valid SSL certificate does not necessarily mean WordPress is fully configured to use HTTPS.
-
-Volixta helps complete the remaining setup.
-
-- **WordPress Home URL**: update the Home URL from HTTP to HTTPS.
-- **WordPress Site URL**: update the Site URL from HTTP to HTTPS.
-- **Configuration verification**: check the effective WordPress URL configuration after the change.
-- **301 HTTPS redirect**: redirect HTTP visitors permanently to the HTTPS version of the website.
-- **Proxy-aware detection**: recognize HTTPS in supported reverse-proxy environments.
-- **ACME compatibility**: keep HTTP-01 certificate challenges accessible while HTTPS redirects are active.
-- **Apache and LiteSpeed support**: manage HTTPS redirect rules inside dedicated Volixta `.htaccess` blocks.
-- **Nginx support**: provide the required configuration when `.htaccess` cannot be used.
-
----
-
-### 🛟 Safe .htaccess Changes & Recovery
-
-A bad redirect or server rule can make a website unreachable before WordPress even loads.
-
-Volixta includes recovery protection for sensitive `.htaccess` changes.
-
-- **Safety Backup**: create and download a recovery copy of the current `.htaccess` file.
-- **Automatic rollback backup**: supported sensitive changes create a backup before the server file is modified.
-- **Managed blocks only**: Volixta is designed to modify only its own marked sections.
-- **Existing rules preserved**: unrelated WordPress, hosting, cache, and plugin rules remain outside Volixta-managed blocks.
-- **Marker validation**: duplicate or incomplete Volixta markers are detected before changes are made.
-- **Concurrent modification checks**: the operation is stopped if `.htaccess` changes unexpectedly during an update.
-- **Symlink protection**: unsafe symbolic-link targets are refused.
-- **Line-ending preservation**: the existing file format is preserved where possible.
-- **Backup verification**: sensitive changes require the recovery copy to be created and verified.
-- **Safe file replacement**: server-rule updates use a controlled temporary-file replacement process.
-- **Fail-closed behavior**: if Volixta cannot complete the operation safely, the existing `.htaccess` file is left unchanged.
-
----
-
-### 🔎 Mixed Content Detection & Repair
-
-A valid SSL certificate does not guarantee that every resource on the website is loaded through HTTPS.
-
-Images, scripts, stylesheets, fonts, or other resources can still use insecure HTTP URLs and cause browser mixed content warnings.
-
-- **Frontend Check**: manually inspect the rendered HTTPS page for insecure resources.
-- **Manual verification**: the frontend check runs only when you start it and does not scan the website every time you open Volixta.
-- **Live Fixer**: upgrade eligible insecure resource URLs while pages are rendered without permanently changing the database.
-- **Use Live Fixer only when needed**: if the frontend is already clean, there is normally no reason to keep the Live Fixer enabled.
-- **Deep Mixed Content Scan**: search more deeply for HTTP resources and help trace detected URLs back to their source.
-- **Database Cleanup**: permanently repair eligible insecure URLs stored in WordPress when needed.
-- **Serialization-safe processing**: eligible serialized WordPress values are handled without using a blind raw string replacement.
-- **Canonical hostname protection**: permanent replacements are restricted to the site's own hostname rather than replacing every external `http://` URL.
-
-Database Cleanup can inspect eligible:
-
-- Posts and pages
-- Post metadata
-- WordPress options
-
----
-
-### 🛡️ Security Headers
-
-Volixta lets you configure modern browser security protections from the WordPress admin area.
-
-Supported headers include:
-
-- **Strict-Transport-Security (HSTS)**
-- **Content-Security-Policy (CSP)**
-- **X-Frame-Options**
-- **X-Content-Type-Options**
-- **Referrer-Policy**
-- **Permissions-Policy**
-- **Cross-Origin-Opener-Policy (COOP)**
-- **Cross-Origin-Embedder-Policy (COEP)**
-- **Cross-Origin-Resource-Policy (CORP)**
-- **Cross-Origin-Opener-Policy-Report-Only**
-- **Cross-Origin-Embedder-Policy-Report-Only**
-- **X-Permitted-Cross-Domain-Policies**
-- **X-Content-Security-Policy**
-- **Access-Control-Allow-Headers**
-- **Access-Control-Allow-Methods**
-
-- **Recommended configuration**: start with a simpler set of browser protections for common WordPress websites.
-- **Advanced configuration**: enable, disable, and customize individual policies when more control is required.
-- **Explicit activation**: Security Headers are not applied to the server until an administrator chooses to apply them.
-- **Server-aware configuration**: use managed rules on supported Apache/LiteSpeed environments or copy the provided Nginx configuration.
-
----
-
-### 🧭 Guided Security Setup
-
-Volixta includes a guided setup that adapts to the current state of the website.
-
-Instead of showing every technical option at once, the Setup page focuses on the next relevant action.
-
-The complete workflow can include:
-
-1. Check the website and server environment.
-2. Create a recovery backup when needed.
-3. Detect an existing SSL certificate or request a new Let’s Encrypt certificate.
-4. Install the certificate when required.
-5. Verify the active public certificate.
-6. Switch WordPress URLs to HTTPS.
-7. Enable the HTTP → HTTPS 301 redirect.
-8. Check the website for mixed content.
-9. Configure Security Headers.
-
-- **Current-state detection**: completed steps are recognized automatically where possible.
-- **Next-action guidance**: the interface focuses on what still needs to be done.
-- **Safety backup reminder**: recovery is presented before server changes when `.htaccess` is involved.
-- **Advanced controls remain available**: experienced users can still access certificate, server, mixed content, and Security Header tools directly.
-
----
-
-### 💻 Local Development Support
-
-Volixta detects common local-development environments.
-
-Supported local patterns include:
-
-- `localhost`
-- Single-label local hostnames
-- `.local`
-- `.test`
-
-- **Public SSL not required**: Volixta does not expect a public Let’s Encrypt certificate on a detected local environment.
-- **HTTPS remains optional**: you can intentionally continue developing over HTTP.
-- **Production checks do not block setup**: missing public certificates, redirects, or production Security Headers are not treated as setup failures locally.
-- **mkcert guidance**: if you want trusted local HTTPS, Volixta provides hostname-aware instructions for using mkcert.
-
----
-
-### 🌐 Apache, LiteSpeed & Nginx
-
-Volixta adapts to the detected web-server environment.
-
-- **Apache**: use dedicated Volixta `.htaccess` blocks for supported HTTPS redirects and Security Headers.
-- **LiteSpeed**: use compatible `.htaccess` rules while keeping Volixta changes isolated in managed blocks.
-- **Nginx**: get ready-to-copy configuration because Nginx does not use `.htaccess`.
-- **Reverse proxies**: HTTPS detection accounts for supported proxy configurations.
-
----
-
-### 🔬 SSL & Server Diagnostics
-
-Volixta provides technical status information when you need to troubleshoot SSL or HTTPS configuration.
-
-Depending on the environment, diagnostics can include:
-
-- **HTTPS request status**: check whether the current request is using HTTPS.
-- **Public SSL certificate**: check whether a valid certificate is currently served.
-- **Certificate issuer**: see which certificate authority issued the active certificate.
-- **Certificate expiration**: see when the active SSL certificate expires.
-- **WordPress URLs**: check whether Home URL and Site URL use HTTPS.
-- **Web server**: identify the detected server environment.
-- **.htaccess availability**: check whether server-rule management is available.
-- **HTTPS redirect**: inspect the current redirect configuration.
-- **Security Headers**: check configured browser protections.
-- **Certificate files**: see whether Volixta-managed certificate files are available.
-- **Hosting integration**: check the configured certificate-installation method.
-
-This helps distinguish between having an SSL certificate and having a fully configured HTTPS website.
-
----
-
-### ⚡ Low Frontend Overhead
-
-Most Volixta operations run only when they are needed in the WordPress admin area.
-
-- **Certificate issuance**: does not run during normal frontend visits.
-- **Hosting installation**: runs only when certificate installation or renewal requires it.
-- **Mixed Content scans**: do not run automatically for normal visitors.
-- **Database Cleanup**: runs only when an administrator explicitly starts it.
-- **Frontend Check**: runs manually when requested.
-- **WP-Cron renewal checks**: use a lightweight scheduled process for eligible managed certificates.
-- **Optional frontend features**: only features that specifically need frontend processing, such as the PHP redirect fallback or enabled Live Fixer, run during visitor requests.
-
----
-
-### 🔐 Security-Focused Design
-
-Sensitive operations are restricted to authorized administrators and use standard WordPress security controls.
-
-- **Capability checks**: sensitive actions require the appropriate WordPress permissions.
-- **WordPress nonces**: administrative requests are protected against unauthorized submissions.
-- **Input sanitization**: submitted values are validated and sanitized before use.
-- **Contextual escaping**: output is escaped for its destination.
-- **Prepared database queries**: database operations use WordPress query protections where required.
-- **Encrypted cPanel API tokens**: configured cPanel credentials are stored using encrypted token storage.
-- **Protected certificate storage**: certificate and private-key files are kept in protected plugin-managed storage.
-- **Certificate/key validation**: certificate and private-key pairs are checked before installation.
-- **TLS verification**: remote hosting requests use TLS certificate verification.
-- **Recovery requirements**: sensitive `.htaccess` changes require appropriate backup protection.
-- **Fail-closed operations**: when a sensitive server change cannot be completed safely, Volixta stops instead of forcing the modification.
-
----
-
-### ✅ Why choose Volixta?
-
-- **Guided instead of complicated**  
-  Volixta shows the next relevant SSL or security action instead of requiring you to understand every server setting first.
-
-- **Built-in Let’s Encrypt support**  
-  Request, inspect, install, renew, and download SSL certificates from WordPress.
-
-- **Safe by design**  
-  Sensitive `.htaccess` operations use recovery backups, consistency checks, and fail-closed handling.
-
-- **Existing server rules stay separate**  
-  Volixta manages its own marked blocks instead of intentionally replacing unrelated `.htaccess` configuration.
-
-- **Serialization-safe mixed content repair**  
-  Database Cleanup handles eligible serialized WordPress data instead of using a blind database-wide replacement.
-
-- **Hosting-aware certificate installation**  
-  Supported cPanel, Plesk, and DirectAdmin environments can install generated certificates directly.
-
-- **Nginx friendly**  
-  Ready-to-copy server rules are provided when `.htaccess` is not available.
-
-- **Localhost aware**  
-  Local development environments are handled differently from public production websites.
-
-- **Low frontend overhead**  
-  Certificate management, scans, cleanup, and most configuration tasks stay out of normal visitor requests.
-
----
-
-### 🔎 Typical problems solved
-
-**How do I get a free SSL certificate for WordPress?**  
-→ Request a Let’s Encrypt certificate directly from Volixta using the built-in ACME client.
-
-**I already have SSL, but WordPress still uses HTTP.**  
-→ Volixta can update your WordPress Home URL and Site URL to HTTPS.
-
-**How do I force HTTPS with a 301 redirect?**  
-→ Enable the HTTPS redirect from Volixta. Apache/LiteSpeed can use a managed `.htaccess` block, while Nginx users receive the required configuration.
-
-**My browser still reports mixed content after installing SSL.**  
-→ Run the Frontend Check or Deep Scan to find insecure resources, then use the appropriate repair tool.
-
-**How do I add Security Headers to WordPress?**  
-→ Use the Recommended profile or configure individual headers from the Advanced section.
-
-**Can I change .htaccess without risking my existing rules?**  
-→ Volixta provides Safety Backups and manages its own marked blocks. If a supported sensitive change cannot be completed safely, the existing file is left unchanged.
-
-**I use Nginx and do not have .htaccess.**  
-→ Volixta provides ready-to-copy Nginx configuration for supported HTTPS and Security Header features.
-
-**Can I use Volixta on localhost?**  
-→ Yes. Local environments are detected and handled separately from public production websites.
-
----
+**Volixta SSL & Security Headers** helps WordPress site owners configure HTTPS, manage SSL certificates, fix mixed content, and apply modern browser security without manually editing sensitive server files.
+
+Use Volixta to request free **Let’s Encrypt certificates**, install supported certificates through hosting integrations, switch WordPress to HTTPS, configure **301 redirects**, and verify the certificate that visitors actually receive.
+
+Key features include:
+
+* **Let’s Encrypt ACME v2** certificate requests with HTTP-01 validation.
+* **Certificate installation** for supported cPanel, Plesk, and DirectAdmin environments, plus downloadable files for manual installation.
+* **Automatic renewal checks** for eligible Volixta-managed production certificates.
+* **HTTPS setup and redirects** with guarded Apache/LiteSpeed `.htaccess` changes and Nginx guidance.
+* **Mixed Content tools** including frontend checks, Deep Scan, Live Fixer, and serialization-safe database cleanup.
+* **Security Headers** including HSTS, CSP, CSP Report-Only, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, COEP, and CORP.
+* **Secure Cookies** for WordPress authentication and PHP sessions with Secure, HttpOnly, and SameSite=Lax protection.
+* **CSP Report-Only monitoring** with capped local reports and rate limiting.
+* **Safety Backups** before managed `.htaccess` changes. `wp-config.php` backups are downloaded directly to your computer and are not stored by Volixta on the server.
+* **Site Health integration** for important SSL, HTTPS, redirect, cookie, and header checks.
+* **Hosting-aware guidance** for Apache, LiteSpeed, Nginx, reverse proxies, Cloudflare, localhost, and manual certificate workflows.
+
+Volixta is designed to fail safely: it uses marked configuration blocks, verifies backups and file snapshots, and avoids overwriting unrelated `.htaccess` content.
 
 == Installation ==
 
@@ -470,6 +162,28 @@ Volixta therefore provides a Recommended configuration and keeps more technical 
 
 Review custom policies carefully before applying them to a production website.
 
+= What does Secure Cookie Protection do? =
+
+Secure Cookie Protection strengthens WordPress authentication and PHP session cookies when HTTPS is enabled.
+
+Volixta can enforce Secure protection for WordPress authentication cookies and configure PHP session cookies with Secure, HttpOnly, and SameSite=Lax settings.
+
+Before persistent changes are made to wp-config.php, Volixta lets you download the current file directly to your computer. The backup is not stored on the server.
+
+= What is CSP Report-Only monitoring? =
+
+CSP Report-Only lets you test a Content Security Policy without blocking website resources.
+
+Browsers report policy violations to a local Volixta endpoint so you can identify scripts, images, connections, or other resources that would be affected before enforcing the policy.
+
+Volixta keeps only a limited local report history and does not store visitor IP addresses, user agents, referrers, or script samples.
+
+= What is the Safety Backup? =
+
+For .htaccess changes, Volixta can create a recovery copy of the current file before managed server rules are changed.
+
+For wp-config.php changes, Volixta does not store a backup on the server. Instead, you can download the current wp-config.php directly to your computer before applying persistent Secure Cookie settings.
+
 = Does Volixta work with Nginx? =
 
 Yes.
@@ -508,12 +222,29 @@ Some features communicate with external services only when required for an opera
 4. Let’s Encrypt issuance, installation, and renewal
 5. SSL file management and `.htaccess` safety backup
 6. Mixed content scan, fixer, and cleanup tools
-7. Recommended security headers with one-click protection
-8. Advanced security headers configuration
+7. Secure Cookie protection for WordPress authentication and PHP sessions
+8. Recommended security headers with one-click protection
+9. Advanced security headers configuration
+10. Content Security Policy configuration with enforcement and Report-Only monitoring
 
 ---
 
 == Changelog ==
+
+= 1.3.0 – 2026-08-22 =
+
+* Added Secure Cookie Protection for WordPress authentication and PHP sessions.
+* Added Secure, HttpOnly, and SameSite=Lax protection for PHP session cookies.
+* Added direct wp-config.php safety download before persistent Secure Cookie changes.
+* Added Secure Cookie checks to WordPress Site Health.
+* Added Content Security Policy enforcement and Report-Only controls.
+* Added CSP Report-Only monitoring with local violation reports.
+* Added privacy-focused CSP report handling with rate limiting and capped report storage.
+* Redesigned Security Headers navigation with dedicated Headers and Content Security Policy sections.
+* Added Secure Cookies to the SSL & HTTPS tools.
+* Improved .htaccess and wp-config.php safeguards for sensitive configuration changes.
+* Improved Safety Backup handling for configuration changes.
+* Improved uninstall cleanup and configuration-file safety.
 
 = 1.2.2 – 2026-08-21 =
 
@@ -591,6 +322,14 @@ This is a major update to Volixta SSL & Security Headers.
 
 == Upgrade Notice ==
 
+= 1.3.11 =
+
+Version 1.3.11 strengthens wp-config.php concurrency protection, uninstall cleanup, and preservation of modified protection files.
+
+= 1.3.2 =
+
+Version 1.3.2 adds direct wp-config.php safety downloads with no server-side backup storage, alongside Secure Cookie Protection, SameSite=Lax PHP session hardening, CSP Report-Only monitoring, and fail-closed safeguards around `.htaccess` and `wp-config.php` changes.
+
 = 1.2.0 =
 
 Version 1.2.0 adds native Let’s Encrypt certificate management, hosting-panel installation, automatic renewal, safer `.htaccess` recovery, improved Mixed Content tools, and a redesigned SSL and Security Headers workflow.
@@ -607,9 +346,9 @@ Broader WordPress security and site-management features are planned for the sepa
 
 Volixta SSL & Security Headers does not include analytics, usage tracking, or visitor tracking.
 
-The plugin stores the configuration required for enabled features inside your WordPress installation.
+The plugin stores the configuration required for enabled features inside your WordPress installation. When CSP Report-Only monitoring is enabled, Volixta stores a capped local history of CSP violation diagnostics. It does not store visitor IP addresses, user agents, referrers, or CSP script samples in that report history.
 
-Some actions communicate with external services when you explicitly use features that require them.
+Some actions communicate with external services when you explicitly use features that require them. CSP violation monitoring uses a local WordPress REST endpoint and does not send those reports to a third-party reporting service.
 
 Examples include:
 
