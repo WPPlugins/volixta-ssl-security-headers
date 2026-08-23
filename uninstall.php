@@ -355,7 +355,7 @@ function volissam_uninstall_delete_all_options_for_blog(): void
     delete_option('volissam_mcf_deep_tick_lock');
     delete_option('volissam_hardening_options');
     delete_option('volissam_acme_settings');
-delete_option('volissam_hosting_settings');
+    delete_option('volissam_hosting_settings');
     delete_option('volissam_acme_meta');
     delete_option('volissam_acme_meta_staging');
     delete_option('volissam_acme_account_kid');

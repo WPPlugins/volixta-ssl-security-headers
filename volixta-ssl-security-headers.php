@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Volixta SSL & Security Headers
  * Description: Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), secure cookies, and fix mixed content — simple & safe.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Author: HELLO SITE LLC
  * Author URI: https://www.agence-hello-site.com/
  * Text Domain: volixta-ssl-security-headers
@@ -17,7 +17,7 @@
 
 if (! defined('ABSPATH')) exit;
 
-define('VOLISSAM_VERSION', '1.3.2');
+define('VOLISSAM_VERSION', '1.3.3');
 define('VOLISSAM_MARKER', 'Volixta Security Headers');
 define('VOLISSAM_REDIRECT_MARKER', 'Volixta HTTPS Redirect');
 define('VOLISSAM_OPT_PHP_REDIRECT', 'volissam_php_redirect_enabled');
@@ -1035,8 +1035,15 @@ add_action('admin_enqueue_scripts', function () {
         return;
     }
 
+    // Include the asset modification time so refreshed plugin files cannot be
+    // paired with an older browser-cached stylesheet or script.
+    $admin_css_path = plugin_dir_path(__FILE__) . 'assets/css/admin.css';
+    $admin_js_path  = plugin_dir_path(__FILE__) . 'assets/js/admin.js';
+    $admin_css_ver  = is_file($admin_css_path) ? VOLISSAM_VERSION . '.' . (string) filemtime($admin_css_path) : VOLISSAM_VERSION;
+    $admin_js_ver   = is_file($admin_js_path) ? VOLISSAM_VERSION . '.' . (string) filemtime($admin_js_path) : VOLISSAM_VERSION;
+
     // CSS
-    wp_register_style('volissam-admin', plugins_url('assets/css/admin.css', __FILE__), [], VOLISSAM_VERSION);
+    wp_register_style('volissam-admin', plugins_url('assets/css/admin.css', __FILE__), [], $admin_css_ver);
     wp_enqueue_style('volissam-admin');
 
     // JS
@@ -1044,7 +1051,7 @@ add_action('admin_enqueue_scripts', function () {
         'volissam-admin',
         plugins_url('assets/js/admin.js', __FILE__),
         ['wp-i18n'],
-        VOLISSAM_VERSION,
+        $admin_js_ver,
         true
     );
 
@@ -2108,19 +2115,17 @@ add_action('admin_init', function () {
 
 
     if ($action === 'apply_headers_hsts') {
-        if (volissam_is_localhost()) {
-            volissam_set_flash('error', __('❌ Not allowed in local mode.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
-            exit;
-        }
-        if (! volissam_has_valid_ssl()) {
+        $is_local = volissam_is_localhost();
+        if (! $is_local && ! volissam_has_valid_ssl()) {
             volissam_set_flash('error', __('❌ Denied: no valid public SSL.', 'volixta-ssl-security-headers'));
             wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
             exit;
         }
 
         $cfg = volissam_get_headers_config();
-        $use_runtime = volissam_server_is_nginx() || ! volissam_htaccess_writable_or_creatable();
+        // Local testing is intentionally runtime-only: it exercises the browser
+        // policies without persisting production server rules in .htaccess.
+        $use_runtime = $is_local || volissam_server_is_nginx() || ! volissam_htaccess_writable_or_creatable();
 
         if (! $use_runtime && volissam_can_write_htaccess_here()) {
             $lines = volissam_build_headers_from_config($cfg);
@@ -2135,7 +2140,9 @@ add_action('admin_init', function () {
         } else {
             // Nginx and restricted Apache environments: protect WordPress/PHP responses.
             update_option(VOLISSAM_OPT_HEADERS_ACTIVE, true, false);
-            volissam_set_flash('success', __('✅ Security Headers enabled for WordPress responses through the PHP runtime.', 'volixta-ssl-security-headers'));
+            volissam_set_flash('success', $is_local
+                ? __('Security Headers enabled for local testing through the PHP runtime. No .htaccess rules were changed.', 'volixta-ssl-security-headers')
+                : __('✅ Security Headers enabled for WordPress responses through the PHP runtime.', 'volixta-ssl-security-headers'));
         }
         wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
         exit;
@@ -2223,8 +2230,7 @@ function volissam_render_admin_page()
         'headers_removed'      => ['success', __('✅ Security Headers removed.', 'volixta-ssl-security-headers')],
         'headers_remove_fail'  => ['error',   __('❌ Failed removing headers (permissions?).', 'volixta-ssl-security-headers')],
         'headers_saved'        => ['success', __('✅ Custom headers saved (not yet applied).', 'volixta-ssl-security-headers')],
-        'headers_reset'        => ['success', __('✅ All headers have been reset to safe default values. 
-They are stored in the plugin settings but will only take effect after you click', 'volixta-ssl-security-headers')],
+        'headers_reset'        => ['success', __('All headers were reset to their safe default values. Click Apply Security Headers to make the defaults active on the server.', 'volixta-ssl-security-headers')],
 
         // Mixed content (utilise les entiers déjà lus et castés)
         'scan_ok' => [
@@ -2387,7 +2393,7 @@ function volissam_site_health_secure_cookies()
 
 
 /** -----------------------------
- * Deactivation: reset everything
+ * Deactivation: stop active protections while preserving certificate data
  * ----------------------------- */
 function volissam_activate_plugin()
 {
@@ -2402,6 +2408,15 @@ function volissam_deactivate_plugin()
     volissam_remove_block(VOLISSAM_REDIRECT_MARKER);
     volissam_remove_block(VOLISSAM_MARKER);
     delete_option(VOLISSAM_OPT_PHP_REDIRECT);
+    // Prevent previously active runtime headers from silently returning on the
+    // next activation after their .htaccess block was removed here.
+    delete_option(VOLISSAM_OPT_HEADERS_ACTIVE);
+
+    // A wp-config.php marker continues running even while the plugin is inactive,
+    // so remove it with the same atomic fail-closed helper used by the settings UI.
+    if (function_exists('volissam_wpconfig_disable_secure_cookies') && volissam_wpconfig_disable_secure_cookies()) {
+        delete_option(VOLISSAM_OPT_SECURE_COOKIES);
+    }
     if (function_exists('volissam_acme_clear_cron')) {
         volissam_acme_clear_cron();
     }

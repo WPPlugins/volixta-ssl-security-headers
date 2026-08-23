@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "Project-Id-Version: Volixta SSL & Security Headers\n"
-"POT-Creation-Date: 2026-08-22 18:14+0200\n"
+"POT-Creation-Date: 2026-08-23 05:30+0200\n"
 "PO-Revision-Date: 2026-08-22 18:14+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3492,6 +3492,11 @@ msgid ""
 "✅ Security Headers enabled for WordPress responses through the PHP runtime."
 msgstr ""
 
+#: volixta-ssl-security-headers.php:2141
+msgid ""
+"Security Headers enabled for local testing through the PHP runtime. No .htaccess rules were changed."
+msgstr ""
+
 #: volixta-ssl-security-headers.php:2150 volixta-ssl-security-headers.php:2223
 msgid "✅ Security Headers removed."
 msgstr ""
@@ -3520,11 +3525,10 @@ msgstr ""
 msgid "✅ Custom headers saved (not yet applied)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2226
+#: volixta-ssl-security-headers.php:2233
 msgid ""
-"✅ All headers have been reset to safe default values. \n"
-"They are stored in the plugin settings but will only take effect after you "
-"click"
+"All headers were reset to their safe default values. Click Apply Security "
+"Headers to make the defaults active on the server."
 msgstr ""
 
 #: volixta-ssl-security-headers.php:2234

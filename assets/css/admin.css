@@ -2388,7 +2388,7 @@
 .volissam-security-category-cards button.is-active{border-color:#cfd0f7;background:#f8f8ff;color:#4446b7;box-shadow:0 2px 8px rgba(81,83,199,.07)}
 .volissam-security-category-cards button.is-active:after{content:"";position:absolute;left:11px;right:11px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--vs-accent)}
 .volissam-security-category-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:#f1f3f7;color:#6c7481;transition:background .15s ease,color .15s ease}
-.volissam-security-category-icon svg{width:17px;height:17px;fill:currentColor}
+.volissam-security-category-icon svg{display:block;width:17px!important;height:17px!important;max-width:17px;max-height:17px;fill:currentColor;flex:0 0 17px}
 .volissam-security-category-cards button.is-active .volissam-security-category-icon{background:var(--vs-accent-soft);color:#5658ca}
 .volissam-security-category-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
 .volissam-security-category-copy strong{display:block;color:#343b47;font-size:12.5px;line-height:1.25;font-weight:800}

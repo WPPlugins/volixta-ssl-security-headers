@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https, lets encrypt
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -231,6 +231,13 @@ Some features communicate with external services only when required for an opera
 
 == Changelog ==
 
+= 1.3.3 – 2026-08-23 =
+
+* Fixed stale admin asset caching that could leave the Security Headers category cards unstyled and display oversized SVG icons.
+* Fixed the local Security Headers testing action so it now uses the PHP runtime without changing local .htaccess rules.
+* Prevented runtime Security Headers and persistent Secure Cookie rules from remaining unexpectedly active after plugin deactivation.
+* Completed the Security Headers reset confirmation message.
+
 = 1.3.2 – 2026-08-22 =
 
 * Updated readme.txt
@@ -332,9 +339,9 @@ This is a major update to Volixta SSL & Security Headers.
 
 == Upgrade Notice ==
 
-= 1.3.11 =
+= 1.3.3 =
 
-Version 1.3.11 strengthens wp-config.php concurrency protection, uninstall cleanup, and preservation of modified protection files.
+Version 1.3.3 refreshes admin assets reliably and fixes unstyled Security Headers category cards.
 
 = 1.3.2 =
 
