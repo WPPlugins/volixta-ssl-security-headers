@@ -306,11 +306,19 @@
 
     const headersForms = wrap.querySelectorAll('.volissam-headers-form');
     headersForms.forEach((headersForm) => {
+      const unsavedState = headersForm.querySelector('[data-volissam-unsaved-state]');
+      const markUnsaved = function () {
+        if (!unsavedState) return;
+        unsavedState.textContent = __('Unsaved changes', 'volixta-ssl-security-headers');
+        unsavedState.classList.add('is-unsaved');
+      };
+      headersForm.addEventListener('input', markUnsaved);
       headersForm.addEventListener('change', function (e) {
+        markUnsaved();
         const target = e.target;
         if (!target || target.type !== 'checkbox') return;
-        const row = target.closest('tr');
-        const headerCell = row ? row.querySelector('td code') : null;
+        const row = target.closest('.volissam-header-editor-row');
+        const headerCell = row ? row.querySelector('.volissam-header-editor-label code') : null;
         const headerName = headerCell ? headerCell.textContent : '';
         if (!target.checked && CRITICAL_HEADERS.includes(headerName)) {
           alert(
@@ -538,6 +546,18 @@
     activate(initial, false);
 
     tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.volissamSecurityTab, true)));
+    tabs.forEach((tab) => tab.addEventListener('keydown', function (event) {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const current = tabs.indexOf(tab);
+      let next = current;
+      if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      tabs[next].focus();
+      activate(tabs[next].dataset.volissamSecurityTab, true);
+    }));
     wrap.querySelectorAll('[data-volissam-security-open]').forEach((button) => {
       button.addEventListener('click', () => activate(button.dataset.volissamSecurityOpen, true));
     });
@@ -1100,6 +1120,18 @@
     } catch (e) {}
     activate(initial, false);
     tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.volissamSecurityCategory, true)));
+    tabs.forEach((tab) => tab.addEventListener('keydown', function (event) {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const current = tabs.indexOf(tab);
+      let next = current;
+      if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      tabs[next].focus();
+      activate(tabs[next].dataset.volissamSecurityCategory, true);
+    }));
   });
 })();
 

@@ -2407,3 +2407,67 @@
 .volissam-cookie-master-status{display:inline-flex;align-items:center;width:max-content;margin-top:6px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-style:normal;font-weight:800;line-height:1.3}
 .volissam-cookie-master-status.is-enabled{background:#eaf8f0;color:#147b4a}
 .volissam-cookie-master-status.is-disabled{background:#f1f3f6;color:#667180}
+
+/* 1.3.3 — keep the active redirect status and action in one grid cell */
+.volissam-setup-step>.volissam-step-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;justify-self:end;min-width:max-content}
+.volissam-setup-step>.volissam-step-actions .volissam-actions{margin:0;width:auto}
+@media(max-width:782px){.volissam-setup-step>.volissam-step-actions{grid-column:2;justify-self:start;justify-content:flex-start;flex-wrap:wrap;min-width:0}.volissam-setup-step>.volissam-step-actions .volissam-actions{width:auto}.volissam-setup-step>.volissam-step-actions .button{width:auto}}
+
+/* 1.3.4 — clearer Security Headers workspace */
+.volissam-tab-screen[data-volissam-view="security"]{--vs-security-surface:#fff;--vs-security-soft:#f7f8ff;--vs-security-line:#e4e7f0}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-screen-heading{margin-bottom:16px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-screen-heading p{max-width:760px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero{position:relative;min-height:104px;padding:21px 22px;border-color:#dfe2f5;background:linear-gradient(118deg,#f7f7ff 0%,#fff 66%);box-shadow:0 8px 24px rgba(44,50,84,.045)}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:14px 0 0 14px;background:#6263d8}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero.is-protected:before{background:#2c9a5d}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero.is-protected .volissam-security-hero-icon{background:#eaf8ef;color:#28744a}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero.needs-action .volissam-security-hero-icon{background:#fff3d9;color:#a96e17}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-copy h3{font-size:18px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-copy p{font-size:12.5px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions small{color:#8a929f;font-size:10px;line-height:1.3}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions .button{min-width:194px;text-align:center}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px 0 18px;overflow:hidden;border:1px solid #e3e6ed;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(35,43,67,.025)}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat{grid-template-columns:32px minmax(0,1fr);gap:10px;min-height:62px;padding:11px 14px;border:0;border-right:1px solid #e8eaf0;border-radius:0;background:transparent;box-shadow:none}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat:last-child{border-right:0}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat-icon{width:32px;height:32px;border-radius:8px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat-icon svg{width:16px;height:16px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat-copy>span{margin-bottom:2px;font-size:10.5px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat-copy>strong{font-size:13px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:none;margin:0 0 16px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards button{grid-template-columns:38px minmax(0,1fr) auto;width:100%;min-width:0;min-height:66px;padding:11px 13px;border-color:#e3e6ee;border-radius:12px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards button.is-active{border-color:#c9caf5;background:#f7f7ff;box-shadow:0 4px 14px rgba(81,83,199,.08)}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards button.is-active:after{left:13px;right:13px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-icon{width:38px;height:38px}
+.volissam-security-category-meta{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;background:#f2f3f6;color:#747d89;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+.volissam-security-category-cards button.is-active .volissam-security-category-meta{background:#e8e8ff;color:#5557c4}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-view>.volissam-security-tabs{margin-bottom:12px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-group-grid{gap:12px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-group-card{position:relative;padding:17px 18px;border-color:#e4e7ee;border-radius:13px;box-shadow:0 3px 12px rgba(35,43,67,.03);transition:border-color .15s ease,box-shadow .15s ease}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-group-card:hover{border-color:#d8dce8;box-shadow:0 6px 18px rgba(35,43,67,.05)}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-group-title h3{font-size:14px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-group-title>span{background:#ebf7ef;color:#28744a}
+.volissam-security-group-progress{display:block;width:100%;height:3px;margin:0 0 13px;overflow:hidden;border-radius:999px;background:#eceef3}
+.volissam-security-group-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6263d8,#7375e6)}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-friendly-item{padding:10px 11px;background:#fcfcfd;transition:border-color .15s ease,background .15s ease}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-friendly-item:hover{border-color:#dfe2ea;background:#fff}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-friendly-item.is-off{opacity:1;background:#f8f9fa}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-security-friendly-item.is-off strong,.volissam-tab-screen[data-volissam-view="security"] .volissam-security-friendly-item.is-off small{color:#8a929e}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-header-editor{border-color:#e1e4eb;border-radius:12px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-header-editor-row{grid-template-columns:42px minmax(0,1fr);gap:12px;padding:14px 15px}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-header-toggle{margin-top:3px}
+.volissam-header-editor-label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:3px}
+.volissam-header-editor-label strong{color:#3f4754;font-size:12px;line-height:1.35}
+.volissam-header-editor-label code{margin:0!important;font-size:9px!important}
+.volissam-header-editor-help{display:block;margin:0 0 9px;color:#858e9a;font-size:10.5px;line-height:1.45}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-header-editor-copy .volissam-header-value{min-height:38px!important;padding:7px 10px!important;font-size:11.5px!important;background:#fbfcfd}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-header-editor-copy .volissam-header-value:focus{background:#fff}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-advanced-actions{min-height:48px;padding:10px 12px;margin-top:12px;border:1px solid #e7e9ef;border-radius:11px;background:#fafbfc}
+.volissam-unsaved-state{display:inline-flex;align-items:center;gap:6px;color:#8a929d;font-size:10.5px;font-weight:700;white-space:nowrap}
+.volissam-unsaved-state:before{content:"";width:7px;height:7px;border-radius:50%;background:#b7bdc6}
+.volissam-unsaved-state.is-unsaved{color:#9a681c}
+.volissam-unsaved-state.is-unsaved:before{background:#d5962b;box-shadow:0 0 0 3px #fff1d5}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-advanced-actions .volissam-note{margin-left:auto;max-width:460px;text-align:right}
+.volissam-tab-screen[data-volissam-view="security"] .volissam-browser-security-card-single{max-width:none}
+@media(max-width:900px){.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards{grid-template-columns:1fr}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stats{grid-template-columns:1fr}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat{border-right:0;border-bottom:1px solid #e8eaf0}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat:last-child{border-bottom:0}}
+@media(max-width:782px){.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero{min-height:0;padding:17px}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions{width:100%;margin-left:0;align-items:stretch}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions .button{width:100%;min-width:0}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions small{text-align:center}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards button{grid-template-columns:38px minmax(0,1fr)}.volissam-security-category-meta{grid-column:2;justify-self:start}.volissam-tab-screen[data-volissam-view="security"] .volissam-advanced-actions{align-items:stretch}.volissam-tab-screen[data-volissam-view="security"] .volissam-advanced-actions .volissam-note{margin-left:0;text-align:left}.volissam-tab-screen[data-volissam-view="security"] .volissam-header-editor-row{grid-template-columns:38px minmax(0,1fr);padding:12px}.volissam-header-editor-label{align-items:flex-start;flex-direction:column;gap:4px}}

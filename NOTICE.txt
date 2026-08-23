@@ -1,5 +1,5 @@
 Volixta SSL & Security Headers — Trademark & Licensing Notice
-Version: 1.3.3
+Version: 1.3.4
 Date: 2026-08-21
 
 Copyright © 2025 HELLO SITE LLC

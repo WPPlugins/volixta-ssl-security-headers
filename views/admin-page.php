@@ -34,7 +34,7 @@ $volissam_headers_groups = [
     'crossorigin' => [
         'label' => __('Cross-origin & compatibility', 'volixta-ssl-security-headers'),
         'description' => __('Tune isolation and external-resource behavior for embeds, media and integrations.', 'volixta-ssl-security-headers'),
-        'headers' => ['Cross-Origin-Opener-Policy', 'Cross-Origin-Opener-Policy-Report-Only', 'Cross-Origin-Embedder-Policy', 'Cross-Origin-Embedder-Policy-Report-Only', 'Cross-Origin-Resource-Policy', 'Access-Control-Allow-Methods', 'Access-Control-Allow-Headers', 'X-Content-Security-Policy'],
+        'headers' => ['Cross-Origin-Opener-Policy', 'Cross-Origin-Opener-Policy-Report-Only', 'Cross-Origin-Embedder-Policy', 'Cross-Origin-Embedder-Policy-Report-Only', 'Cross-Origin-Resource-Policy', 'Access-Control-Allow-Methods', 'Access-Control-Allow-Headers'],
     ],
 ];
 
@@ -68,6 +68,8 @@ foreach ($volissam_headers_groups as $volissam_group_key => $volissam_group) {
     $volissam_headers_groups[$volissam_group_key]['enabled'] = $volissam_group_enabled;
     $volissam_headers_groups[$volissam_group_key]['total'] = $volissam_group_total;
 }
+$volissam_standard_headers_enabled = array_sum(array_column($volissam_headers_groups, 'enabled'));
+$volissam_standard_headers_total = array_sum(array_column($volissam_headers_groups, 'total'));
 
 // Compact Setup Wizard state. The detailed 1.3.1 screens remain available as advanced controls.
 $volissam_setup_meta = is_array($state['acmeMeta'] ?? null) ? $state['acmeMeta'] : [];
@@ -1279,12 +1281,14 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                                     <p><?php echo $volissam_redirect_applied ? esc_html__('HTTP requests are permanently redirected to HTTPS.', 'volixta-ssl-security-headers') : esc_html__('Send all HTTP traffic to HTTPS with a permanent 301 redirect.', 'volixta-ssl-security-headers'); ?></p>
                                 </div>
                                 <?php if ($volissam_redirect_applied): ?>
-                                    <span class="volissam-step-state is-success"><?php echo esc_html__('Enabled', 'volixta-ssl-security-headers'); ?></span>
-                                    <form method="post" class="volissam-actions volissam-compact-action" data-volissam-action="disable_https_redirect">
-                                        <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
-                                        <input type="hidden" name="volissam_action" value="disable_https_redirect" />
-                                        <button class="button button-secondary volissam-confirm" type="submit"><?php echo esc_html__('Disable', 'volixta-ssl-security-headers'); ?></button>
-                                    </form>
+                                    <div class="volissam-step-actions">
+                                        <span class="volissam-step-state is-success"><?php echo esc_html__('Enabled', 'volixta-ssl-security-headers'); ?></span>
+                                        <form method="post" class="volissam-actions" data-volissam-action="disable_https_redirect">
+                                            <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                                            <input type="hidden" name="volissam_action" value="disable_https_redirect" />
+                                            <button class="button button-secondary volissam-confirm" type="submit"><?php echo esc_html__('Disable', 'volixta-ssl-security-headers'); ?></button>
+                                        </form>
+                                    </div>
                                 <?php else: ?>
                                     <form method="post" class="volissam-actions" data-volissam-action="enable_https_redirect">
                                         <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
@@ -1676,20 +1680,27 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                     </div>
                 </div>
 
-                <section class="volissam-security-hero">
+                <section class="volissam-security-hero <?php echo esc_attr($state['htHeaders'] ? 'is-protected' : ($state['isLocal'] ? 'is-local' : 'needs-action')); ?>">
                     <div class="volissam-security-hero-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5l-8-3Zm0 3.1 5 1.9v4c0 3.7-2.3 7.1-5 8.2-2.7-1.1-5-4.5-5-8.2V7l5-1.9Z"/></svg>
                     </div>
                     <div class="volissam-security-hero-copy">
                         <span class="volissam-mini-kicker"><?php echo esc_html($state['isLocal'] ? __('Optional local testing', 'volixta-ssl-security-headers') : __('Browser protection', 'volixta-ssl-security-headers')); ?></span>
                         <h3><?php echo esc_html($state['isLocal'] ? __('Security headers are not required locally', 'volixta-ssl-security-headers') : __('Recommended security profile', 'volixta-ssl-security-headers')); ?></h3>
-                        <p><?php echo esc_html($state['isLocal'] ? __('You can still apply them to test how your site behaves with production-style browser protections.', 'volixta-ssl-security-headers') : __('Recommended protections are ready below.', 'volixta-ssl-security-headers')); ?></p>
+                        <p><?php echo esc_html($state['isLocal'] ? __('You can still apply them to test how your site behaves with production-style browser protections.', 'volixta-ssl-security-headers') : ($state['htHeaders'] ? __('The recommended protections are currently applied to your server.', 'volixta-ssl-security-headers') : __('Review the recommended profile below, then apply it to your server in one click.', 'volixta-ssl-security-headers'))); ?></p>
                     </div>
-                    <?php if ($state['htHeaders']): ?>
-                        <div class="volissam-security-hero-actions">
+                    <div class="volissam-security-hero-actions">
+                        <?php if ($state['htHeaders']): ?>
                             <span class="volissam-security-applied"><i></i><?php echo esc_html__('Protection active', 'volixta-ssl-security-headers'); ?></span>
-                        </div>
-                    <?php endif; ?>
+                        <?php else: ?>
+                            <form method="post" class="volissam-actions" data-volissam-action="apply_headers_hsts">
+                                <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                                <input type="hidden" name="volissam_action" value="apply_headers_hsts" />
+                                <button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html($state['isLocal'] ? __('Apply for Local Testing', 'volixta-ssl-security-headers') : __('Apply Recommended Profile', 'volixta-ssl-security-headers')); ?></button>
+                            </form>
+                            <small><?php echo esc_html($state['isLocal'] ? __('Optional in this environment', 'volixta-ssl-security-headers') : __('Writes the selected rules to the server', 'volixta-ssl-security-headers')); ?></small>
+                        <?php endif; ?>
+                    </div>
                 </section>
 
                 <div class="volissam-security-stats" aria-label="<?php echo esc_attr__('Security header status', 'volixta-ssl-security-headers'); ?>">
@@ -1707,18 +1718,6 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                     </div>
                 </div>
 
-                <?php if (!$state['htHeaders']): ?>
-                    <section class="volissam-security-next-action" aria-label="<?php echo esc_attr__('Security headers next action', 'volixta-ssl-security-headers'); ?>">
-                        <span class="volissam-security-next-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 1.8 20.5h20.4L12 3Zm1 13h-2v-2h2v2Zm0-4h-2V8h2v4Z"/></svg></span>
-                        <div><strong><?php echo esc_html($state['isLocal'] ? __('Test security headers locally', 'volixta-ssl-security-headers') : __('Apply protection to the server', 'volixta-ssl-security-headers')); ?></strong><p><?php echo esc_html($state['isLocal'] ? __('Optional: apply the configured headers only if you want to test them in this local environment.', 'volixta-ssl-security-headers') : __('Apply the configured protections to the server.', 'volixta-ssl-security-headers')); ?></p></div>
-                        <form method="post" class="volissam-actions" data-volissam-action="apply_headers_hsts">
-                            <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
-                            <input type="hidden" name="volissam_action" value="apply_headers_hsts" />
-                            <button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html($state['isLocal'] ? __('Apply for Local Testing', 'volixta-ssl-security-headers') : __('Apply Security Headers', 'volixta-ssl-security-headers')); ?></button>
-                        </form>
-                    </section>
-                <?php endif; ?>
-
                 <nav class="volissam-security-category-tabs volissam-security-category-cards" role="tablist" aria-label="<?php echo esc_attr__('Security sections', 'volixta-ssl-security-headers'); ?>">
                     <button type="button" class="is-active" data-volissam-security-category="headers" role="tab" aria-selected="true">
                         <span class="volissam-security-category-icon" aria-hidden="true">
@@ -1728,6 +1727,16 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                             <strong><?php echo esc_html__('Headers', 'volixta-ssl-security-headers'); ?></strong>
                             <small><?php echo esc_html__('Browser protection headers', 'volixta-ssl-security-headers'); ?></small>
                         </span>
+                        <span class="volissam-security-category-meta"><?php
+                            echo esc_html(
+                                sprintf(
+                                    /* translators: 1: Number of enabled security headers. 2: Total number of security headers. */
+                                    __('%1$d of %2$d enabled', 'volixta-ssl-security-headers'),
+                                    $volissam_standard_headers_enabled,
+                                    $volissam_standard_headers_total
+                                )
+                            );
+                        ?></span>
                     </button>
                     <button type="button" data-volissam-security-category="csp" role="tab" aria-selected="false">
                         <span class="volissam-security-category-icon" aria-hidden="true">
@@ -1737,6 +1746,7 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                             <strong><?php echo esc_html__('Content Security Policy', 'volixta-ssl-security-headers'); ?></strong>
                             <small><?php echo esc_html__('Control trusted content sources', 'volixta-ssl-security-headers'); ?></small>
                         </span>
+                        <span class="volissam-security-category-meta"><?php echo esc_html__('Configure & monitor', 'volixta-ssl-security-headers'); ?></span>
                     </button>
 
                 </nav>
@@ -1766,6 +1776,7 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                                         <span><?php echo esc_html($volissam_group['enabled'] . '/' . $volissam_group['total']); ?></span>
                                     </div>
                                     <p><?php echo esc_html($volissam_group['description']); ?></p>
+                                    <span class="volissam-security-group-progress" aria-hidden="true"><i style="width:<?php echo esc_attr($volissam_group['total'] > 0 ? (string) round(($volissam_group['enabled'] / $volissam_group['total']) * 100) : '0'); ?>%"></i></span>
                                     <div class="volissam-security-friendly-list">
                                         <?php foreach ($volissam_group['headers'] as $volissam_header_name): if (!isset($volissam_cfg[$volissam_header_name])) continue;
                                             $volissam_friendly = $volissam_header_friendly[$volissam_header_name] ?? [$volissam_header_name, ''];
@@ -1847,7 +1858,9 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                                             <span aria-hidden="true"></span>
                                         </label>
                                         <div class="volissam-header-editor-copy">
-                                            <code><?php echo esc_html($volissam_name); ?></code>
+                                            <?php $volissam_friendly = $volissam_header_friendly[$volissam_name] ?? [$volissam_name, '']; ?>
+                                            <div class="volissam-header-editor-label"><strong><?php echo esc_html($volissam_friendly[0]); ?></strong><code><?php echo esc_html($volissam_name); ?></code></div>
+                                            <?php if ($volissam_friendly[1] !== ''): ?><small class="volissam-header-editor-help"><?php echo esc_html($volissam_friendly[1]); ?></small><?php endif; ?>
                                             <input class="volissam-header-value" type="text" name="value_<?php echo esc_attr($volissam_key); ?>" value="<?php echo esc_attr($volissam_value); ?>" aria-label="<?php
                                             echo esc_attr(
                                                 sprintf(
@@ -1863,6 +1876,7 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                             </div>
                             <div class="volissam-advanced-actions">
                                 <button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html__('Save header configuration', 'volixta-ssl-security-headers'); ?></button>
+                                <span class="volissam-unsaved-state" data-volissam-unsaved-state role="status" aria-live="polite"><?php echo esc_html__('No unsaved changes', 'volixta-ssl-security-headers'); ?></span>
                                 <?php if ($state['htHeaders']): ?><span class="volissam-note"><?php echo esc_html__('After saving, re-apply the headers so the server uses the new values.', 'volixta-ssl-security-headers'); ?></span><?php endif; ?>
                             </div>
                         </form>
@@ -1916,14 +1930,25 @@ $volissam_setup_score_rating = $volissam_setup_score >= 100
                                             <span aria-hidden="true"></span>
                                         </label>
                                         <div class="volissam-header-editor-copy">
-                                            <code><?php echo esc_html($volissam_name); ?></code>
-                                            <input class="volissam-header-value" type="text" name="value_<?php echo esc_attr($volissam_key); ?>" value="<?php echo esc_attr($volissam_value); ?>" />
+                                            <?php $volissam_friendly = $volissam_header_friendly[$volissam_name] ?? [$volissam_name, '']; ?>
+                                            <div class="volissam-header-editor-label"><strong><?php echo esc_html($volissam_friendly[0]); ?></strong><code><?php echo esc_html($volissam_name); ?></code></div>
+                                            <?php if ($volissam_friendly[1] !== ''): ?><small class="volissam-header-editor-help"><?php echo esc_html($volissam_friendly[1]); ?></small><?php endif; ?>
+                                            <input class="volissam-header-value" type="text" name="value_<?php echo esc_attr($volissam_key); ?>" value="<?php echo esc_attr($volissam_value); ?>" aria-label="<?php
+                                                echo esc_attr(
+                                                    sprintf(
+                                                        /* translators: %s: HTTP Content Security Policy header name. */
+                                                        __('Value for %s', 'volixta-ssl-security-headers'),
+                                                        $volissam_name
+                                                    )
+                                                );
+                                            ?>" />
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
                             <div class="volissam-advanced-actions">
                                 <button class="button button-primary volissam-confirm" type="submit"><?php echo esc_html__('Save CSP configuration', 'volixta-ssl-security-headers'); ?></button>
+                                <span class="volissam-unsaved-state" data-volissam-unsaved-state role="status" aria-live="polite"><?php echo esc_html__('No unsaved changes', 'volixta-ssl-security-headers'); ?></span>
                                 <?php if ($state['htHeaders']): ?><span class="volissam-note"><?php echo esc_html__('Re-apply the headers after changing enforced CSP values.', 'volixta-ssl-security-headers'); ?></span><?php endif; ?>
                             </div>
                         </form>
