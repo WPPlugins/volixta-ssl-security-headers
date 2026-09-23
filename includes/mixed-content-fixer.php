@@ -102,24 +102,91 @@ function volissam_mcf_replace_internal_http_string( string $value, ?array $pairs
  * Recursive, serialization-safe internal http->https replacement.
  */
 function volissam_mcf_recursive_replace_internal( $data, ?array $pairs = null ) {
-	$pairs = $pairs ?? volissam_mcf_base_scheme_candidates();
+    $pairs = $pairs ?? volissam_mcf_base_scheme_candidates();
+    $nodes = 0;
+    $aborted = false;
 
-	if ( is_string( $data ) ) {
-		return volissam_mcf_replace_internal_http_string( $data, $pairs );
-	}
-	if ( is_array( $data ) ) {
-		foreach ( $data as $k => $v ) {
-			$data[ $k ] = volissam_mcf_recursive_replace_internal( $v, $pairs );
-		}
-		return $data;
-	}
-	if ( is_object( $data ) ) {
-		foreach ( get_object_vars( $data ) as $prop => $v ) {
-			$data->$prop = volissam_mcf_recursive_replace_internal( $v, $pairs );
-		}
-		return $data;
-	}
-	return $data;
+    $walk = static function ( $item, int $depth ) use ( &$walk, &$nodes, &$aborted, $pairs ) {
+        $nodes++;
+        if ( $depth > 32 || $nodes > 10000 ) {
+            $aborted = true;
+            return $item;
+        }
+        if ( is_string( $item ) ) {
+            return volissam_mcf_replace_internal_http_string( $item, $pairs );
+        }
+        if ( is_array( $item ) ) {
+            foreach ( $item as $key => $value ) {
+                $item[ $key ] = $walk( $value, $depth + 1 );
+                if ( $aborted ) break;
+            }
+            return $item;
+        }
+        // Database repair never needs to mutate PHP objects. Serialized objects
+        // are rejected by the safe decoder; an unexpected runtime object is left
+        // untouched as an additional fail-closed guard.
+        if ( is_object( $item ) ) {
+            $aborted = true;
+        }
+        return $item;
+    };
+
+    $result = $walk( $data, 0 );
+    return $aborted ? $data : $result;
+}
+
+
+
+/**
+ * WordPress' maybe_unserialize() can instantiate classes embedded in serialized
+ * database values. Mixed-content maintenance never needs PHP objects, so decode
+ * only arrays/scalars and reject any object graph.
+ *
+ * @param mixed $raw
+ * @param bool  $safe Set to false when the serialized value is malformed or contains objects.
+ * @return mixed
+ */
+function volissam_mcf_safe_maybe_unserialize( $raw, bool &$safe = true ) {
+    $safe = true;
+    if ( ! is_string( $raw ) || ! is_serialized( $raw ) ) {
+        return $raw;
+    }
+
+    $trimmed = trim( $raw );
+    // Serialized references can create recursive/cyclic arrays. The fixer never
+    // needs reference identity, so reject them rather than risk unbounded
+    // recursion while walking an attacker-crafted database value. A false
+    // positive inside an unusual serialized string is intentionally fail-closed:
+    // that row is left unchanged and can still be reviewed as raw text.
+    if ( preg_match( '/(?:^|[;{}])(?:R|r):\d+;/', $trimmed ) ) {
+        $safe = false;
+        return $raw;
+    }
+
+    // PHP 7.4+ (the plugin minimum) supports allowed_classes.
+    $value = @unserialize( $trimmed, [ 'allowed_classes' => false, 'max_depth' => 64 ] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- required for legacy serialized WordPress values with classes explicitly disabled and bounded depth.
+    if ( false === $value && 'b:0;' !== $trimmed ) {
+        $safe = false;
+        return $raw;
+    }
+
+    $nodes = 0;
+    $contains_unsafe = static function ( $item, int $depth = 0 ) use ( &$contains_unsafe, &$nodes ) {
+        $nodes++;
+        if ( $depth > 32 || $nodes > 10000 ) return true;
+        if ( is_object( $item ) ) return true;
+        if ( ! is_array( $item ) ) return false;
+        foreach ( $item as $child ) {
+            if ( $contains_unsafe( $child, $depth + 1 ) ) return true;
+        }
+        return false;
+    };
+    if ( $contains_unsafe( $value ) ) {
+        $safe = false;
+        return $raw;
+    }
+
+    return $value;
 }
 
 /**
@@ -278,16 +345,16 @@ function volissam_mcf_fix(): array {
 	}
 	volissam_maybe_extend_time( 180 );
 
+	$pairs = volissam_mcf_base_scheme_candidates();
+	if ( ! $pairs ) {
+		return [ 'posts' => 0, 'postmeta' => 0, 'options' => 0, 'total' => 0 ];
+	}
+
 	if ( function_exists( 'wp_defer_term_counting' ) ) {
 		wp_defer_term_counting( true );
 	}
 	if ( function_exists( 'wp_defer_comment_counting' ) ) {
 		wp_defer_comment_counting( true );
-	}
-
-	$pairs = volissam_mcf_base_scheme_candidates();
-	if ( ! $pairs ) {
-		return [ 'posts' => 0, 'postmeta' => 0, 'options' => 0, 'total' => 0 ];
 	}
 
 	$updated_posts = 0;
@@ -318,6 +385,9 @@ function volissam_mcf_fix(): array {
 			}
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->ID;
+				if ( ! current_user_can( 'edit_post', (int) $row->ID ) ) {
+					continue;
+				}
 				$orig = (string) $row->post_content;
 				$repl = volissam_mcf_replace_internal_http_string( $orig, $pairs );
 				if ( $repl !== $orig ) {
@@ -344,7 +414,7 @@ function volissam_mcf_fix(): array {
 			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional maintenance batch read immediately followed by WordPress API writes; caching would risk stale replacements.
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT pm.meta_id, pm.meta_value
+					"SELECT pm.meta_id, pm.post_id, pm.meta_value
 					 FROM {$wpdb->postmeta} pm
 					 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 					 WHERE pm.meta_id > %d
@@ -362,7 +432,12 @@ function volissam_mcf_fix(): array {
 			}
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->meta_id;
-				$orig = maybe_unserialize( $row->meta_value );
+				if ( ! current_user_can( 'edit_post', (int) $row->post_id ) ) {
+					continue;
+				}
+				$safe_serialized = true;
+				$orig = volissam_mcf_safe_maybe_unserialize( $row->meta_value, $safe_serialized );
+				if ( ! $safe_serialized ) continue;
 				$repl = volissam_mcf_recursive_replace_internal( $orig, $pairs );
 				if ( $repl !== $orig && update_metadata_by_mid( 'post', (int) $row->meta_id, $repl ) ) {
 					$updated_meta++;
@@ -399,7 +474,9 @@ function volissam_mcf_fix(): array {
 			}
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->option_id;
-				$orig = maybe_unserialize( $row->option_value );
+				$safe_serialized = true;
+				$orig = volissam_mcf_safe_maybe_unserialize( $row->option_value, $safe_serialized );
+				if ( ! $safe_serialized ) continue;
 				$repl = volissam_mcf_recursive_replace_internal( $orig, $pairs );
 				if ( $repl !== $orig ) {
 					$autoload = in_array( (string) $row->autoload, [ 'yes', 'on', 'auto-on', 'auto' ], true );
@@ -451,6 +528,36 @@ function volissam_mcf_runtime_replace( string $buffer ): string {
 	if ( $buffer === '' || strncmp( ltrim( $buffer ), '<?xml', 5 ) === 0 ) {
 		return $buffer;
 	}
+
+    // The output fixer is an HTML transformation, never a generic response
+    // rewriter. Do not touch downloads or non-HTML responses generated on a
+    // normal frontend route by WordPress, a theme, or another plugin.
+    $content_type = '';
+    foreach ( headers_list() as $response_header ) {
+        $header_line = (string) $response_header;
+        if ( stripos( $header_line, 'Content-Disposition:' ) === 0
+            && stripos( $header_line, 'attachment' ) !== false ) {
+            return $buffer;
+        }
+        if ( stripos( $header_line, 'Content-Type:' ) === 0 ) {
+            $content_type = strtolower( trim( substr( $header_line, strlen( 'Content-Type:' ) ) ) );
+        }
+    }
+    if ( $content_type !== ''
+        && strpos( $content_type, 'text/html' ) !== 0
+        && strpos( $content_type, 'application/xhtml+xml' ) !== 0 ) {
+        return $buffer;
+    }
+    if ( $content_type === '' ) {
+        $probe = strtolower( ltrim( substr( $buffer, 0, 4096 ) ) );
+        $looks_html = strpos( $probe, '<!doctype html' ) !== false
+            || strpos( $probe, '<html' ) !== false
+            || strpos( $probe, '<head' ) !== false
+            || strpos( $probe, '<body' ) !== false;
+        if ( ! $looks_html ) {
+            return $buffer;
+        }
+    }
 
 	$pairs = volissam_mcf_base_scheme_candidates();
 	foreach ( $pairs as $pair ) {

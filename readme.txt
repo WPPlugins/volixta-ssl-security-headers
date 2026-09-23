@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: security headers, mixed content, ssl, https, lets encrypt
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.3.4
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,16 +18,16 @@ Use Volixta to request free **Let’s Encrypt certificates**, install supported 
 
 Key features include:
 
-* **Let’s Encrypt ACME v2** certificate requests with HTTP-01 validation.
+* **Let’s Encrypt ACME v2** certificate requests with automatic HTTP-01 or manual DNS-01 validation, including wildcard certificates.
 * **Certificate installation** for supported cPanel, Plesk, and DirectAdmin environments, plus downloadable files for manual installation.
-* **Automatic renewal checks** for eligible Volixta-managed production certificates.
+* **Automatic renewal checks** for eligible HTTP-01 Volixta-managed production certificates, plus clear renewal status for manual DNS-01 certificates.
 * **HTTPS setup and redirects** with guarded Apache/LiteSpeed `.htaccess` changes and Nginx guidance.
 * **Mixed Content tools** including frontend checks, Deep Scan, Live Fixer, and serialization-safe database cleanup.
 * **Security Headers** including HSTS, CSP, CSP Report-Only, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, COEP, and CORP.
 * **Secure Cookies** for WordPress authentication and PHP sessions with Secure, HttpOnly, and SameSite=Lax protection.
-* **CSP Report-Only monitoring** with capped local reports and rate limiting.
 * **Safety Backups** before managed `.htaccess` changes. `wp-config.php` backups are downloaded directly to your computer and are not stored by Volixta on the server.
-* **Site Health integration** for important SSL, HTTPS, redirect, cookie, and header checks.
+* **Certificate and protection alerts** for upcoming expiry, recent renewal failures, and protection regressions.
+* **HSTS preload assistant** that verifies the public Strict-Transport-Security response before reporting preload readiness, without submitting your domain to an external preload service.
 * **Hosting-aware guidance** for Apache, LiteSpeed, Nginx, reverse proxies, Cloudflare, localhost, and manual certificate workflows.
 
 Volixta is designed to fail safely: it uses marked configuration blocks, verifies backups and file snapshots, and avoids overwriting unrelated `.htaccess` content.
@@ -57,9 +57,9 @@ If your hosting provider already manages SSL, you can continue using that certif
 
 = Can Volixta request a free Let’s Encrypt SSL certificate? =
 
-Yes. Volixta includes an ACME v2 client and supports Let’s Encrypt certificate requests using the HTTP-01 challenge.
+Yes. Volixta includes an ACME v2 client and supports Let’s Encrypt certificate requests using automatic HTTP-01 validation or manual DNS-01 TXT validation. DNS-01 can also request a wildcard such as `*.example.com`.
 
-The domain must be publicly reachable and meet the certificate authority requirements.
+For HTTP-01, the domain must be publicly reachable on the web challenge path. For DNS-01, you publish the TXT values shown by Volixta and continue after DNS propagation.
 
 = Can Volixta install the SSL certificate automatically? =
 
@@ -73,7 +73,15 @@ If automatic installation is unavailable, the generated certificate files remain
 
 Yes. Eligible Volixta-managed production certificates can be checked through WP-Cron.
 
-When a certificate reaches the renewal window, Volixta can request and install a replacement when the required hosting integration is configured.
+When an eligible HTTP-01 certificate reaches the renewal window, Volixta can request and install a replacement when the required hosting integration is configured. Manual DNS-01 certificates require a new TXT confirmation because Volixta does not store third-party DNS-provider API credentials.
+
+= Does Volixta support wildcard certificates? =
+
+Yes. Select DNS-01 validation and enable the wildcard option. Volixta creates the required `_acme-challenge` TXT values, checks whether they are visible in public DNS, and then completes the ACME order.
+
+= Can Volixta send certificate alerts? =
+
+Yes. Email alerts are opt-in and can warn about certificate expiry, recent renewal failures, and selected regressions where a previously healthy Volixta protection becomes unavailable.
 
 = How do I activate HTTPS in WordPress? =
 
@@ -170,14 +178,6 @@ Volixta can enforce Secure protection for WordPress authentication cookies and c
 
 Before persistent changes are made to wp-config.php, Volixta lets you download the current file directly to your computer. The backup is not stored on the server.
 
-= What is CSP Report-Only monitoring? =
-
-CSP Report-Only lets you test a Content Security Policy without blocking website resources.
-
-Browsers report policy violations to a local Volixta endpoint so you can identify scripts, images, connections, or other resources that would be affected before enforcing the policy.
-
-Volixta keeps only a limited local report history and does not store visitor IP addresses, user agents, referrers, or script samples.
-
 = What is the Safety Backup? =
 
 For .htaccess changes, Volixta can create a recovery copy of the current file before managed server rules are changed.
@@ -225,11 +225,22 @@ Some features communicate with external services only when required for an opera
 7. Secure Cookie protection for WordPress authentication and PHP sessions
 8. Recommended security headers with one-click protection
 9. Advanced security headers configuration
-10. Content Security Policy configuration with enforcement and Report-Only monitoring
+10. Content Security Policy configuration with enforcement and optional Report-Only headers
 
 ---
 
 == Changelog ==
+
+= 1.4.0 – 2026-09-23 =
+
+* Added DNS-01 validation and wildcard certificate support.
+* Added certificate expiry, renewal failure, and protection regression email notifications.
+* Improved SSL certificate generation, renewal, storage, and file management.
+* Improved compatibility and security across Apache, LiteSpeed, Nginx, OpenResty, and WordPress Multisite.
+* Hardened ACME storage, `.htaccess`, `wp-config.php`, configuration backups, permissions, and filesystem operations.
+* Improved Security Headers, HTTPS, Secure Cookies, and Mixed Content handling.
+* Improved plugin cleanup, migration, and uninstall reliability.
+* Fixed various SSL, configuration, compatibility, and stability issues.
 
 = 1.3.4 – 2026-08-23 =
 
@@ -347,6 +358,42 @@ This is a major update to Volixta SSL & Security Headers.
 
 == Upgrade Notice ==
 
+= 1.4.12 =
+
+Version 1.4.12 completes the Diagnostics/Monitoring removal, keeps certificate and protection email alerts, restores SSL file downloads/tab navigation after issuance, and hardens server-file, ACME, Multisite, network and Mixed Content operations.
+
+= 1.4.11 =
+
+Version 1.4.11 removes Diagnostics and the Monitoring/history workspace while keeping certificate and protection email notifications directly inside SSL & HTTPS → Certificate.
+
+= 1.4.7 =
+
+Version 1.4.7 keeps the original Setup-first navigation and places Diagnostics, Monitoring, notifications, activity and HSTS verification inside their relevant existing sections.
+
+= 1.4.5 =
+
+Version 1.4.5 restores the classic horizontal admin navigation while keeping all 1.4.4 security hardening and the Security Center Overview intact.
+
+= 1.4.4 =
+
+Version 1.4.4 hardens Multisite deactivation/file permissions and uninstall preservation so shared server files and third-party `.htaccess` backups are never modified outside Volixta's verified ownership boundaries.
+
+= 1.4.3 =
+
+Version 1.4.3 hardens ACME ownership and cleanup, external-header coexistence, public header verification, HTTP-01 validation, serialized-data handling, and temporary SSL archive cleanup without changing the default Security Headers profile.
+
+= 1.4.2 =
+
+Version 1.4.2 hardens permissions, reverse-proxy handling, atomic file updates, CSP report controls, cron/uninstall cleanup, and public-root storage warnings while retaining hosting compatibility.
+
+= 1.4.1 =
+
+Version 1.4.1 strengthens Protection Score, TLS/CAA diagnostics, HSTS public verification, renewal-alert accuracy, and alert testing.
+
+= 1.4.0 =
+
+Version 1.4.0 adds the Security Center dashboard, Protection Checks, Action Center, alerts, activity history, TLS/HSTS diagnostics, manual DNS-01/wildcard certificates, and a new SaaS-style admin experience.
+
 = 1.3.4 =
 
 Version 1.3.4 redesigns the Security Headers workspace for clearer status, safer advanced editing, and better keyboard and mobile navigation.
@@ -375,9 +422,9 @@ Broader WordPress security and site-management features are planned for the sepa
 
 Volixta SSL & Security Headers does not include analytics, usage tracking, or visitor tracking.
 
-The plugin stores the configuration required for enabled features inside your WordPress installation. When CSP Report-Only monitoring is enabled, Volixta stores a capped local history of CSP violation diagnostics. It does not store visitor IP addresses, user agents, referrers, or CSP script samples in that report history.
+The plugin stores the configuration required for enabled features inside your WordPress installation.
 
-Some actions communicate with external services when you explicitly use features that require them. CSP violation monitoring uses a local WordPress REST endpoint and does not send those reports to a third-party reporting service.
+Some actions communicate with external services when you explicitly use features that require them.
 
 Examples include:
 

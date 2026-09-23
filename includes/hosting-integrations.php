@@ -68,8 +68,12 @@ function volissam_hosting_get_settings(): array
 function volissam_hosting_get_public_settings(): array
 {
     $settings = volissam_hosting_get_settings();
-    $settings['plesk_secret_set'] = ! empty($settings['plesk_secret']);
-    $settings['directadmin_secret_set'] = ! empty($settings['directadmin_secret']);
+    $settings['plesk_secret_set'] = ! empty($settings['plesk_secret'])
+        && function_exists('volissam_acme_decrypt_secret')
+        && volissam_acme_decrypt_secret((string)$settings['plesk_secret']) !== '';
+    $settings['directadmin_secret_set'] = ! empty($settings['directadmin_secret'])
+        && function_exists('volissam_acme_decrypt_secret')
+        && volissam_acme_decrypt_secret((string)$settings['directadmin_secret']) !== '';
     unset($settings['plesk_secret'], $settings['directadmin_secret']);
     return $settings;
 }
@@ -83,18 +87,22 @@ function volissam_hosting_normalize_endpoint(string $value, int $default_port, a
     if (! is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https' || empty($parts['host'])) {
         throw new InvalidArgumentException('Hosting control-panel endpoint must use HTTPS.');
     }
-    if (! empty($parts['user']) || ! empty($parts['pass']) || ! empty($parts['query']) || ! empty($parts['fragment'])) {
-        throw new InvalidArgumentException('Hosting control-panel endpoint must not contain credentials, a query, or a fragment.');
+    if (! empty($parts['user']) || ! empty($parts['pass']) || ! empty($parts['query']) || ! empty($parts['fragment'])
+        || (! empty($parts['path']) && $parts['path'] !== '/')) {
+        throw new InvalidArgumentException('Hosting control-panel endpoint must contain only the HTTPS host and optional secure port.');
     }
     $host = strtolower((string)$parts['host']);
     $port = isset($parts['port']) ? (int)$parts['port'] : $default_port;
     if (! in_array($port, $allowed_ports, true)) {
         throw new InvalidArgumentException('Unexpected secure control-panel port.');
     }
-    if ($host === '' || $host === 'localhost') {
-        throw new InvalidArgumentException('Use the public control-panel hostname.');
+    $is_ip = filter_var($host, FILTER_VALIDATE_IP) !== false;
+    if ($host === '' || $host === 'localhost'
+        || ($is_ip && (! function_exists('volissam_ip_is_public_routable') || ! volissam_ip_is_public_routable($host)))) {
+        throw new InvalidArgumentException('Use a publicly routable control-panel hostname or IP address.');
     }
-    return 'https://' . $host . ($port === 443 ? '' : ':' . $port);
+    $authority = strpos($host, ':') !== false ? '[' . $host . ']' : $host;
+    return 'https://' . $authority . ($port === 443 ? '' : ':' . $port);
 }
 
 
@@ -115,38 +123,6 @@ function volissam_hosting_validate_auto_install(array $settings, string $panel):
     }
 }
 
-function volissam_hosting_save_settings(array $post): array
-{
-    $current = volissam_hosting_get_settings();
-    $profiles = volissam_hosting_profiles();
-    $provider = sanitize_key((string)($post['hosting_provider'] ?? $current['provider'] ?? 'auto'));
-    if ($provider !== 'auto' && ! isset($profiles[$provider])) $provider = 'auto';
-
-    $plesk_secret = (string)($current['plesk_secret'] ?? '');
-    if (! empty($post['hosting_plesk_clear_secret'])) $plesk_secret = '';
-    $plesk_secret_input = trim((string)($post['hosting_plesk_secret'] ?? ''));
-    if ($plesk_secret_input !== '') $plesk_secret = volissam_acme_encrypt_secret($plesk_secret_input);
-
-    $da_secret = (string)($current['directadmin_secret'] ?? '');
-    if (! empty($post['hosting_directadmin_clear_secret'])) $da_secret = '';
-    $da_secret_input = trim((string)($post['hosting_directadmin_secret'] ?? ''));
-    if ($da_secret_input !== '') $da_secret = volissam_acme_encrypt_secret($da_secret_input);
-
-    $settings = [
-        'provider' => $provider,
-        'auto_install' => ! empty($post['hosting_auto_install']),
-        'plesk_host' => volissam_hosting_normalize_endpoint((string)($post['hosting_plesk_host'] ?? $current['plesk_host'] ?? ''), 8443, [443, 8443]),
-        'plesk_username' => sanitize_user((string)($post['hosting_plesk_username'] ?? $current['plesk_username'] ?? ''), true),
-        'plesk_secret' => $plesk_secret,
-        'directadmin_host' => volissam_hosting_normalize_endpoint((string)($post['hosting_directadmin_host'] ?? $current['directadmin_host'] ?? ''), 2222, [443, 2222]),
-        'directadmin_username' => sanitize_user((string)($post['hosting_directadmin_username'] ?? $current['directadmin_username'] ?? ''), true),
-        'directadmin_secret' => $da_secret,
-    ];
-
-    volissam_hosting_validate_auto_install($settings, $provider);
-    update_option(VOLISSAM_OPT_HOSTING, $settings, false);
-    return $settings;
-}
 
 
 function volissam_hosting_save_panel_credentials(array $post): array
@@ -338,6 +314,7 @@ function volissam_hosting_directadmin_install(string $domain, string $leaf, stri
             'timeout' => 30,
             'redirection' => 0,
             'sslverify' => true,
+            'limit_response_size' => 1024 * 1024,
             'headers' => ['Authorization' => 'Basic ' . base64_encode($user . ':' . $secret)],
             'body' => [
                 'domain' => $domain,
@@ -358,6 +335,7 @@ function volissam_hosting_directadmin_install(string $domain, string $leaf, stri
             'timeout' => 30,
             'redirection' => 0,
             'sslverify' => true,
+            'limit_response_size' => 1024 * 1024,
             'headers' => ['Authorization' => 'Basic ' . base64_encode($user . ':' . $secret)],
             'body' => [
                 'domain' => $domain,
@@ -427,6 +405,7 @@ function volissam_hosting_plesk_install(string $domain, string $leaf, string $pr
             'timeout' => 30,
             'redirection' => 0,
             'sslverify' => true,
+            'limit_response_size' => 1024 * 1024,
             'headers' => [
                 'HTTP_AUTH_LOGIN' => $user,
                 'HTTP_AUTH_PASSWD' => $secret,
@@ -503,11 +482,6 @@ function volissam_hosting_install_certificate(string $domain, string $leaf, stri
     throw new RuntimeException(sanitize_text_field($name) . ' is configured as provider-managed/manual SSL; Volixta will not send private-key material to an undocumented API.' . sanitize_text_field($extra));
 }
 
-function volissam_hosting_auto_install_available(): bool
-{
-    $host = volissam_hosting_detect_provider();
-    return ! empty($host['api']) && in_array((string)$host['id'], ['cpanel', 'plesk', 'directadmin'], true);
-}
 
 function volissam_hosting_auto_install_enabled(): bool
 {

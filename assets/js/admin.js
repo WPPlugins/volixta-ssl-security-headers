@@ -2,7 +2,87 @@
   if (typeof VOLISSAM_STATE === 'undefined') return;
 
   const state = VOLISSAM_STATE;
-  const __ = (window.wp && wp.i18n && wp.i18n.__) ? wp.i18n.__ : (s) => s;
+  const __ = (window.wp && window.wp.i18n && typeof window.wp.i18n.__ === 'function') ? ((text, domain) => window.wp.i18n.__(text, domain)) : ((text) => text);
+
+  function ensureUiLayer() {
+    let layer = document.querySelector('[data-volissam-ui-layer]');
+    if (layer) return layer;
+    layer = document.createElement('div');
+    layer.className = 'volissam-ui-layer';
+    layer.dataset.volissamUiLayer = '1';
+    layer.innerHTML = '<div class="volissam-toast-stack" data-volissam-toast-stack aria-live="polite"></div>' +
+      '<div class="volissam-modal-backdrop" data-volissam-modal hidden><div class="volissam-modal" role="dialog" aria-modal="true" aria-labelledby="volissam-modal-title"><button type="button" class="volissam-modal-close" data-volissam-modal-cancel>×</button><div class="volissam-modal-icon">!</div><h3 id="volissam-modal-title"></h3><p data-volissam-modal-message></p><div class="volissam-modal-actions"><button type="button" class="button button-secondary" data-volissam-modal-cancel></button><button type="button" class="button button-primary" data-volissam-modal-confirm></button></div></div></div>';
+    layer.querySelector('.volissam-modal-close').setAttribute('aria-label', __('Close', 'volixta-ssl-security-headers'));
+    layer.querySelector('.volissam-modal-actions [data-volissam-modal-cancel]').textContent = __('Cancel', 'volixta-ssl-security-headers');
+    document.body.appendChild(layer);
+    return layer;
+  }
+
+  window.volissamToast = function (message, type) {
+    if (!message) return;
+    const layer = ensureUiLayer();
+    const stack = layer.querySelector('[data-volissam-toast-stack]');
+    const toast = document.createElement('div');
+    toast.className = 'volissam-toast is-' + (type || 'info');
+    toast.innerHTML = '<span class="volissam-toast-dot" aria-hidden="true"></span><div></div><button type="button">×</button>';
+    toast.querySelector('button').setAttribute('aria-label', __('Dismiss', 'volixta-ssl-security-headers'));
+    toast.querySelector('div').textContent = message;
+    const close = function () { toast.classList.add('is-leaving'); window.setTimeout(() => toast.remove(), 220); };
+    toast.querySelector('button').addEventListener('click', close);
+    stack.appendChild(toast);
+    window.setTimeout(close, 5200);
+  };
+
+  window.volissamOpenConfirm = function (message, onConfirm, options) {
+    const layer = ensureUiLayer();
+    const backdrop = layer.querySelector('[data-volissam-modal]');
+    const modal = backdrop.querySelector('.volissam-modal');
+    const text = layer.querySelector('[data-volissam-modal-message]');
+    const title = layer.querySelector('#volissam-modal-title');
+    const confirm = layer.querySelector('[data-volissam-modal-confirm]');
+    const cancelButtons = Array.from(layer.querySelectorAll('[data-volissam-modal-cancel]'));
+    const previousFocus = document.activeElement;
+    title.textContent = (options && options.title) || __('Confirm action', 'volixta-ssl-security-headers');
+    text.textContent = message || __('Are you sure?', 'volixta-ssl-security-headers');
+    confirm.textContent = (options && options.confirmLabel) || __('Continue', 'volixta-ssl-security-headers');
+    backdrop.hidden = false;
+    requestAnimationFrame(() => {
+      backdrop.classList.add('is-open');
+      confirm.focus();
+    });
+
+    const keydown = function (event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const close = function () {
+      backdrop.removeEventListener('keydown', keydown);
+      backdrop.classList.remove('is-open');
+      window.setTimeout(() => { backdrop.hidden = true; }, 170);
+      confirm.onclick = null;
+      cancelButtons.forEach((button) => { button.onclick = null; });
+      if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+    };
+    confirm.onclick = function () { close(); if (typeof onConfirm === 'function') onConfirm(); };
+    cancelButtons.forEach((button) => { button.onclick = close; });
+    backdrop.addEventListener('keydown', keydown);
+  };
 
   document.addEventListener('DOMContentLoaded', function () {
     const wrap = document.querySelector('.volissam-wrap');
@@ -38,14 +118,15 @@
 
     function disableFormFor(action, cond) {
       if (!cond) return;
-      let form = wrap.querySelector(`form[data-volissam-action="${action}"]`);
-      if (!form) {
-        const hidden = wrap.querySelector(`input[name="volissam_action"][value="${action}"]`);
-        if (hidden) form = hidden.form || hidden.closest('form');
-      }
-      if (!form) return;
-      if (form.dataset.volissamAllowReapply === '1') return;
-      setFormBusy(form, true, null);
+      const forms = Array.from(wrap.querySelectorAll(`form[data-volissam-action="${action}"]`));
+      wrap.querySelectorAll(`input[name="volissam_action"][value="${action}"]`).forEach((hidden) => {
+        const form = hidden.form || hidden.closest('form');
+        if (form && !forms.includes(form)) forms.push(form);
+      });
+      forms.forEach((form) => {
+        if (form.dataset.volissamAllowReapply === '1') return;
+        setFormBusy(form, true, null);
+      });
     }
 
     disableFormFor('apply_headers_hsts', state.htaccessHeaders);
@@ -55,11 +136,18 @@
     wrap.addEventListener('click', function (e) {
       const btn = e.target.closest('.volissam-confirm');
       if (!btn) return;
-      const msg = btn.getAttribute('data-confirm') || __('Are you sure?', 'volixta-ssl-security-headers');
-      if (!window.confirm(msg)) {
-        e.preventDefault();
-        e.stopPropagation();
+      if (btn.dataset.volissamConfirmed === '1') {
+        btn.dataset.volissamConfirmed = '0';
+        return;
       }
+      e.preventDefault();
+      e.stopPropagation();
+      const msg = btn.getAttribute('data-confirm') || __('Are you sure?', 'volixta-ssl-security-headers');
+      window.volissamOpenConfirm(msg, function () {
+        btn.dataset.volissamConfirmed = '1';
+        if (btn.form && typeof btn.form.requestSubmit === 'function') btn.form.requestSubmit(btn);
+        else btn.click();
+      }, { confirmLabel: __('Continue', 'volixta-ssl-security-headers') });
     });
 
 
@@ -142,7 +230,7 @@
       } catch (err) {
         form.dataset.submitting = '0';
         setFormBusy(form, false, null);
-        window.alert(err && err.message ? err.message : 'Unable to create the .htaccess safety backup.');
+        window.volissamToast(err && err.message ? err.message : 'Unable to create the .htaccess safety backup.', 'error');
       }
     });
 
@@ -261,7 +349,14 @@
             setDbFeedback('Confirm that you have a recent database backup before permanent cleanup.', 'error');
             return;
           }
-          if (!window.confirm('Permanently replace the reviewed internal HTTP URLs with HTTPS? Make sure your database backup is ready to restore.')) return;
+          if (cleanupForm.dataset.volissamConfirmed !== '1') {
+            window.volissamOpenConfirm('Permanently replace the reviewed internal HTTP URLs with HTTPS? Make sure your database backup is ready to restore.', function () {
+              cleanupForm.dataset.volissamConfirmed = '1';
+              if (typeof cleanupForm.requestSubmit === 'function') cleanupForm.requestSubmit(cleanupBtn);
+            }, { confirmLabel: 'Clean database' });
+            return;
+          }
+          cleanupForm.dataset.volissamConfirmed = '0';
           if (cleanupForm.dataset.submitting === '1') return;
 
           cleanupForm.dataset.submitting = '1';
@@ -321,11 +416,7 @@
         const headerCell = row ? row.querySelector('.volissam-header-editor-label code') : null;
         const headerName = headerCell ? headerCell.textContent : '';
         if (!target.checked && CRITICAL_HEADERS.includes(headerName)) {
-          alert(
-            __('Disabling a critical header: ', 'volixta-ssl-security-headers') + headerName +
-            '\n' +
-            __('Proceed only if you fully understand the implications.', 'volixta-ssl-security-headers')
-          );
+          window.volissamToast(__('Critical header disabled: ', 'volixta-ssl-security-headers') + headerName + '. ' + __('Review the implications before applying this configuration.', 'volixta-ssl-security-headers'), 'warning');
         }
       });
     });
@@ -378,8 +469,9 @@
       if (stored && available.has(stored)) initial = stored;
     } catch (e) {}
 
-    const hash = window.location.hash.replace('#', '');
-    if (hash && available.has(hash)) initial = hash;
+    const hashParts = window.location.hash.replace('#', '').split('/').filter(Boolean);
+    const hashMain = hashParts[0] || '';
+    if (hashMain && available.has(hashMain)) initial = hashMain;
     activate(initial, false);
 
     tabs.forEach((tab, index) => {
@@ -448,6 +540,8 @@
       const stored = window.sessionStorage.getItem(storageKey);
       if (stored && available.has(stored)) initial = stored;
     } catch (e) {}
+    const hashParts = window.location.hash.replace('#', '').split('/').filter(Boolean);
+    if (hashParts[0] === 'ssl' && hashParts[1] && available.has(hashParts[1])) initial = hashParts[1];
 
     activateSubtab(initial, false);
 
@@ -473,6 +567,7 @@
       const mainKey = jump.dataset.volissamJump;
       const subKey = jump.dataset.volissamJumpSub || '';
       const targetKey = jump.dataset.volissamJumpTarget || '';
+      const securityCategoryKey = jump.dataset.volissamJumpSecurityCategory || '';
       const openDetailsKey = jump.dataset.volissamOpenDetails || '';
       const mainTab = wrap.querySelector(`[data-volissam-tab="${mainKey}"]`);
       if (mainTab && !mainTab.disabled) mainTab.click();
@@ -481,6 +576,11 @@
         if (subKey) {
           const subTab = wrap.querySelector(`[data-volissam-subtab="${subKey}"]`);
           if (subTab && !subTab.disabled) subTab.click();
+        }
+
+        if (securityCategoryKey) {
+          const categoryTab = wrap.querySelector(`[data-volissam-security-category="${securityCategoryKey}"]`);
+          if (categoryTab && !categoryTab.disabled) categoryTab.click();
         }
 
         if (openDetailsKey) {
@@ -893,7 +993,12 @@
     });
 
     if (resetBtn) resetBtn.addEventListener('click', async function () {
-      if (running || !window.confirm('Clear the saved Deep Scan results?')) return;
+      if (running) return;
+      if (resetBtn.dataset.volissamConfirmed !== '1') {
+        window.volissamOpenConfirm('Clear the saved Deep Scan results?', function () { resetBtn.dataset.volissamConfirmed = '1'; resetBtn.click(); }, { confirmLabel: 'Clear results' });
+        return;
+      }
+      resetBtn.dataset.volissamConfirmed = '0';
       try { update(await ajax('volissam_mcf_deep_reset')); } catch (err) { if (message) message.textContent = err.message; }
     });
 
@@ -977,7 +1082,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     const stateBox = document.querySelector('[data-volissam-mcf-frontend-state]');
     if (!stateBox) return;
-    const __ = window.wp && wp.i18n && wp.i18n.__ ? wp.i18n.__ : function (text) { return text; };
+    const __ = (window.wp && window.wp.i18n && typeof window.wp.i18n.__ === 'function') ? ((text, domain) => window.wp.i18n.__(text, domain)) : function (text) { return text; };
     const flow = document.querySelector('[data-volissam-mcf-flow]');
     const frontendLabel = flow ? flow.querySelector('[data-volissam-mcf-frontend-label]') : null;
     const fixerLabel = flow ? flow.querySelector('[data-volissam-mcf-fixer-label]') : null;
@@ -1118,6 +1223,8 @@
       const stored = window.sessionStorage.getItem(storageKey);
       if (stored) initial = stored;
     } catch (e) {}
+    const hashParts = window.location.hash.replace('#', '').split('/').filter(Boolean);
+    if (hashParts[0] === 'security' && hashParts[1] && views.some((view) => view.dataset.volissamSecurityCategoryView === hashParts[1])) initial = hashParts[1];
     activate(initial, false);
     tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.volissamSecurityCategory, true)));
     tabs.forEach((tab) => tab.addEventListener('keydown', function (event) {
@@ -1137,6 +1244,7 @@
 
 
 (function () {
+  const __ = (window.wp && window.wp.i18n && typeof window.wp.i18n.__ === 'function') ? ((text, domain) => window.wp.i18n.__(text, domain)) : ((text) => text);
   document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.volissam-browser-security-form[data-volissam-action="save_browser_security"]');
     const safety = document.querySelector('[data-volissam-wpconfig-safety]');
@@ -1181,9 +1289,139 @@
 
       event.preventDefault();
       highlightSafety();
-      window.alert(wantsEnabled
-        ? 'Download your wp-config.php Backup first.'
-        : 'Download a fresh wp-config.php Backup first.');
+      window.volissamToast(wantsEnabled ? __('Download your wp-config.php Backup first.', 'volixta-ssl-security-headers') : __('Download a fresh wp-config.php Backup first.', 'volixta-ssl-security-headers'), 'warning');
     });
+  });
+})();
+
+/* 1.4.11 — Notification-safe ACME interactions */
+(function () {
+  const __ = (window.wp && window.wp.i18n && typeof window.wp.i18n.__ === 'function') ? ((text, domain) => window.wp.i18n.__(text, domain)) : ((text) => text);
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof VOLISSAM_STATE === 'undefined') return;
+    const wrap = document.querySelector('.volissam-wrap');
+    if (!wrap) return;
+
+    const ajax = async function (action, extra) {
+      const body = new URLSearchParams();
+      body.set('action', action);
+      body.set('nonce', VOLISSAM_STATE.nonce || '');
+      Object.keys(extra || {}).forEach((key) => body.set(key, extra[key]));
+      const controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 45000) : 0;
+      try {
+        const response = await fetch(VOLISSAM_STATE.ajaxUrl || window.ajaxurl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+          body: body.toString(),
+          signal: controller ? controller.signal : undefined
+        });
+        let json = null;
+        try { json = await response.json(); } catch (e) {}
+        if (!json || !json.success) throw new Error((json && json.data && json.data.message) || __('Request failed.', 'volixta-ssl-security-headers'));
+        return json.data || {};
+      } catch (error) {
+        if (error && error.name === 'AbortError') {
+          throw new Error(__('The request timed out. Please try again.', 'volixta-ssl-security-headers'));
+        }
+        throw error;
+      } finally {
+        if (timeoutId) window.clearTimeout(timeoutId);
+      }
+    };
+
+    // Transform server flash feedback into the same lightweight SaaS notification language.
+    const notice = wrap.querySelector('.volissam-action-notice');
+    if (notice) {
+      const text = notice.querySelector('p');
+      if (text && text.textContent.trim()) {
+        let type = 'info';
+        if (notice.classList.contains('notice-success')) type = 'success';
+        if (notice.classList.contains('notice-error')) type = 'error';
+        if (notice.classList.contains('notice-warning')) type = 'warning';
+        window.setTimeout(() => window.volissamToast(text.textContent.trim(), type), 180);
+      }
+    }
+
+    // Let’s Encrypt validation method UI.
+    const challengeMode = wrap.querySelector('[data-volissam-challenge-mode]');
+    if (challengeMode) {
+      const dnsOnly = Array.from(wrap.querySelectorAll('[data-volissam-dns-only]'));
+      const helpHttp = wrap.querySelector('[data-challenge-help-http]');
+      const helpDns = wrap.querySelector('[data-challenge-help-dns]');
+      const renew = wrap.querySelector('input[name="acme_auto_renew"]');
+      const requestLabel = wrap.querySelector('[data-volissam-request-label]');
+      function syncChallengeMode() {
+        const dns = challengeMode.value === 'dns-01';
+        dnsOnly.forEach((node) => { node.hidden = !dns; });
+        if (helpHttp) helpHttp.hidden = dns;
+        if (helpDns) helpDns.hidden = !dns;
+        if (renew) {
+          renew.disabled = dns;
+          renew.closest('.volissam-check-row')?.classList.toggle('is-disabled', dns);
+          if (dns) renew.checked = false;
+        }
+        if (requestLabel) requestLabel.textContent = dns ? __('Create DNS Challenge', 'volixta-ssl-security-headers') : (VOLISSAM_STATE.acmeMeta && VOLISSAM_STATE.acmeMeta.last_success ? __('Renew Certificate', 'volixta-ssl-security-headers') : __('Request Certificate', 'volixta-ssl-security-headers'));
+      }
+      challengeMode.addEventListener('change', syncChallengeMode);
+      syncChallengeMode();
+    }
+
+    // DNS challenge copy + propagation check.
+    const dnsCard = wrap.querySelector('[data-volissam-dns-challenge]');
+    if (dnsCard) {
+      dnsCard.addEventListener('click', async function (event) {
+        const copy = event.target.closest('[data-copy-target]');
+        if (copy) {
+          const row = copy.closest('.volissam-dns-record');
+          if (!row) return;
+          const values = Array.from(row.querySelectorAll('[data-copy-value]'));
+          const node = copy.dataset.copyTarget === 'name' ? values[0] : values[1];
+          if (!node) return;
+          try {
+            await navigator.clipboard.writeText(node.textContent || '');
+            window.volissamToast(__('Copied to clipboard.', 'volixta-ssl-security-headers'), 'success');
+          } catch (e) {
+            window.volissamToast(__('Clipboard access is unavailable. Select and copy the value manually.', 'volixta-ssl-security-headers'), 'warning');
+          }
+          return;
+        }
+
+        const check = event.target.closest('[data-volissam-check-dns]');
+        if (!check) return;
+        check.disabled = true;
+        const original = check.innerHTML;
+        check.innerHTML = '<span class="dashicons dashicons-update volissam-spin" aria-hidden="true"></span>' + __('Checking DNS…', 'volixta-ssl-security-headers');
+        try {
+          const payload = await ajax('volissam_check_dns_records');
+          const records = Array.isArray(payload.records) ? payload.records : [];
+          records.forEach(function (record, index) {
+            const row = dnsCard.querySelector('[data-dns-record="' + index + '"]');
+            if (!row) return;
+            row.classList.toggle('is-ready', !!record.found);
+            const status = row.querySelector('[data-dns-record-status]');
+            if (status) status.textContent = record.found ? __('TXT record detected', 'volixta-ssl-security-headers') : __('TXT record not visible yet', 'volixta-ssl-security-headers');
+          });
+          const overall = dnsCard.querySelector('[data-dns-overall-status]');
+          if (overall) {
+            overall.textContent = payload.ready ? __('DNS ready', 'volixta-ssl-security-headers') : __('Waiting for DNS', 'volixta-ssl-security-headers');
+            overall.classList.toggle('is-good', !!payload.ready);
+            overall.classList.toggle('is-warn', !payload.ready);
+          }
+          const complete = dnsCard.querySelector('[data-volissam-complete-dns]');
+          if (complete) {
+            complete.disabled = !payload.ready;
+            complete.setAttribute('aria-disabled', payload.ready ? 'false' : 'true');
+          }
+          window.volissamToast(payload.ready ? __('All required TXT records are visible.', 'volixta-ssl-security-headers') : __('DNS is not fully propagated yet.', 'volixta-ssl-security-headers'), payload.ready ? 'success' : 'warning');
+        } catch (err) {
+          window.volissamToast(err.message || __('DNS check failed.', 'volixta-ssl-security-headers'), 'error');
+        } finally {
+          check.disabled = false;
+          check.innerHTML = original;
+        }
+      });
+    }
   });
 })();

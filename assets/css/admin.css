@@ -1100,7 +1100,7 @@
 @media(max-width:782px){.volissam-safety-backup{grid-template-columns:40px minmax(0,1fr);padding:15px}.volissam-safety-backup-icon{width:40px;height:40px}.volissam-safety-backup-heading{display:block}.volissam-safety-actions{grid-column:1/-1}.volissam-safety-actions,.volissam-safety-actions form,.volissam-safety-actions .button{width:100%}.volissam-restore-steps{grid-template-columns:1fr}.volissam-restore-example{align-items:flex-start;flex-direction:column}.volissam-safety-backup-main{min-width:0}}
 
 
-/* 1.7.1 — readable recovery guide and visible technical diagnostics */
+/* 1.7.1 — readable recovery guide and technical details */
 .volissam-restore-help{margin-top:18px;padding-top:16px}
 .volissam-restore-help summary{font-size:15px!important;line-height:1.35!important;gap:9px!important;color:#4f52c5!important}
 .volissam-restore-help summary:before{width:26px!important;height:26px!important;border-radius:8px!important;font-size:17px!important}
@@ -1594,7 +1594,7 @@
     .volissam-safety-ready-badge{white-space:normal}
 }
 
-/* 1.8.1 — completed safety backup moves beside diagnostics */
+/* 1.8.1 — completed safety backup placement */
 .volissam-safety-ready-accordion-secondary {
     margin-top: 18px;
     margin-bottom: 12px;
@@ -2321,9 +2321,8 @@
     }
 }
 
-/* 1.3.0 — Secure Cookies & CSP reporting */
+/* 1.3.0 — Secure Cookies */
 .volissam-browser-security-panel{margin-top:18px}
-.volissam-browser-security-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
 .volissam-browser-security-card{display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px;border:1px solid #e1e5ec;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(33,43,54,.045);cursor:default}
 .volissam-browser-security-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .volissam-browser-security-card-head>span:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -2344,20 +2343,7 @@
 .volissam-browser-security-note{font-size:11.5px;line-height:1.5;color:#7b8491}
 .volissam-browser-security-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
 .volissam-browser-security-actions .volissam-note{max-width:720px;font-size:11.5px;color:#737d8a}
-.volissam-csp-report-log{margin-top:18px;padding-top:18px;border-top:1px solid #e6e9ee}
-.volissam-csp-report-log-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
-.volissam-csp-report-log-head>div{display:flex;flex-direction:column;gap:3px}
-.volissam-csp-report-log-head strong{font-size:14px;color:#303846}
-.volissam-csp-report-log-head span{font-size:11.5px;color:#7b8491}
-.volissam-csp-report-items{display:grid;gap:8px}
-.volissam-csp-report-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:11px 12px;border:1px solid #e6e9ee;border-radius:9px;background:#fafbfc}
-.volissam-csp-report-item>div{min-width:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.volissam-csp-report-item strong{font-size:12px;color:#414a58}
-.volissam-csp-report-item span{max-width:100%;font-size:11px;color:#747e8b;overflow-wrap:anywhere}
-.volissam-csp-report-item small{font-size:10.5px;color:#8a929e;white-space:nowrap}
-.volissam-csp-report-item code{grid-column:1/-1;display:block;max-width:100%;padding:0;background:transparent;color:#747e8b;font-size:10.5px;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:900px){.volissam-browser-security-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.volissam-browser-security-card{padding:15px}.volissam-csp-report-log-head{align-items:flex-start;flex-direction:column}.volissam-csp-report-item{grid-template-columns:1fr}.volissam-csp-report-item small,.volissam-csp-report-item code{grid-column:1}}
+@media(max-width:600px){.volissam-browser-security-card{padding:15px}}
 
 /* 1.3.3 — visible wp-config.php safety download */
 .volissam-wpconfig-download{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 20px;padding:18px 20px;border:1px solid #d6e2f1;border-left:4px solid #2563eb;border-radius:14px;background:#f7faff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
@@ -2471,3 +2457,110 @@
 .volissam-tab-screen[data-volissam-view="security"] .volissam-browser-security-card-single{max-width:none}
 @media(max-width:900px){.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards{grid-template-columns:1fr}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stats{grid-template-columns:1fr}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat{border-right:0;border-bottom:1px solid #e8eaf0}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-stat:last-child{border-bottom:0}}
 @media(max-width:782px){.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero{min-height:0;padding:17px}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions{width:100%;margin-left:0;align-items:stretch}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions .button{width:100%;min-width:0}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-hero-actions small{text-align:center}.volissam-tab-screen[data-volissam-view="security"] .volissam-security-category-cards button{grid-template-columns:38px minmax(0,1fr)}.volissam-security-category-meta{grid-column:2;justify-self:start}.volissam-tab-screen[data-volissam-view="security"] .volissam-advanced-actions{align-items:stretch}.volissam-tab-screen[data-volissam-view="security"] .volissam-advanced-actions .volissam-note{margin-left:0;text-align:left}.volissam-tab-screen[data-volissam-view="security"] .volissam-header-editor-row{grid-template-columns:38px minmax(0,1fr);padding:12px}.volissam-header-editor-label{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* ==========================================================
+ * 1.4.0 — Volixta Security Center / SaaS application shell
+ * ========================================================== */
+.volissam-wrap{
+  --vs-bg:#f5f6fa;
+  --vs-card:#fff;
+  --vs-card-soft:#fafafe;
+  --vs-ink:#242633;
+  --vs-muted:#747b8b;
+  --vs-line:#e7e9f1;
+  --vs-accent:#706ff0;
+  --vs-accent-dark:#5654d9;
+  --vs-accent-soft:#f0efff;
+  --vs-good:#24996c;
+  --vs-warn:#c98524;
+  --vs-bad:#c64d5c;
+}
+.volissam-shell{max-width:1540px}
+
+
+.volissam-mini-kicker{display:block;color:#9499a7;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.volissam-inline-status{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#f1f1f7;color:#737989;font-size:9.5px;font-weight:800}
+.volissam-inline-status.is-good{background:#eaf8f1;color:#23835f}.volissam-inline-status.is-warn{background:#fff4e2;color:#a36d1f}
+
+.volissam-requirement-list{display:flex;flex-direction:column;gap:7px;margin:1px 0 13px}
+.volissam-requirement-list>div{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;background:#fafafa;color:#848a98;font-size:10.5px}
+.volissam-requirement-list>div>span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#eeeef3;color:#9297a3;font-size:9px;font-weight:800}
+.volissam-requirement-list>div.is-good{background:#f5fbf7;color:#517963}.volissam-requirement-list>div.is-good>span{background:#dff3e8;color:#25835f}
+.volissam-inline-form{margin-top:10px}
+.volissam-muted{color:#8c929f;font-size:10.5px;line-height:1.55}
+
+.volissam-saas-form{display:flex;flex-direction:column;gap:11px}
+.volissam-saas-form-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.7fr);gap:10px}
+.volissam-saas-form-row label{display:flex;flex-direction:column;gap:5px}
+.volissam-saas-form-row label>span{font-size:9.5px;font-weight:700;color:#6d7482}
+.volissam-saas-form input[type=email],.volissam-saas-form select{width:100%;min-height:35px;border:1px solid #dfe2e9;border-radius:9px;background:#fff;color:#414450;font-size:11px;box-shadow:none}
+.volissam-saas-form input[type=email]:focus,.volissam-saas-form select:focus{border-color:#8886ef;box-shadow:0 0 0 2px rgba(112,111,240,.10)}
+.volissam-check-row{display:flex;align-items:flex-start;gap:8px;padding:8px 0;cursor:pointer}
+.volissam-check-row input{margin-top:1px}.volissam-check-row>span{display:flex;flex-direction:column;gap:2px}.volissam-check-row strong{font-size:10.5px;color:#4c4f5d}.volissam-check-row small{color:#8d93a0;font-size:9.5px;line-height:1.45}
+
+.volissam-dns-challenge-card{margin:14px 0 18px;padding:16px;border:1px solid #dbdaf5;border-radius:14px;background:linear-gradient(145deg,#fbfaff,#f7f7ff)}
+.volissam-dns-challenge-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.volissam-dns-challenge-head h4{margin:2px 0 3px;color:#363846;font-size:13px}.volissam-dns-challenge-head p{margin:0;color:#7f8593;font-size:10.5px;line-height:1.5}
+.volissam-dns-records{display:flex;flex-direction:column;gap:8px}
+.volissam-dns-record{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid #e4e4ee;background:#fff}
+.volissam-dns-record code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;background:#f6f7fa}.volissam-dns-record .button{min-height:28px;padding:0 8px;font-size:9px}
+.volissam-dns-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.volissam-dns-only[hidden]{display:none!important}
+
+.volissam-action-notice{margin:0 0 14px!important;border:1px solid #e4e5ed!important;border-left:3px solid #7775e6!important;border-radius:11px!important;background:#fff!important;box-shadow:0 3px 12px rgba(34,37,60,.04)!important}
+.volissam-action-notice-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px}.volissam-action-notice-copy p{margin:0!important;font-size:10.5px!important}
+
+.volissam-toast-stack{position:fixed;top:42px;right:20px;z-index:100100;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.volissam-toast{display:grid;grid-template-columns:8px minmax(0,1fr);gap:9px;align-items:center;min-width:270px;max-width:410px;padding:11px 13px;border:1px solid #e3e5ec;border-radius:11px;background:#fff;box-shadow:0 12px 34px rgba(30,32,48,.17);color:#454855;font-size:10.5px;font-weight:650;line-height:1.45;pointer-events:auto;animation:volissamToastIn .18s ease both}
+.volissam-toast:before{content:"";width:7px;height:7px;border-radius:50%;background:#7478de;box-shadow:0 0 0 3px #efeffc}.volissam-toast.is-success:before{background:#35a477;box-shadow:0 0 0 3px #e7f7ef}.volissam-toast.is-error:before{background:#d75c68;box-shadow:0 0 0 3px #fdebed}.volissam-toast.is-warning:before{background:#d6922d;box-shadow:0 0 0 3px #fff3df}
+.volissam-toast.is-leaving{opacity:0;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease}@keyframes volissamToastIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.volissam-modal-backdrop{position:fixed;inset:0;z-index:100200;display:grid;place-items:center;padding:20px;background:rgba(22,24,34,.45);backdrop-filter:blur(3px);animation:volissamModalFade .14s ease both}
+.volissam-modal{width:min(440px,calc(100vw - 34px));padding:20px;border:1px solid rgba(255,255,255,.72);border-radius:17px;background:#fff;box-shadow:0 24px 70px rgba(21,23,36,.26)}
+.volissam-modal h3{margin:0 0 7px;color:#30323f;font-size:15px}.volissam-modal p{margin:0;color:#7d8492;font-size:11px;line-height:1.6}.volissam-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.volissam-modal-actions .button{min-height:34px}.volissam-modal-backdrop.is-leaving{opacity:0;transition:opacity .14s ease}@keyframes volissamModalFade{from{opacity:0}to{opacity:1}}
+.volissam-spin{animation:volissamSpin .8s linear infinite}@keyframes volissamSpin{to{transform:rotate(360deg)}}
+
+@media(max-width:782px){
+  .volissam-saas-form-row{grid-template-columns:1fr}
+  .volissam-dns-record{grid-template-columns:1fr}
+  .volissam-dns-record .button{justify-self:start}
+  .volissam-toast-stack{top:54px;left:12px;right:12px;align-items:stretch}
+  .volissam-toast{min-width:0;max-width:none;width:auto}
+}
+.volissam-toast{grid-template-columns:8px minmax(0,1fr) auto}
+.volissam-toast:before{display:none}
+.volissam-toast-dot{width:7px;height:7px;border-radius:50%;background:#7478de;box-shadow:0 0 0 3px #efeffc}
+.volissam-toast.is-success .volissam-toast-dot{background:#35a477;box-shadow:0 0 0 3px #e7f7ef}
+.volissam-toast.is-error .volissam-toast-dot{background:#d75c68;box-shadow:0 0 0 3px #fdebed}
+.volissam-toast.is-warning .volissam-toast-dot{background:#d6922d;box-shadow:0 0 0 3px #fff3df}
+.volissam-toast>button{appearance:none;border:0;background:transparent;color:#a0a5b0;font-size:16px;line-height:1;cursor:pointer;padding:1px 2px}
+.volissam-modal{position:relative}
+.volissam-modal-close{position:absolute;top:10px;right:11px;appearance:none;border:0;background:transparent;color:#a2a7b2;font-size:20px;line-height:1;cursor:pointer}
+.volissam-modal-icon{display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:10px;background:#f0efff;color:#6260d8;font-size:14px;font-weight:800}
+.volissam-modal-backdrop[hidden]{display:none!important}
+
+.volissam-alert-test-form{margin-top:14px;padding-top:14px;border-top:1px solid #eef0f4;align-items:center;gap:10px;flex-wrap:wrap}
+.volissam-alert-test-form .volissam-muted{font-size:11px;line-height:1.45}
+
+
+
+/* 1.4.11 — compact certificate and protection notifications. */
+.volissam-notification-panel{padding:20px 22px}
+.volissam-notification-panel .volissam-section-title{margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid #f0f1f4}
+.volissam-notification-form{gap:13px}
+.volissam-notification-master{display:flex!important;align-items:flex-start!important;padding:12px 13px!important;border:1px solid #e8eaf0;border-radius:10px;background:#fafbfe;cursor:pointer}
+.volissam-notification-master>span{gap:3px!important}
+.volissam-notification-form .volissam-saas-form-row{grid-template-columns:minmax(0,2fr) minmax(190px,.7fr);gap:12px}
+.volissam-notification-form .volissam-saas-form-row label>span{font-size:10px;color:#626a78}
+.volissam-notification-form input[type=email],.volissam-notification-form select{min-height:40px;padding:0 11px;font-size:12px}
+.volissam-notification-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.volissam-notification-types .volissam-check-row{display:flex!important;min-height:64px;margin:0;padding:12px 13px;border:1px solid #e9ebf0;border-radius:10px;background:#fff;cursor:pointer}
+.volissam-notification-types .volissam-check-row:hover{border-color:#dcdff0;background:#fcfcff}
+.volissam-notification-types .volissam-check-row strong,.volissam-notification-master strong{font-size:11.5px;color:#454c58}
+.volissam-notification-types .volissam-check-row small,.volissam-notification-master small{font-size:10px;line-height:1.45;color:#858d9a}
+.volissam-notification-actions{display:flex;align-items:center;justify-content:flex-start;padding-top:2px}
+.volissam-notification-save{width:auto!important;min-width:160px;align-self:flex-start}
+.volissam-notification-panel .volissam-alert-test-form{display:flex;margin-top:16px;padding-top:15px;border-top:1px solid #eef0f4;align-items:center;gap:11px;flex-wrap:wrap}
+.volissam-notification-panel .volissam-alert-test-form .button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;line-height:1!important}
+.volissam-notification-panel .volissam-alert-test-form .button .dashicons{width:18px;height:18px;margin:0;font-size:18px;line-height:18px;flex:0 0 18px}
+.volissam-notification-panel .volissam-alert-test-form .volissam-muted{flex:1 1 360px;max-width:760px;font-size:10.5px;line-height:1.45}
+@media(max-width:782px){.volissam-notification-form .volissam-saas-form-row,.volissam-notification-types{grid-template-columns:1fr}.volissam-notification-save{width:100%!important}.volissam-notification-panel .volissam-alert-test-form{align-items:stretch}.volissam-notification-panel .volissam-alert-test-form .button{width:100%}}

@@ -11,27 +11,18 @@ if (! defined('ABSPATH')) exit;
  */
 function volissam_fs(): ?WP_Filesystem_Base
 {
-    if (! function_exists('WP_Filesystem')) {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
+    // Sensitive Volixta files are protected with local realpath/inode/flock and
+    // same-directory atomic rename checks. Those guarantees are only meaningful
+    // with the Direct transport; never inherit an FTP/SSH filesystem instance
+    // initialized by another plugin or request.
+    if (! class_exists('WP_Filesystem_Base')) {
+        require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
     }
-
-    if (isset($GLOBALS['wp_filesystem']) && $GLOBALS['wp_filesystem'] instanceof WP_Filesystem_Base) {
-        return $GLOBALS['wp_filesystem'];
-    }
-
-    if (WP_Filesystem() && isset($GLOBALS['wp_filesystem']) && $GLOBALS['wp_filesystem'] instanceof WP_Filesystem_Base) {
-        return $GLOBALS['wp_filesystem'];
-    }
-
     if (! class_exists('WP_Filesystem_Direct')) {
         require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
     }
 
-    if (class_exists('WP_Filesystem_Direct')) {
-        return new WP_Filesystem_Direct(null);
-    }
-
-    return null;
+    return class_exists('WP_Filesystem_Direct') ? new WP_Filesystem_Direct(null) : null;
 }
 
 function volissam_fs_exists(string $path): bool
@@ -82,11 +73,6 @@ function volissam_fs_chmod(string $path, int $mode, bool $recursive = false): bo
     return $fs ? (bool) $fs->chmod($path, $mode, $recursive) : false;
 }
 
-function volissam_fs_copy(string $src, string $dst, bool $overwrite = true, int $mode = 0644): bool
-{
-    $fs = volissam_fs();
-    return $fs ? (bool) $fs->copy($src, $dst, $overwrite, $mode) : false;
-}
 
 function volissam_fs_move(string $src, string $dst, bool $overwrite = true): bool
 {
@@ -125,14 +111,39 @@ function volissam_fs_atomic_replace_existing_no_delete(string $src, string $dst)
 }
 
 /**
+ * Replace an existing small managed file with exact contents using an
+ * exclusive same-directory temporary file and an atomic no-delete rename.
+ * The destination must already be a regular non-symlink file.
+ */
+function volissam_fs_replace_exact_existing(string $path, string $contents, int $mode = 0644): bool
+{
+    if ($path === '' || is_link($path) || ! is_file($path)) return false;
+    $dir = dirname($path);
+    if (! volissam_fs_is_dir($dir) || ! volissam_fs_is_writable($dir)) return false;
+
+    $tmp = trailingslashit($dir) . '.volixta-replace-' . wp_generate_password(18, false, false) . '.tmp';
+    if (file_exists($tmp) || is_link($tmp)) return false;
+    if (! volissam_fs_create_or_verify_exact($tmp, $contents, $mode)) return false;
+
+    if (! volissam_fs_atomic_replace_existing_no_delete($tmp, $path)) {
+        if (file_exists($tmp) && ! is_link($tmp)) volissam_fs_delete($tmp);
+        return false;
+    }
+    volissam_fs_chmod($path, $mode);
+    $actual = volissam_fs_get_contents($path);
+    return is_string($actual) && hash_equals(hash('sha256', $contents), hash('sha256', $actual));
+}
+
+/**
  * Verify that a managed marker block is the only byte-level difference between
  * two sensitive configuration snapshots. The block may be added, removed, or
  * replaced, but every byte outside it must remain identical. Malformed or
  * duplicate markers fail closed.
  */
+
 function volissam_fs_marker_only_replacement_is_safe(string $before, string $after, string $marker): bool
 {
-    if ($before === '' || $after === '' || $marker === '' || preg_match('/[\r\n]/', $marker)) return false;
+    if ($marker === '' || preg_match('/[\r\n]/', $marker)) return false;
 
     $strip = static function (string $contents) use ($marker) {
         $quoted = preg_quote($marker, '/');
@@ -270,14 +281,64 @@ function volissam_fs_create_or_verify_exact(string $path, string $contents, int 
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fsync -- durability barrier for a sensitive temporary replacement file.
         @fsync($handle);
     }
+
+    $opened_stat = @fstat($handle);
+
+    // Prefer descriptor-level chmod where the PHP build provides it. Some PHP
+    // builds omit fchmod(), so the portable fallback verifies that the pathname
+    // still resolves to the exact inode opened with exclusive-create before and
+    // after chmod(). Keeping the handle open narrows the path-replacement window.
+    $permissions_ok = false;
+    if (function_exists('fchmod')) {
+        $permissions_ok = @fchmod($handle, $mode);
+    } else {
+        clearstatcache(true, $path);
+        $before_chmod = (! is_link($path) && is_file($path)) ? @lstat($path) : false;
+        $same_open_file = is_array($opened_stat) && is_array($before_chmod);
+        foreach (['dev', 'ino'] as $field) {
+            if ($same_open_file && isset($opened_stat[$field], $before_chmod[$field])
+                && (string) $opened_stat[$field] !== (string) $before_chmod[$field]) {
+                $same_open_file = false;
+            }
+        }
+        if ($same_open_file) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- native chmod is used while the exclusive-created handle remains open, with inode checks on both sides.
+            $permissions_ok = @chmod($path, $mode);
+            clearstatcache(true, $path);
+            $after_chmod = (! is_link($path) && is_file($path)) ? @lstat($path) : false;
+            if (! is_array($after_chmod)) {
+                $permissions_ok = false;
+            } else {
+                foreach (['dev', 'ino'] as $field) {
+                    if (isset($opened_stat[$field], $after_chmod[$field])
+                        && (string) $opened_stat[$field] !== (string) $after_chmod[$field]) {
+                        $permissions_ok = false;
+                    }
+                }
+            }
+        }
+    }
+    if (! $permissions_ok) $ok = false;
+
     // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the exclusive native handle used to guarantee no-overwrite creation.
     @fclose($handle);
-    volissam_fs_chmod($path, $mode);
 
     if (! $ok) {
         // Do not unlink on failure: the path may have been changed/replaced after
         // closing the handle. Failing closed is safer than deleting newer data.
         return false;
+    }
+
+    clearstatcache(true, $path);
+    if (is_link($path) || ! is_file($path)) return false;
+    $path_stat = @lstat($path);
+    if (is_array($opened_stat) && is_array($path_stat)) {
+        foreach (['dev', 'ino'] as $field) {
+            if (isset($opened_stat[$field], $path_stat[$field])
+                && (string) $opened_stat[$field] !== (string) $path_stat[$field]) {
+                return false;
+            }
+        }
     }
 
     $written_contents = volissam_fs_get_contents($path);

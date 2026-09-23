@@ -13,6 +13,7 @@ define('VOLISSAM_OPT_ACME_META_STAGING', 'volissam_acme_meta_staging');
 define('VOLISSAM_OPT_ACME_ACCOUNT_KID', 'volissam_acme_account_kid');
 define('VOLISSAM_OPT_ACME_STORAGE', 'volissam_acme_storage_dir');
 define('VOLISSAM_ACME_CRON_HOOK', 'volissam_acme_daily_renewal');
+define('VOLISSAM_OPT_ACME_DNS_PENDING', 'volissam_acme_dns_pending');
 
 function volissam_acme_directory_url(string $environment): string
 {
@@ -26,6 +27,8 @@ function volissam_acme_default_settings(): array
     return [
         'email'                 => sanitize_email((string) get_option('admin_email', '')),
         'include_alias'         => false,
+        'challenge_mode'        => 'http-01',
+        'include_wildcard'      => false,
         'environment'           => 'production',
         'terms_accepted_at'     => 0,
         'auto_renew'            => true,
@@ -46,7 +49,8 @@ function volissam_acme_get_settings(): array
 function volissam_acme_get_public_settings(): array
 {
     $settings = volissam_acme_get_settings();
-    $settings['cpanel_token_set'] = ! empty($settings['cpanel_token']);
+    $settings['cpanel_token_set'] = ! empty($settings['cpanel_token'])
+        && volissam_acme_decrypt_secret((string)$settings['cpanel_token']) !== '';
     unset($settings['cpanel_token']);
     return $settings;
 }
@@ -64,6 +68,7 @@ function volissam_acme_get_meta(string $environment = 'production'): array
         'last_attempt'        => 0,
         'last_success'        => 0,
         'last_error'          => '',
+        'last_operation'      => '',
         'environment'         => $environment === 'staging' ? 'staging' : 'production',
         'domains'             => [],
         'valid_from'          => 0,
@@ -161,6 +166,13 @@ function volissam_acme_domains_from_settings(array $settings): array
         }
     }
 
+    if (($settings['challenge_mode'] ?? 'http-01') === 'dns-01' && ! empty($settings['include_wildcard'])) {
+        $wild_base = strpos($primary, 'www.') === 0 ? substr($primary, 4) : $primary;
+        if ($wild_base !== '' && volissam_acme_is_valid_dns_name($wild_base)) {
+            $domains[] = '*.' . $wild_base;
+        }
+    }
+
     return array_values(array_unique($domains));
 }
 
@@ -235,11 +247,14 @@ function volissam_acme_normalize_cpanel_url(string $value): string
     }
 
     $host = strtolower((string) $parts['host']);
-    if ($host === '' || $host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false && filter_var($host, FILTER_VALIDATE_IP)) {
+    $is_ip = filter_var($host, FILTER_VALIDATE_IP) !== false;
+    if ($host === '' || $host === 'localhost'
+        || ($is_ip && (! function_exists('volissam_ip_is_public_routable') || ! volissam_ip_is_public_routable($host)))) {
         throw new InvalidArgumentException('Use a publicly routable cPanel hostname or IP address with a trusted TLS certificate.');
     }
 
-    return 'https://' . $host . ($port === 443 ? '' : ':' . $port);
+    $authority = strpos($host, ':') !== false ? '[' . $host . ']' : $host;
+    return 'https://' . $authority . ($port === 443 ? '' : ':' . $port);
 }
 
 function volissam_acme_save_settings(array $post): array
@@ -280,12 +295,15 @@ function volissam_acme_save_settings(array $post): array
         }
     }
 
+    $challenge_mode = (($post['acme_challenge_mode'] ?? '') === 'dns-01') ? 'dns-01' : 'http-01';
     $settings = [
         'email'               => $email,
         'include_alias'       => ! empty($post['acme_include_alias']),
+        'challenge_mode'      => $challenge_mode,
+        'include_wildcard'    => $challenge_mode === 'dns-01' && ! empty($post['acme_include_wildcard']),
         'environment'         => $environment,
         'terms_accepted_at'   => (int) ($current['terms_accepted_at'] ?? 0),
-        'auto_renew'          => ! empty($post['acme_auto_renew']),
+        'auto_renew'          => $challenge_mode === 'http-01' && ! empty($post['acme_auto_renew']),
         'cpanel_auto_install' => $cpanel_auto,
         'cpanel_url'          => $cpanel_url,
         'cpanel_username'     => $cpanel_username,
@@ -387,89 +405,310 @@ function volissam_acme_protect_storage_dir(string $dir): bool
         return true;
     }
 
-    $sig = volissam_server_signature();
-    $htaccess_capable = (strpos($sig, 'apache') !== false || strpos($sig, 'litespeed') !== false || strpos($sig, 'lsws') !== false);
-    if (! $htaccess_capable) {
-        return false;
-    }
-
     $deny = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
     $index = "<?php\nhttp_response_code(404);\nexit;\n";
     $htaccess = trailingslashit($dir) . '.htaccess';
     $index_path = trailingslashit($dir) . 'index.php';
 
-    // Never overwrite an existing .htaccess/index.php with different content.
-    // If a pre-existing file is not exactly Volixta's protection file, fail closed.
-    $deny_written = volissam_fs_create_or_verify_exact($htaccess, $deny, 0644);
+    // Always place a non-indexable PHP guard. Apache/LiteSpeed additionally use
+    // the deny-all .htaccess. New ACME private material is never written to a
+    // public-root fallback on servers that cannot enforce this .htaccess file;
+    // this helper may still inspect/protect legacy storage for download/removal.
     $index_written = volissam_fs_create_or_verify_exact($index_path, $index, 0644);
-    if (! $deny_written || ! $index_written) {
+    if (! $index_written) return false;
+    volissam_fs_chmod($index_path, 0644);
+
+    $htaccess_capable = function_exists('volissam_server_supports_htaccess') && volissam_server_supports_htaccess();
+    if ($htaccess_capable) {
+        $deny_written = volissam_fs_create_or_verify_exact($htaccess, $deny, 0644);
+        if (! $deny_written) return false;
+        volissam_fs_chmod($htaccess, 0644);
+    } else {
+        // Keep the deny file as portable guidance if possible, but never claim
+        // that it protects Nginx/other servers.
+        if (volissam_fs_create_or_verify_exact($htaccess, $deny, 0644)) {
+            volissam_fs_chmod($htaccess, 0644);
+        }
+    }
+    return true;
+}
+
+
+/**
+ * Return the only ACME storage roots Volixta is allowed to own.
+ * This deliberately does not accept arbitrary paths from wp_options.
+ */
+function volissam_acme_allowed_storage_roots(): array
+{
+    $roots = [];
+    $docroot = volissam_acme_document_root();
+    $parent = dirname($docroot);
+    if ($parent !== '' && $parent !== '/' && $parent !== $docroot) {
+        $roots[] = trailingslashit($parent) . '.volixta-ssl';
+    }
+    $roots[] = trailingslashit(WP_CONTENT_DIR) . '.volixta-ssl';
+
+    return array_values(array_unique(array_map(
+        static fn($path) => untrailingslashit(wp_normalize_path((string) $path)),
+        $roots
+    )));
+}
+
+/** Recognize only the fixed file layout produced by legacy Volixta SSL storage. */
+function volissam_acme_legacy_storage_shape_is_known(string $dir): bool
+{
+    if ($dir === '' || is_link($dir) || ! is_dir($dir)) return false;
+    $entries = @scandir($dir);
+    if (! is_array($entries)) return false;
+
+    $fixed_files = ['.htaccess', 'index.php', 'account-private.pem'];
+    $fixed_dirs  = ['production', 'staging', 'dns-pending'];
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..' || $entry === '.volixta-owner') continue;
+        $path = trailingslashit($dir) . $entry;
+        if (in_array($entry, $fixed_files, true)) {
+            if (is_link($path) || ! is_file($path)) return false;
+            continue;
+        }
+        if (in_array($entry, $fixed_dirs, true)) {
+            if (is_link($path) || ! is_dir($path)) return false;
+            $children = @scandir($path);
+            if (! is_array($children)) return false;
+            $allowed_children = $entry === 'dns-pending'
+                ? ['.', '..', 'private-key.pem', 'request.csr.der']
+                : ['.', '..', 'private-key.pem', 'certificate.pem', 'ca-bundle.pem', 'fullchain.pem', '.generation-pending'];
+            foreach ($children as $child) {
+                if (! in_array($child, $allowed_children, true)) return false;
+                if ($child === '.' || $child === '..') continue;
+                $child_path = trailingslashit($path) . $child;
+                if (is_link($child_path) || ! is_file($child_path)) return false;
+            }
+            continue;
+        }
+        if (preg_match('/^csr-[A-Za-z0-9._-]+\.cnf$/', (string) $entry)) {
+            if (is_link($path) || ! is_file($path)) return false;
+            continue;
+        }
         return false;
     }
-    // These protection files are not secrets and must remain readable by Apache/LiteSpeed.
-    volissam_fs_chmod($htaccess, 0644);
-    volissam_fs_chmod($index_path, 0644);
     return true;
+}
+
+function volissam_acme_owner_marker_contents(string $dir): string
+{
+    $normalized = untrailingslashit(wp_normalize_path((string) (realpath($dir) ?: $dir)));
+    $secret = function_exists('wp_salt') ? wp_salt('auth') : (defined('AUTH_KEY') ? AUTH_KEY : 'volixta');
+    $signature = hash_hmac('sha256', 'volixta-ssl-storage|' . $normalized, (string) $secret);
+    return "Volixta SSL Storage\n" . $signature . "\n";
+}
+
+/**
+ * Validate that a storage root is one of Volixta's two fixed locations,
+ * is not a symlink, and carries the ownership marker for this installation.
+ * $create_marker is used only for a valid legacy Volixta 1.3.4/current fixed storage directory.
+ */
+function volissam_acme_validate_storage_root(string $dir, bool $create_marker = false): bool
+{
+    if ($dir === '' || is_link($dir) || ! is_dir($dir)) return false;
+
+    $normalized = untrailingslashit(wp_normalize_path($dir));
+    if (basename($normalized) !== '.volixta-ssl') return false;
+    if (! in_array($normalized, volissam_acme_allowed_storage_roots(), true)) return false;
+
+    $real = realpath($dir);
+    if (! is_string($real) || $real === '') return false;
+    $real_normalized = untrailingslashit(wp_normalize_path($real));
+    if (basename($real_normalized) !== '.volixta-ssl') return false;
+
+    $marker = trailingslashit($dir) . '.volixta-owner';
+    $expected = volissam_acme_owner_marker_contents($dir);
+    if (! is_file($marker)) {
+        if (! $create_marker || ! volissam_acme_legacy_storage_shape_is_known($dir)) return false;
+        if (is_link($marker) || ! volissam_fs_create_or_verify_exact($marker, $expected, 0600)) return false;
+        volissam_fs_chmod($marker, 0600);
+    }
+    if (is_link($marker) || ! is_file($marker) || ! volissam_fs_is_readable($marker)) return false;
+    $actual = volissam_fs_get_contents($marker);
+    if (! is_string($actual)) return false;
+    if (hash_equals(hash('sha256', $expected), hash('sha256', $actual))) return true;
+
+    // WordPress salts may legitimately be rotated. Re-sign only a marker that
+    // is unmistakably a prior Volixta marker and only when the entire storage
+    // layout still matches the fixed legacy/current Volixta structure.
+    if ($create_marker
+        && preg_match('/^Volixta SSL Storage\n[a-f0-9]{64}\n$/', $actual)
+        && volissam_acme_legacy_storage_shape_is_known($dir)
+        && function_exists('volissam_fs_replace_exact_existing')
+        && volissam_fs_replace_exact_existing($marker, $expected, 0600)) {
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * Validate a path below the owned ACME root and reject symlink traversal.
+ */
+function volissam_acme_validate_child_path(string $root, string $path, bool $must_exist = false): bool
+{
+    if (! volissam_acme_validate_storage_root($root, true) || $path === '') return false;
+
+    $root_real = realpath($root);
+    if (! is_string($root_real) || $root_real === '') return false;
+    $root_real = untrailingslashit(wp_normalize_path($root_real));
+
+    $normalized = wp_normalize_path($path);
+    if ($normalized === $root_real || strpos($normalized, trailingslashit($root_real)) !== 0) {
+        // The configured path can use an unresolved spelling while the real root
+        // is canonical; compare against the configured root as a second safe form.
+        $configured = untrailingslashit(wp_normalize_path($root));
+        if ($normalized === $configured || strpos($normalized, trailingslashit($configured)) !== 0) return false;
+    }
+
+    if (is_link($path)) return false;
+    if ($must_exist && ! file_exists($path)) return false;
+
+    $parent = dirname($path);
+    $parent_real = realpath($parent);
+    if (! is_string($parent_real) || $parent_real === '') return false;
+    $parent_real = untrailingslashit(wp_normalize_path($parent_real));
+    if ($parent_real !== $root_real && strpos($parent_real, trailingslashit($root_real)) !== 0) return false;
+
+    // Reject a symlink at any existing segment below the storage root.
+    $relative = ltrim(substr($parent_real, strlen($root_real)), '/');
+    $cursor = $root_real;
+    if ($relative !== '') {
+        foreach (explode('/', $relative) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') return false;
+            $cursor .= '/' . $segment;
+            if (is_link($cursor)) return false;
+        }
+    }
+
+    if (file_exists($path)) {
+        $real = realpath($path);
+        if (! is_string($real) || $real === '') return false;
+        $real = wp_normalize_path($real);
+        if (strpos($real, trailingslashit($root_real)) !== 0) return false;
+    }
+    return true;
+}
+
+function volissam_acme_dns_pending_dir(bool $create = false): string
+{
+    $root = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+    if ($root === '' || ! volissam_acme_validate_storage_root($root, true)) return '';
+    $dir = trailingslashit($root) . 'dns-pending';
+    if ($create && ! is_dir($dir)) {
+        if (is_link($dir) || ! wp_mkdir_p($dir)) return '';
+        volissam_acme_require_private_permissions($dir, 0700, 'the DNS challenge storage directory');
+    }
+    if (! is_dir($dir) || is_link($dir) || ! volissam_acme_validate_child_path($root, $dir, true)) return '';
+    return $dir;
 }
 
 function volissam_acme_storage_dir(): string
 {
     $stored = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
-    if ($stored !== '' && basename(wp_normalize_path($stored)) === '.volixta-ssl' && volissam_fs_is_dir($stored) && ! is_link($stored) && volissam_fs_is_writable($stored)) {
-        if (volissam_acme_protect_storage_dir($stored)) {
-            volissam_acme_require_private_permissions($stored, 0700, 'the ACME storage directory');
-            return $stored;
+    if ($stored !== '' && volissam_fs_is_dir($stored) && volissam_acme_validate_storage_root($stored, true)) {
+        // Never silently abandon an existing owned storage directory. Doing so
+        // could leave a legacy private key behind while moving the option to a
+        // different path, making the old secret less visible to the administrator.
+        if (! volissam_fs_is_writable($stored)) {
+            throw new RuntimeException('The existing Volixta ACME storage directory is not writable. Fix its permissions or delete Local SSL Storage explicitly before creating a new storage location.');
         }
+
+        $stored_inside_public = volissam_acme_path_is_in_document_root($stored);
+        $stored_web_protected = ! $stored_inside_public
+            || (function_exists('volissam_server_supports_htaccess') && volissam_server_supports_htaccess());
+        if (! $stored_web_protected) {
+            throw new RuntimeException('The existing Volixta ACME storage is inside the public web root on a server that does not enforce .htaccess protection. Download any certificate files you need, then delete Local SSL Storage before issuing or renewing a certificate.');
+        }
+        if (! volissam_acme_protect_storage_dir($stored)) {
+            throw new RuntimeException('The existing Volixta ACME storage could not be protected safely. No new certificate material was created.');
+        }
+        volissam_acme_require_private_permissions($stored, 0700, 'the ACME storage directory');
+        return $stored;
     }
 
-    $candidates = [];
-    $docroot = volissam_acme_document_root();
-    $parent = dirname($docroot);
-    if ($parent !== '' && $parent !== '/' && $parent !== $docroot) {
-        $candidates[] = trailingslashit($parent) . '.volixta-ssl';
-    }
-    // Fallback for hosting environments where the account cannot write above the document root.
-    // This fallback is used only on Apache/LiteSpeed where an access-deny file can be installed.
-    $candidates[] = trailingslashit(WP_CONTENT_DIR) . '.volixta-ssl';
-
-    foreach (array_unique($candidates) as $candidate) {
-        if (is_link($candidate)) {
+    // Only these fixed plugin-owned locations are ever eligible. The first is
+    // outside DOCUMENT_ROOT when the hosting layout permits it; the second is
+    // the compatibility fallback requested for restricted hosting accounts.
+    foreach (volissam_acme_allowed_storage_roots() as $candidate) {
+        if (is_link($candidate)) continue;
+        $inside_public = volissam_acme_path_is_in_document_root($candidate);
+        if ($inside_public && (! function_exists('volissam_server_supports_htaccess') || ! volissam_server_supports_htaccess())) {
+            // A 0700/0600 permission model is not a reliable web-access control
+            // boundary on every shared-hosting stack. Fail closed when the only
+            // available location is publicly addressable and .htaccess is ignored.
             continue;
         }
-        if (! is_dir($candidate) && ! wp_mkdir_p($candidate)) {
-            continue;
-        }
-        if (! volissam_fs_is_dir($candidate) || ! volissam_fs_is_writable($candidate) || basename(wp_normalize_path($candidate)) !== '.volixta-ssl') {
-            continue;
-        }
+        if (! is_dir($candidate) && ! wp_mkdir_p($candidate)) continue;
+        if (! volissam_fs_is_dir($candidate) || ! volissam_fs_is_writable($candidate)) continue;
 
         try {
             volissam_acme_require_private_permissions($candidate, 0700, 'the ACME storage directory');
         } catch (Throwable $e) {
             continue;
         }
-        if (! volissam_acme_protect_storage_dir($candidate)) {
-            continue;
-        }
+        if (! volissam_acme_protect_storage_dir($candidate)) continue;
 
         update_option(VOLISSAM_OPT_ACME_STORAGE, $candidate, false);
+        if (! volissam_acme_validate_storage_root($candidate, true)) {
+            delete_option(VOLISSAM_OPT_ACME_STORAGE);
+            continue;
+        }
         return $candidate;
     }
 
-    throw new RuntimeException('Unable to create a protected writable directory for ACME private keys.');
+    throw new RuntimeException('Unable to create a protected writable directory for ACME private keys outside the public web root, or inside a web root protected by an effective .htaccess deny rule.');
 }
-
 
 /**
  * Return the currently configured ACME storage directory without creating it.
  */
+function volissam_acme_storage_security_status(?string $dir = null): array
+{
+    if ($dir === null || $dir === '') {
+        $location = volissam_acme_storage_location();
+        $dir = (string) ($location['path'] ?? '');
+    }
+    $inside_public = $dir !== '' && volissam_acme_path_is_in_document_root($dir);
+    $htaccess_effective = ! $inside_public || (function_exists('volissam_server_supports_htaccess') && volissam_server_supports_htaccess());
+    return [
+        'path' => $dir,
+        'inside_public' => $inside_public,
+        'htaccess_effective' => $htaccess_effective,
+        'requires_cleanup' => $inside_public,
+        'higher_risk' => $inside_public && ! $htaccess_effective,
+    ];
+}
+
+function volissam_acme_storage_cleanup_warning(): string
+{
+    $status = volissam_acme_storage_security_status();
+    if (empty($status['requires_cleanup'])) return '';
+    if (! empty($status['higher_risk'])) {
+        return __('Important: legacy Volixta SSL files are inside the public web root on a server that does not enforce .htaccess protection. Volixta will not create or renew private ACME material in this location. Download the certificate files if needed, then delete Local SSL Storage and configure private storage before using automatic renewal.', 'volixta-ssl-security-headers');
+    }
+    return __('Important: this server could not use storage outside the public web root. Volixta added deny rules and restrictive file permissions, but the safer option is to download/install the certificate and then delete Local SSL Storage. If you need Volixta-managed automatic renewal, move the ACME state to private storage instead of keeping the public-root fallback. Deleting local storage disables automatic renewal until ACME storage is created again.', 'volixta-ssl-security-headers');
+}
+
+function volissam_acme_append_storage_warning(string $message): string
+{
+    $warning = volissam_acme_storage_cleanup_warning();
+    return $warning !== '' ? trim($message) . ' ' . $warning : $message;
+}
+
 function volissam_acme_storage_location(): array
 {
     $dir = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+    $valid = $dir !== '' && volissam_acme_validate_storage_root($dir, true);
     $dir = $dir !== '' ? wp_normalize_path($dir) : '';
 
     return [
         'path'   => $dir,
-        'exists' => $dir !== '' && is_dir($dir) && ! is_link($dir),
+        'exists' => $valid,
     ];
 }
 
@@ -490,7 +729,7 @@ function volissam_acme_server_paths(): array
 }
 
 /**
- * Build a temporary ZIP containing only Volixta-managed SSL storage files.
+ * Build a temporary ZIP containing only the production certificate installation files.
  * The caller is responsible for deleting the returned temporary file.
  */
 function volissam_acme_create_storage_zip(): array
@@ -502,13 +741,11 @@ function volissam_acme_create_storage_zip(): array
     }
 
     $normalized = untrailingslashit(wp_normalize_path($stored));
-    if (basename($normalized) !== '.volixta-ssl' || is_link($stored)) {
-        throw new RuntimeException('Refusing to download an unexpected SSL storage path.');
+    if (! volissam_acme_validate_storage_root($stored, true)) {
+        throw new RuntimeException('Refusing to download an unexpected or unowned SSL storage path.');
     }
-
-    $real = realpath($stored);
-    if ($real === false || basename(untrailingslashit(wp_normalize_path($real))) !== '.volixta-ssl') {
-        throw new RuntimeException('Unable to validate the SSL storage directory.');
+    if (! volissam_acme_existing_certificate_ready('production')) {
+        throw new RuntimeException('The production certificate bundle is incomplete or failed cryptographic validation.');
     }
 
     if (! class_exists('ZipArchive')) {
@@ -519,8 +756,9 @@ function volissam_acme_create_storage_zip(): array
         require_once ABSPATH . 'wp-admin/includes/file.php';
     }
     $tmp = wp_tempnam('volixta-ssl-storage.zip');
-    if (! is_string($tmp) || $tmp === '') {
-        throw new RuntimeException('Unable to create a temporary ZIP file.');
+    if (! is_string($tmp) || $tmp === '' || is_link($tmp) || ! is_file($tmp)) {
+        if (is_string($tmp) && $tmp !== '' && ! is_link($tmp)) volissam_fs_delete($tmp);
+        throw new RuntimeException('Unable to create a safe temporary ZIP file.');
     }
 
     volissam_fs_chmod($tmp, 0600);
@@ -531,48 +769,49 @@ function volissam_acme_create_storage_zip(): array
         throw new RuntimeException('Unable to create the SSL storage ZIP archive.');
     }
 
+    // Export only files needed to install the production certificate. Never
+    // include the ACME account private key, staging material, ownership marker,
+    // deny rules, CSR configuration, or other internal state in a user download.
     $files = [
-        'account-private.pem',
-        '.htaccess',
-        'index.php',
         'production/private-key.pem',
         'production/certificate.pem',
         'production/ca-bundle.pem',
         'production/fullchain.pem',
-        'staging/private-key.pem',
-        'staging/certificate.pem',
-        'staging/ca-bundle.pem',
-        'staging/fullchain.pem',
     ];
 
     $added = 0;
     foreach ($files as $relative) {
         $path = trailingslashit($stored) . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-        if (is_file($path) && ! is_link($path)) {
-            $zip->addFile($path, '.volixta-ssl/' . $relative);
-            $added++;
+        if (is_file($path) && volissam_acme_validate_child_path($stored, $path, true)) {
+            if ($zip->addFile($path, '.volixta-ssl/' . $relative)) {
+                $added++;
+            }
         }
     }
 
-    foreach ((array) glob(trailingslashit($stored) . 'csr-*.cnf', GLOB_NOSORT) as $path) {
-        if (is_file($path) && ! is_link($path)) {
-            $zip->addFile($path, '.volixta-ssl/' . basename($path));
-            $added++;
-        }
-    }
 
     $zip->close();
 
-    if ($added === 0 || ! volissam_fs_is_file($tmp) || volissam_fs_size($tmp) === 0) {
+    if ($added !== count($files) || ! volissam_fs_is_file($tmp) || volissam_fs_size($tmp) === 0) {
         volissam_fs_delete($tmp);
-        throw new RuntimeException('The SSL storage folder does not contain any downloadable Volixta-managed files.');
+        throw new RuntimeException('The production SSL certificate files are incomplete or unavailable for download.');
     }
 
     return [
         'path' => $tmp,
-        'filename' => 'volixta-ssl-storage-' . gmdate('Y-m-d-His') . '.zip',
+        'filename' => 'volixta-ssl-certificate-files-' . gmdate('Y-m-d-His') . '.zip',
         'files' => $added,
     ];
+}
+
+/** Delete a managed file and verify disappearance across all supported WordPress versions. */
+function volissam_acme_delete_file_verified(string $path): bool
+{
+    if ($path === '' || is_link($path)) return false;
+    if (! is_file($path)) return true;
+    wp_delete_file($path);
+    clearstatcache(true, $path);
+    return ! is_file($path);
 }
 
 /**
@@ -585,29 +824,26 @@ function volissam_acme_delete_storage(): array
     if ($stored === '') {
         delete_option(VOLISSAM_OPT_ACME_META);
         delete_option(VOLISSAM_OPT_ACME_META_STAGING);
-        delete_option('volissam_acme_issue_lock');
         return ['removed' => false, 'path' => ''];
     }
 
     $normalized = untrailingslashit(wp_normalize_path($stored));
-    if (basename($normalized) !== '.volixta-ssl' || is_link($stored)) {
-        throw new RuntimeException('Refusing to delete an unexpected certificate storage path.');
-    }
-
-    $real = realpath($stored);
-    if ($real !== false) {
-        $real_normalized = untrailingslashit(wp_normalize_path($real));
-        if (basename($real_normalized) !== '.volixta-ssl') {
-            throw new RuntimeException('Refusing to delete an unexpected certificate storage directory.');
-        }
+    if (! volissam_acme_validate_storage_root($stored, true)) {
+        throw new RuntimeException('Refusing to delete an unexpected or unowned certificate storage path.');
     }
 
     if (is_dir($stored)) {
+        // Clear a DNS-01 order first. This removes only the two fixed pending
+        // files after validating them under the owned storage root.
+        volissam_acme_dns_clear_pending();
         // Private key is unequivocally Volixta-managed. Protection files are
         // removed only if their bytes still exactly match what Volixta created.
         $account_key = trailingslashit($stored) . 'account-private.pem';
-        if (is_file($account_key) && ! is_link($account_key) && ! wp_delete_file($account_key)) {
-            throw new RuntimeException('Unable to delete the managed SSL account key.');
+        if (is_file($account_key)) {
+            if (! volissam_acme_validate_child_path($stored, $account_key, true)
+                || ! volissam_acme_delete_file_verified($account_key)) {
+                throw new RuntimeException('Unable to delete the managed SSL account key.');
+            }
         }
 
         $expected_protection = [
@@ -622,12 +858,12 @@ function volissam_acme_delete_storage(): array
                 // Never delete an .htaccess/index.php that was changed by the user/server.
                 continue;
             }
-            if (! wp_delete_file($path)) {
+            if (! volissam_acme_delete_file_verified($path)) {
                 throw new RuntimeException('Unable to delete a Volixta SSL storage protection file.');
             }
         }
 
-        $known_cert_files = ['private-key.pem', 'certificate.pem', 'ca-bundle.pem', 'fullchain.pem'];
+        $known_cert_files = ['private-key.pem', 'certificate.pem', 'ca-bundle.pem', 'fullchain.pem', '.generation-pending'];
         foreach (['production', 'staging'] as $environment) {
             $subdir = trailingslashit($stored) . $environment;
             if (is_link($subdir)) {
@@ -635,7 +871,9 @@ function volissam_acme_delete_storage(): array
             }
             foreach ($known_cert_files as $name) {
                 $path = trailingslashit($subdir) . $name;
-                if (is_file($path) && ! is_link($path) && ! wp_delete_file($path)) {
+                if (is_file($path)
+                    && (! volissam_acme_validate_child_path($stored, $path, true)
+                        || ! volissam_acme_delete_file_verified($path))) {
                     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
                     throw new RuntimeException('Unable to delete a managed certificate file: ' . sanitize_key($environment) . '/' . sanitize_text_field($name));
                 }
@@ -651,16 +889,26 @@ function volissam_acme_delete_storage(): array
         }
 
         foreach ((array) glob(trailingslashit($stored) . 'csr-*.cnf', GLOB_NOSORT) as $path) {
-            if (is_file($path) && ! is_link($path) && ! wp_delete_file($path)) {
+            if (is_file($path) && volissam_acme_validate_child_path($stored, $path, true) && ! volissam_acme_delete_file_verified($path)) {
                 throw new RuntimeException('Unable to delete a temporary CSR file.');
             }
         }
 
-        if (! volissam_fs_delete($stored, false, 'd')) {
-            $remaining = @scandir($stored);
-            if (is_array($remaining) && count(array_diff($remaining, ['.', '..'])) > 0) {
-                throw new RuntimeException('The SSL storage contains unexpected files. Managed files were removed, but the folder was kept.');
+        // Keep the ownership marker until we know no unknown files remain. If
+        // cleanup must stop, the directory stays attributable to this install.
+        $owner_marker = trailingslashit($stored) . '.volixta-owner';
+        $remaining = @scandir($stored);
+        $allowed_remaining = ['.', '..', '.volixta-owner'];
+        if (is_array($remaining) && count(array_diff($remaining, $allowed_remaining)) > 0) {
+            throw new RuntimeException('The SSL storage contains unexpected files. Managed files were removed, but the folder was kept.');
+        }
+        if (is_file($owner_marker)) {
+            if (! volissam_acme_validate_child_path($stored, $owner_marker, true)
+                || ! volissam_acme_delete_file_verified($owner_marker)) {
+                throw new RuntimeException('Unable to delete the Volixta SSL storage ownership marker.');
             }
+        }
+        if (! volissam_fs_delete($stored, false, 'd')) {
             throw new RuntimeException('Unable to remove the SSL storage directory.');
         }
     }
@@ -668,36 +916,52 @@ function volissam_acme_delete_storage(): array
     delete_option(VOLISSAM_OPT_ACME_STORAGE);
     delete_option(VOLISSAM_OPT_ACME_META);
     delete_option(VOLISSAM_OPT_ACME_META_STAGING);
-    delete_option('volissam_acme_issue_lock');
 
     return ['removed' => true, 'path' => $normalized];
 }
 
 function volissam_acme_write_private_file(string $path, string $contents): void
 {
+    $root = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+    if ($root === '' || ! volissam_acme_validate_storage_root($root, true)) {
+        throw new RuntimeException('The ACME storage root is not valid or is not owned by this Volixta installation.');
+    }
+
     $dir = dirname($path);
     if (! is_dir($dir) && ! wp_mkdir_p($dir)) {
         throw new RuntimeException('Unable to create the certificate storage directory.');
     }
+    if (! volissam_acme_validate_child_path($root, $path, false)) {
+        throw new RuntimeException('Refusing to write certificate data outside Volixta-owned SSL storage or through a symbolic link.');
+    }
     volissam_acme_require_private_permissions($dir, 0700, 'the certificate storage directory');
 
-    $tmp = $path . '.tmp-' . wp_generate_password(8, false, false);
-    $written = volissam_fs_put_contents($tmp, $contents, 0600);
-    if (! $written) {
-        volissam_fs_delete($tmp);
-        throw new RuntimeException('Unable to write certificate data to disk.');
-    }
-    try {
-        volissam_acme_require_private_permissions($tmp, 0600, 'temporary certificate data');
-    } catch (Throwable $e) {
-        volissam_fs_delete($tmp);
-        throw $e;
-    }
-    if (! volissam_fs_move($tmp, $path, true)) {
-        volissam_fs_delete($tmp);
-        throw new RuntimeException('Unable to atomically replace the certificate file.');
+    if (is_file($path)) {
+        $tmp = $path . '.tmp-' . wp_generate_password(8, false, false);
+        if (! volissam_fs_create_or_verify_exact($tmp, $contents, 0600)) {
+            throw new RuntimeException('Unable to create temporary certificate data exclusively.');
+        }
+        try {
+            volissam_acme_require_private_permissions($tmp, 0600, 'temporary certificate data');
+            if (! volissam_fs_atomic_replace_existing_no_delete($tmp, $path)) {
+                throw new RuntimeException('Unable to atomically replace the certificate file.');
+            }
+        } finally {
+            if (is_file($tmp) && ! is_link($tmp)) volissam_fs_delete($tmp);
+        }
+    } else {
+        // For a new destination, create the final path exclusively instead of
+        // moving a temporary file into an absent name (which would reintroduce
+        // a check-then-rename race with another local process).
+        if (! volissam_fs_create_or_verify_exact($path, $contents, 0600)) {
+            throw new RuntimeException('Unable to create certificate data exclusively.');
+        }
     }
     volissam_acme_require_private_permissions($path, 0600, 'certificate data');
+    $stored_contents = volissam_fs_get_contents($path);
+    if ($stored_contents === false || ! hash_equals(hash('sha256', $contents), hash('sha256', $stored_contents))) {
+        throw new RuntimeException('Stored certificate data failed post-write verification.');
+    }
 }
 
 function volissam_acme_account_key(): string
@@ -705,6 +969,9 @@ function volissam_acme_account_key(): string
     $dir = volissam_acme_storage_dir();
     $path = trailingslashit($dir) . 'account-private.pem';
     if (is_file($path)) {
+        if (! volissam_acme_validate_child_path($dir, $path, true)) {
+            throw new RuntimeException('The ACME account key path failed storage validation.');
+        }
         volissam_acme_require_private_permissions($path, 0600, 'the ACME account private key');
         $pem = volissam_fs_get_contents($path);
         if (is_string($pem) && strpos($pem, 'PRIVATE KEY') !== false) {
@@ -811,59 +1078,124 @@ function volissam_acme_write_challenge(string $token, string $key_authorization)
         throw new RuntimeException('The ACME challenge token is invalid.');
     }
 
-    $dir = volissam_acme_challenge_dir();
-    if (! is_dir($dir) && ! wp_mkdir_p($dir)) {
-        throw new RuntimeException('Unable to create /.well-known/acme-challenge/.');
+    $public_root = realpath(volissam_acme_public_root());
+    if (! is_string($public_root) || $public_root === '' || is_link(volissam_acme_public_root())) {
+        throw new RuntimeException('The public web root could not be validated safely for HTTP-01.');
     }
-    volissam_fs_chmod(dirname($dir), 0755);
+    $well_known = trailingslashit($public_root) . '.well-known';
+    $dir = trailingslashit($well_known) . 'acme-challenge';
+    foreach ([$well_known, $dir] as $component) {
+        if (is_link($component)) {
+            throw new RuntimeException('Refusing to use a symbolic link inside the HTTP-01 challenge path.');
+        }
+        if (! is_dir($component) && ! wp_mkdir_p($component)) {
+            throw new RuntimeException('Unable to create /.well-known/acme-challenge/.');
+        }
+        $real_component = realpath($component);
+        if (! is_string($real_component) || strpos(wp_normalize_path($real_component), trailingslashit(wp_normalize_path($public_root))) !== 0) {
+            throw new RuntimeException('The HTTP-01 challenge directory resolved outside the public web root.');
+        }
+    }
+    volissam_fs_chmod($well_known, 0755);
     volissam_fs_chmod($dir, 0755);
 
     $path = trailingslashit($dir) . $token;
-    $written = volissam_fs_put_contents($path, $key_authorization, 0644);
-    if (! $written) {
-        throw new RuntimeException('Unable to write the HTTP-01 challenge file.');
+    // Never overwrite an existing path in the public challenge directory. A
+    // collision, symlink or unexpected pre-existing file fails closed; an exact
+    // file from the same in-flight authorization may be reused safely.
+    if (! volissam_fs_create_or_verify_exact($path, $key_authorization, 0644)) {
+        throw new RuntimeException('Unable to create the HTTP-01 challenge file safely.');
     }
     volissam_fs_chmod($path, 0644);
     return $path;
 }
 
+function volissam_acme_resolve_http01_redirect(string $current_url, string $location): string
+{
+    $location = trim($location);
+    if ($location === '') return '';
+    if (preg_match('#^https?://#i', $location)) return $location;
+
+    $base = wp_parse_url($current_url);
+    if (! is_array($base) || empty($base['scheme']) || empty($base['host'])) return '';
+    $scheme = strtolower((string) $base['scheme']);
+    $host = strtolower((string) $base['host']);
+    $port = isset($base['port']) ? ':' . (int) $base['port'] : '';
+
+    if (strpos($location, '//') === 0) return $scheme . ':' . $location;
+    if ($location[0] === '/') return $scheme . '://' . $host . $port . $location;
+
+    $path = (string) ($base['path'] ?? '/');
+    $dir = rtrim(str_replace('\\', '/', dirname($path)), '/');
+    $combined = ($dir === '' ? '' : $dir) . '/' . $location;
+    $segments = [];
+    foreach (explode('/', $combined) as $segment) {
+        if ($segment === '' || $segment === '.') continue;
+        if ($segment === '..') {
+            array_pop($segments);
+            continue;
+        }
+        $segments[] = $segment;
+    }
+    return $scheme . '://' . $host . $port . '/' . implode('/', $segments);
+}
+
 function volissam_acme_self_check_challenge(string $domain, string $token, string $expected): void
 {
+    if (! preg_match('/^[A-Za-z0-9_-]+$/', $token)) {
+        throw new RuntimeException('The ACME challenge token is invalid.');
+    }
+
+    $domain = strtolower(rtrim($domain, '.'));
     $url = 'http://' . $domain . '/.well-known/acme-challenge/' . rawurlencode($token);
-    $response = wp_safe_remote_get($url, [
-        'timeout'             => 10,
-        'redirection'         => 0,
-        'sslverify'           => true,
-        'reject_unsafe_urls'  => true,
-        'headers'             => ['Cache-Control' => 'no-cache'],
-    ]);
+    $last_code = 0;
 
-    if (is_wp_error($response)) {
-        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-        throw new RuntimeException('HTTP-01 preflight failed for ' . sanitize_text_field($domain) . ': ' . sanitize_text_field($response->get_error_message()));
-    }
+    // Match Let's Encrypt's HTTP-01 redirect behavior: up to ten redirects,
+    // HTTP/HTTPS only and ports 80/443. wp_safe_remote_get() validates every
+    // destination against SSRF/private-network targets. HTTPS certificate
+    // verification is intentionally disabled only for this bootstrap probe,
+    // matching the CA's documented validation behavior; the returned body must
+    // still equal the unpredictable ACME key authorization exactly.
+    for ($redirects = 0; $redirects <= 10; $redirects++) {
+        $scheme = strtolower((string) wp_parse_url($url, PHP_URL_SCHEME));
+        $response = wp_safe_remote_get($url, [
+            'timeout'             => 10,
+            'redirection'         => 0,
+            'sslverify'           => $scheme !== 'https',
+            'reject_unsafe_urls'  => true,
+            'limit_response_size' => 8192,
+            'headers'             => ['Cache-Control' => 'no-cache'],
+        ]);
 
-    $code = (int) wp_remote_retrieve_response_code($response);
-    $body = trim((string) wp_remote_retrieve_body($response));
-    if ($code === 200 && hash_equals($expected, $body)) {
-        return;
-    }
-
-    // Let’s Encrypt allows HTTP-01 redirects. Accept only a conservative same-host
-    // redirect to HTTP/HTTPS on port 80/443 and let the CA perform final validation.
-    if (in_array($code, [301, 302, 303, 307, 308], true)) {
-        $location = (string) wp_remote_retrieve_header($response, 'location');
-        $parts = $location !== '' ? wp_parse_url($location) : false;
-        $scheme = is_array($parts) ? strtolower((string) ($parts['scheme'] ?? '')) : '';
-        $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
-        $port = is_array($parts) && isset($parts['port']) ? (int) $parts['port'] : ($scheme === 'https' ? 443 : 80);
-        if (in_array($scheme, ['http', 'https'], true) && $host === strtolower($domain) && in_array($port, [80, 443], true)) {
-            return;
+        if (is_wp_error($response)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at final output boundary.
+            throw new RuntimeException('HTTP-01 preflight failed for ' . sanitize_text_field($domain) . ': ' . sanitize_text_field($response->get_error_message()));
         }
+
+        $last_code = (int) wp_remote_retrieve_response_code($response);
+        $body = trim((string) wp_remote_retrieve_body($response));
+        if ($last_code === 200) {
+            if (hash_equals($expected, $body)) return;
+            throw new RuntimeException('HTTP-01 preflight reached the final URL, but the challenge body did not match the expected token.');
+        }
+
+        if (! in_array($last_code, [301, 302, 303, 307, 308], true)) break;
+        if ($redirects >= 10) throw new RuntimeException('HTTP-01 preflight exceeded the allowed redirect limit.');
+
+        $location = (string) wp_remote_retrieve_header($response, 'location');
+        $next = volissam_acme_resolve_http01_redirect($url, $location);
+        $parts = $next !== '' ? wp_parse_url($next) : false;
+        $next_scheme = is_array($parts) ? strtolower((string) ($parts['scheme'] ?? '')) : '';
+        $next_host = is_array($parts) ? strtolower(rtrim((string) ($parts['host'] ?? ''), '.')) : '';
+        $port = is_array($parts) && isset($parts['port']) ? (int) $parts['port'] : ($next_scheme === 'https' ? 443 : 80);
+
+        if (! in_array($next_scheme, ['http', 'https'], true) || $next_host === '' || ! in_array($port, [80, 443], true)) {
+            throw new RuntimeException('HTTP-01 preflight was redirected to an unsupported host, scheme, or port.');
+        }
+        $url = $next;
     }
 
-    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-    throw new RuntimeException('HTTP-01 preflight failed for ' . sanitize_text_field($domain) . '. Port 80 must expose the ACME challenge path.');
+    throw new RuntimeException('HTTP-01 preflight did not return the expected challenge response. HTTP status: ' . (int) $last_code . '.');
 }
 
 function volissam_acme_split_chain(string $fullchain): array
@@ -1136,6 +1468,7 @@ function volissam_acme_cpanel_install(string $domain, string $leaf, string $priv
             'timeout'     => 30,
             'redirection' => 0,
             'sslverify'   => true,
+            'limit_response_size' => 1024 * 1024,
             'headers'     => [
                 'Authorization' => 'cpanel ' . $username . ':' . $token,
                 'Accept'        => 'application/json',
@@ -1162,13 +1495,62 @@ function volissam_acme_cpanel_install(string $domain, string $leaf, string $priv
 }
 
 
+
+function volissam_acme_generation_marker_path(string $storage): string
+{
+    return trailingslashit($storage) . '.generation-pending';
+}
+
+function volissam_acme_begin_certificate_generation(string $storage): string
+{
+    $root = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+    if ($root === '' || ! volissam_acme_validate_storage_root($root, true) || ! volissam_acme_validate_child_path($root, $storage, true)) {
+        throw new RuntimeException('The certificate storage directory failed validation before generation.');
+    }
+    $marker = volissam_acme_generation_marker_path($storage);
+    $token = wp_generate_password(40, false, false);
+    if (is_link($marker) || (is_file($marker) && ! volissam_acme_delete_file_verified($marker))) {
+        throw new RuntimeException('A previous certificate generation is still marked as incomplete.');
+    }
+    if (! volissam_fs_create_or_verify_exact($marker, $token . "\n", 0600)) {
+        throw new RuntimeException('Unable to create the certificate generation transaction marker.');
+    }
+    return $marker;
+}
+
+function volissam_acme_validate_saved_certificate_bundle(string $storage, array $domains): void
+{
+    $private = volissam_fs_get_contents(trailingslashit($storage) . 'private-key.pem');
+    $leaf = volissam_fs_get_contents(trailingslashit($storage) . 'certificate.pem');
+    $ca = volissam_fs_get_contents(trailingslashit($storage) . 'ca-bundle.pem');
+    $fullchain = volissam_fs_get_contents(trailingslashit($storage) . 'fullchain.pem');
+    if (! is_string($private) || ! is_string($leaf) || ! is_string($ca) || ! is_string($fullchain)
+        || $private === '' || $leaf === '' || $ca === '' || $fullchain === '') {
+        throw new RuntimeException('The saved certificate bundle is incomplete.');
+    }
+    volissam_acme_validate_issued_certificate($leaf, $private, $domains);
+    if (strpos($fullchain, trim($leaf)) === false) {
+        throw new RuntimeException('The saved full chain does not contain the issued leaf certificate.');
+    }
+}
+
+function volissam_acme_finish_certificate_generation(string $storage, string $marker, array $domains): void
+{
+    volissam_acme_validate_saved_certificate_bundle($storage, $domains);
+    if (! is_file($marker) || is_link($marker) || ! volissam_acme_delete_file_verified($marker)) {
+        throw new RuntimeException('The certificate files were written, but the generation transaction could not be finalized safely.');
+    }
+}
+
 function volissam_acme_existing_certificate_files(string $environment = 'production'): array
 {
+    $environment = $environment === 'staging' ? 'staging' : 'production';
     $meta = volissam_acme_get_meta($environment);
     $required = [
-        'certificate_path' => 'CERTIFICATE',
-        'private_key_path' => 'PRIVATE KEY',
-        'ca_bundle_path'   => 'CERTIFICATE',
+        'certificate_path' => ['file' => 'certificate.pem', 'marker' => 'CERTIFICATE'],
+        'private_key_path' => ['file' => 'private-key.pem', 'marker' => 'PRIVATE KEY'],
+        'ca_bundle_path'   => ['file' => 'ca-bundle.pem', 'marker' => 'CERTIFICATE'],
+        'fullchain_path'    => ['file' => 'fullchain.pem', 'marker' => 'CERTIFICATE'],
     ];
 
     $result = [
@@ -1177,33 +1559,72 @@ function volissam_acme_existing_certificate_files(string $environment = 'product
         'missing' => [],
     ];
 
-    $storage_real = ! empty($meta['storage_dir']) ? realpath((string) $meta['storage_dir']) : false;
-    $storage_prefix = is_string($storage_real) && $storage_real !== ''
-        ? trailingslashit(wp_normalize_path($storage_real))
-        : '';
+    $storage = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+    if ($storage === '' || ! volissam_acme_validate_storage_root($storage, true)) {
+        $result['ready'] = false;
+        $result['missing'] = array_keys($required);
+        return $result;
+    }
 
-    foreach ($required as $key => $marker) {
-        $path = isset($meta[$key]) ? (string) $meta[$key] : '';
-        $real = $path !== '' ? realpath($path) : false;
-        $normalized_real = is_string($real) ? wp_normalize_path($real) : '';
+    $subdir = trailingslashit($storage) . $environment;
 
-        if (
-            ! is_string($real) || $real === '' || ! is_file($real) || ! is_readable($real)
-            || $storage_prefix === '' || strpos($normalized_real, $storage_prefix) !== 0
-        ) {
+    // Metadata is informational only. Never let option values redirect reads to
+    // another directory; all files are reconstructed from the owned fixed root.
+    // Since 1.3.4 (and current issuance code) stores storage_dir as the
+    // environment directory, validate it against .volixta-ssl/{environment},
+    // not against the .volixta-ssl root itself.
+    if (! empty($meta['storage_dir'])
+        && untrailingslashit(wp_normalize_path((string) $meta['storage_dir'])) !== untrailingslashit(wp_normalize_path($subdir))) {
+        $result['ready'] = false;
+        $result['missing'] = array_keys($required);
+        return $result;
+    }
+
+    $pending_marker = volissam_acme_generation_marker_path($subdir);
+    if (is_file($pending_marker) || is_link($pending_marker)) {
+        $result['ready'] = false;
+        $result['missing'][] = 'generation_complete';
+        return $result;
+    }
+
+    if (! is_dir($subdir) || is_link($subdir) || ! volissam_acme_validate_child_path($storage, $subdir, true)) {
+        $result['ready'] = false;
+        $result['missing'] = array_keys($required);
+        return $result;
+    }
+
+    foreach ($required as $key => $spec) {
+        $path = trailingslashit($subdir) . $spec['file'];
+        $saved = isset($meta[$key]) ? (string) $meta[$key] : '';
+        if ($saved !== '' && wp_normalize_path($saved) !== wp_normalize_path($path)) {
+            $result['ready'] = false;
+            $result['missing'][] = $key;
+            continue;
+        }
+        if (! is_file($path) || ! is_readable($path) || ! volissam_acme_validate_child_path($storage, $path, true)) {
             $result['ready'] = false;
             $result['missing'][] = $key;
             continue;
         }
 
-        $contents = volissam_fs_get_contents($real);
-        if (! is_string($contents) || $contents === '' || strpos($contents, $marker) === false) {
+        $contents = volissam_fs_get_contents($path);
+        if (! is_string($contents) || $contents === '' || strpos($contents, $spec['marker']) === false) {
             $result['ready'] = false;
             $result['missing'][] = $key;
             continue;
         }
+        $result['paths'][$key] = $path;
+    }
 
-        $result['paths'][$key] = $real;
+    if (! empty($result['ready'])) {
+        try {
+            $domains = array_values(array_filter(array_map('strval', (array) ($meta['domains'] ?? []))));
+            if (empty($domains)) throw new RuntimeException('Certificate metadata has no domains.');
+            volissam_acme_validate_saved_certificate_bundle($subdir, $domains);
+        } catch (Throwable $e) {
+            $result['ready'] = false;
+            $result['missing'][] = 'bundle_validation';
+        }
     }
 
     return $result;
@@ -1256,7 +1677,20 @@ function volissam_acme_install_existing_certificate(): array
     if (! function_exists('volissam_hosting_install_certificate')) {
         throw new RuntimeException('The hosting integration layer is unavailable.');
     }
-    $result = volissam_hosting_install_certificate($domains[0], $leaf, $private_key, $ca_bundle);
+    $meta['last_attempt'] = time();
+    $meta['last_error'] = '';
+    $meta['last_operation'] = 'manual_install';
+    volissam_acme_update_meta($environment, $meta);
+    try {
+        $result = volissam_hosting_install_certificate($domains[0], $leaf, $private_key, $ca_bundle);
+    } catch (Throwable $e) {
+        $meta = volissam_acme_get_meta($environment);
+        $meta['last_attempt'] = time();
+        $meta['last_error'] = sanitize_text_field($e->getMessage());
+        $meta['last_operation'] = 'manual_install';
+        volissam_acme_update_meta($environment, $meta);
+        throw $e;
+    }
     $provider = sanitize_key((string)($result['provider'] ?? ($hosting['id'] ?? 'hosting')));
     $status = sanitize_key((string)($result['status'] ?? 'installed'));
     $meta['install_status'] = $provider . '-' . $status;
@@ -1279,25 +1713,41 @@ function volissam_acme_install_existing_certificate(): array
 
 function volissam_acme_acquire_lock(): string
 {
-    $existing = get_option('volissam_acme_issue_lock', []);
-    if (is_array($existing) && ! empty($existing['ts']) && (time() - (int) $existing['ts']) < 900) {
+    $key = 'volissam_acme_issue_lock';
+    $token = wp_generate_password(24, false, false);
+    $lock = ['token' => $token, 'ts' => time()];
+
+    if (add_option($key, $lock, '', false)) {
+        return $token;
+    }
+
+    $existing = get_option($key, false);
+    $existing_ts = is_array($existing) ? (int) ($existing['ts'] ?? 0) : 0;
+    if ($existing_ts > 0 && (time() - $existing_ts) < 900) {
         throw new RuntimeException('Another certificate operation is already running.');
     }
 
-    delete_option('volissam_acme_issue_lock');
-    $token = wp_generate_password(24, false, false);
-    $lock = ['token' => $token, 'ts' => time()];
-    if (! add_option('volissam_acme_issue_lock', $lock, '', false)) {
+    // Recover an expired/malformed lock only if it is still exactly the value
+    // observed above. This prevents deleting a fresh lock created concurrently.
+    if ($existing === false
+        || ! function_exists('volissam_delete_option_if_value')
+        || ! volissam_delete_option_if_value($key, $existing)
+        || ! add_option($key, $lock, '', false)) {
         throw new RuntimeException('Unable to acquire the certificate operation lock.');
     }
+
     return $token;
 }
 
 function volissam_acme_release_lock(string $token): void
 {
-    $existing = get_option('volissam_acme_issue_lock', []);
-    if (is_array($existing) && isset($existing['token']) && hash_equals((string) $existing['token'], $token)) {
-        delete_option('volissam_acme_issue_lock');
+    $key = 'volissam_acme_issue_lock';
+    $existing = get_option($key, false);
+    if (is_array($existing)
+        && isset($existing['token'])
+        && hash_equals((string) $existing['token'], $token)
+        && function_exists('volissam_delete_option_if_value')) {
+        volissam_delete_option_if_value($key, $existing);
     }
 }
 
@@ -1364,8 +1814,10 @@ function volissam_acme_issue_certificate(bool $terms_agreed = false, bool $from_
     $lock = volissam_acme_acquire_lock();
     $challenge_files = [];
     $meta = volissam_acme_get_meta($environment);
+    $operation = $from_cron ? 'automatic_renewal' : 'manual_issue';
     $meta['last_attempt'] = time();
     $meta['last_error'] = '';
+    $meta['last_operation'] = $operation;
     volissam_acme_update_meta($environment, $meta);
 
     try {
@@ -1424,10 +1876,12 @@ function volissam_acme_issue_certificate(bool $terms_agreed = false, bool $from_
         $ca_path = trailingslashit($storage) . 'ca-bundle.pem';
         $fullchain_path = trailingslashit($storage) . 'fullchain.pem';
 
+        $generation_marker = volissam_acme_begin_certificate_generation($storage);
         volissam_acme_write_private_file($private_path, $cert_private_pem);
         volissam_acme_write_private_file($certificate_path, $leaf);
         volissam_acme_write_private_file($ca_path, $ca_bundle);
         volissam_acme_write_private_file($fullchain_path, $fullchain);
+        volissam_acme_finish_certificate_generation($storage, $generation_marker, $domains);
 
         $auto_install = $environment === 'production'
             && function_exists('volissam_hosting_auto_install_enabled')
@@ -1446,6 +1900,7 @@ function volissam_acme_issue_certificate(bool $terms_agreed = false, bool $from_
             'last_attempt'       => time(),
             'last_success'       => time(),
             'last_error'         => '',
+            'last_operation'     => $operation,
             'environment'        => $environment,
             'domains'            => $domains,
             'valid_from'         => (int) ($parsed['validFrom_time_t'] ?? 0),
@@ -1496,6 +1951,7 @@ function volissam_acme_issue_certificate(bool $terms_agreed = false, bool $from_
     } catch (Throwable $e) {
         $meta = volissam_acme_get_meta($environment);
         $meta['last_attempt'] = time();
+        $meta['last_operation'] = $operation;
         $error_message = sanitize_text_field($e->getMessage());
         $retry_after = volissam_acme_rate_limit_retry_after($error_message);
         if ($retry_after > time()) {
@@ -1518,10 +1974,323 @@ function volissam_acme_issue_certificate(bool $terms_agreed = false, bool $from_
     }
 }
 
-function volissam_acme_should_auto_renew(): bool
+
+/**
+ * Manual DNS-01 flow. The order and pending key stay private on this WordPress site;
+ * the administrator only needs to publish the TXT records shown in the UI.
+ */
+function volissam_acme_dns_get_pending(): array
+{
+    $state = get_option(VOLISSAM_OPT_ACME_DNS_PENDING, []);
+    return is_array($state) ? $state : [];
+}
+
+function volissam_acme_dns_clear_pending(): void
+{
+    $root = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+    if ($root !== '' && volissam_acme_validate_storage_root($root, true)) {
+        $pending_dir = volissam_acme_dns_pending_dir(false);
+        if ($pending_dir !== '') {
+            foreach (['private-key.pem', 'request.csr.der'] as $name) {
+                $path = trailingslashit($pending_dir) . $name;
+                if (is_file($path) && volissam_acme_validate_child_path($root, $path, true)) {
+                    volissam_acme_delete_file_verified($path);
+                }
+            }
+            if (is_dir($pending_dir) && ! is_link($pending_dir)) {
+                // Non-recursive on purpose: unexpected files keep the directory in place.
+                volissam_fs_delete($pending_dir, false, 'd');
+            }
+        }
+    }
+    delete_option(VOLISSAM_OPT_ACME_DNS_PENDING);
+}
+
+function volissam_acme_dns_txt_records_ready(array $state): array
+{
+    $results = [];
+    foreach ((array) ($state['records'] ?? []) as $record) {
+        $name = strtolower(rtrim((string) ($record['name'] ?? ''), '.'));
+        $expected = trim((string) ($record['value'] ?? ''));
+        $found = false;
+        $values = [];
+        if ($name !== '' && function_exists('dns_get_record') && defined('DNS_TXT')) {
+            $dns = @dns_get_record($name, DNS_TXT);
+            if (is_array($dns)) {
+                foreach ($dns as $row) {
+                    $txt = isset($row['txt']) ? (string) $row['txt'] : '';
+                    if ($txt !== '') $values[] = $txt;
+                    if (hash_equals($expected, $txt)) $found = true;
+                }
+            }
+        }
+        $results[] = [
+            'name' => $name,
+            'value' => $expected,
+            'found' => $found,
+            'seen' => array_values(array_unique(array_map('sanitize_text_field', $values))),
+        ];
+    }
+    return $results;
+}
+
+function volissam_acme_store_completed_order(string $environment, array $domains, string $private_pem, string $fullchain): array
+{
+    list($leaf, $ca_bundle) = volissam_acme_split_chain($fullchain);
+    $parsed = volissam_acme_validate_issued_certificate($leaf, $private_pem, $domains);
+
+    $storage_root = volissam_acme_storage_dir();
+    $storage = trailingslashit($storage_root) . $environment;
+    if (! is_dir($storage) && ! wp_mkdir_p($storage)) {
+        throw new RuntimeException('Unable to create the environment-specific certificate directory.');
+    }
+    volissam_acme_require_private_permissions($storage, 0700, 'the environment-specific certificate directory');
+
+    $private_path = trailingslashit($storage) . 'private-key.pem';
+    $certificate_path = trailingslashit($storage) . 'certificate.pem';
+    $ca_path = trailingslashit($storage) . 'ca-bundle.pem';
+    $fullchain_path = trailingslashit($storage) . 'fullchain.pem';
+    $generation_marker = volissam_acme_begin_certificate_generation($storage);
+    volissam_acme_write_private_file($private_path, $private_pem);
+    volissam_acme_write_private_file($certificate_path, $leaf);
+    volissam_acme_write_private_file($ca_path, $ca_bundle);
+    volissam_acme_write_private_file($fullchain_path, $fullchain);
+    volissam_acme_finish_certificate_generation($storage, $generation_marker, $domains);
+
+    $auto_install = $environment === 'production'
+        && function_exists('volissam_hosting_auto_install_enabled')
+        && volissam_hosting_auto_install_enabled();
+    $hosting_now = function_exists('volissam_hosting_detect_provider') ? volissam_hosting_detect_provider() : ['id' => 'hosting'];
+    $install_status = $environment === 'staging'
+        ? 'staging-only'
+        : ($auto_install ? sanitize_key((string)($hosting_now['id'] ?? 'hosting')) . '-pending' : 'manual');
+    $issuer_arr = $parsed['issuer'] ?? [];
+    $issuer = is_array($issuer_arr) ? implode(', ', array_map('strval', $issuer_arr)) : (string) $issuer_arr;
+    $meta = [
+        'last_attempt'       => time(),
+        'last_success'       => time(),
+        'last_error'         => '',
+        'last_operation'     => 'dns_issue',
+        'environment'        => $environment,
+        'domains'            => $domains,
+        'valid_from'         => (int) ($parsed['validFrom_time_t'] ?? 0),
+        'valid_to'           => (int) ($parsed['validTo_time_t'] ?? 0),
+        'issuer'             => sanitize_text_field($issuer),
+        'serial'             => sanitize_text_field((string) ($parsed['serialNumberHex'] ?? $parsed['serialNumber'] ?? '')),
+        'install_status'     => $install_status,
+        'storage_dir'        => $storage,
+        'certificate_path'   => $certificate_path,
+        'private_key_path'   => $private_path,
+        'ca_bundle_path'     => $ca_path,
+        'fullchain_path'     => $fullchain_path,
+        'rate_limited_until' => 0,
+        'rate_limit_detail'  => '',
+    ];
+    volissam_acme_update_meta($environment, $meta);
+
+    if ($environment === 'production' && $auto_install) {
+        try {
+            $install_result = volissam_hosting_install_certificate($domains[0], $leaf, $private_pem, $ca_bundle);
+            $provider = sanitize_key((string)($install_result['provider'] ?? ($hosting_now['id'] ?? 'hosting')));
+            $status = sanitize_key((string)($install_result['status'] ?? 'installed'));
+            $meta['install_status'] = $provider . '-' . $status;
+            $meta['last_error'] = '';
+            if ($status === 'installed') $meta['installed_at'] = time();
+            $meta['install_note'] = ! empty($install_result['verification_error']) ? sanitize_text_field((string)$install_result['verification_error']) : '';
+            if (! empty($install_result['certificate_name'])) $meta['hosting_certificate_name'] = sanitize_text_field((string)$install_result['certificate_name']);
+            volissam_acme_update_meta($environment, $meta);
+        } catch (Throwable $install_error) {
+            $provider = sanitize_key((string)($hosting_now['id'] ?? 'hosting'));
+            $meta['install_status'] = $provider . '-failed';
+            $meta['last_error'] = sanitize_text_field($install_error->getMessage());
+            volissam_acme_update_meta($environment, $meta);
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
+            throw new RuntimeException('Certificate issued successfully, but hosting installation failed: ' . sanitize_text_field($install_error->getMessage()));
+        }
+    }
+    return $meta;
+}
+
+function volissam_acme_begin_dns_order(bool $terms_agreed = false): array
+{
+    if (is_multisite() && ! is_main_site()) throw new RuntimeException('Certificate management is available only from the main site of a WordPress multisite network.');
+    if (volissam_is_localhost()) throw new RuntimeException('Let’s Encrypt issuance is unavailable for local environments.');
+    if (! function_exists('openssl_pkey_new') || ! function_exists('openssl_csr_new')) throw new RuntimeException('The PHP OpenSSL extension is required.');
+
+    $settings = volissam_acme_get_settings();
+    if (($settings['challenge_mode'] ?? 'http-01') !== 'dns-01') throw new RuntimeException('Select DNS-01 validation before starting a DNS challenge.');
+    if (! is_email((string) $settings['email'])) throw new RuntimeException('Configure a valid Let’s Encrypt account email first.');
+    if (! $terms_agreed && empty($settings['terms_accepted_at'])) throw new RuntimeException('Accept the Let’s Encrypt terms before requesting a certificate.');
+    if ($terms_agreed && empty($settings['terms_accepted_at'])) {
+        $settings['terms_accepted_at'] = time();
+        update_option(VOLISSAM_OPT_ACME, $settings, false);
+    }
+
+    $environment = (($settings['environment'] ?? '') === 'staging') ? 'staging' : 'production';
+    $domains = volissam_acme_domains_from_settings($settings);
+    $lock = volissam_acme_acquire_lock();
+    // Clear an older pending request only after the operation lock is held.
+    volissam_acme_dns_clear_pending();
+    $meta = volissam_acme_get_meta($environment);
+    $meta['last_attempt'] = time();
+    $meta['last_error'] = '';
+    $meta['last_operation'] = 'dns_issue';
+    volissam_acme_update_meta($environment, $meta);
+
+    try {
+        volissam_maybe_extend_time(120);
+        $account_key = volissam_acme_account_key();
+        $kid = (string) get_option(VOLISSAM_OPT_ACME_ACCOUNT_KID, '');
+        $client = new Volissam_ACME_Client(volissam_acme_directory_url($environment), $account_key, $kid);
+        $kid = $client->ensure_account((string) $settings['email'], true);
+        update_option(VOLISSAM_OPT_ACME_ACCOUNT_KID, $kid, false);
+        list($cert_key_resource, $cert_private_pem) = volissam_acme_generate_certificate_key();
+        $csr_der = volissam_acme_create_csr_der($domains, $cert_key_resource);
+        $order = $client->create_order($domains);
+        $records = [];
+        $auths = [];
+        foreach ((array) $order['authorizations'] as $auth_url) {
+            $authorization = $client->get_authorization((string) $auth_url);
+            if (($authorization['status'] ?? '') === 'valid') continue;
+            $identifier = strtolower((string) ($authorization['identifier']['value'] ?? ''));
+            $wild = ! empty($authorization['wildcard']);
+            $requested = $wild ? '*.' . $identifier : $identifier;
+            if (! in_array($requested, $domains, true) && ! in_array($identifier, $domains, true)) throw new RuntimeException('The ACME server requested authorization for an unexpected identifier.');
+            $challenge = $client->find_dns_challenge($authorization);
+            $token = (string) $challenge['token'];
+            $record_name = '_acme-challenge.' . ltrim($identifier, '*.');
+            $record_value = $client->dns_txt_value($token);
+            $records[] = ['domain' => $requested, 'name' => $record_name, 'value' => $record_value];
+            $auths[] = ['url' => esc_url_raw((string) $auth_url), 'challenge_url' => esc_url_raw((string) $challenge['url']), 'domain' => $requested];
+        }
+        if (empty($auths)) throw new RuntimeException('The ACME order is already authorized; start a new request to continue.');
+        // Ensure the root exists first, then create the fixed pending directory
+        // through the path validator. Arbitrary paths from options are never used.
+        volissam_acme_storage_dir();
+        $pending_dir = volissam_acme_dns_pending_dir(true);
+        if ($pending_dir === '') throw new RuntimeException('Unable to create or validate private DNS challenge storage.');
+        $private_path = trailingslashit($pending_dir) . 'private-key.pem';
+        $csr_path = trailingslashit($pending_dir) . 'request.csr.der';
+        volissam_acme_write_private_file($private_path, $cert_private_pem);
+        volissam_acme_write_private_file($csr_path, $csr_der);
+        $state = [
+            'created_at' => time(),
+            'environment' => $environment,
+            'domains' => $domains,
+            'order_url' => esc_url_raw((string) $order['_order_url']),
+            'finalize_url' => esc_url_raw((string) $order['finalize']),
+            'kid' => esc_url_raw($kid),
+            'records' => $records,
+            'authorizations' => $auths,
+            'private_key_path' => $private_path,
+            'csr_path' => $csr_path,
+        ];
+        update_option(VOLISSAM_OPT_ACME_DNS_PENDING, $state, false);
+        return $state;
+    } catch (Throwable $e) {
+        // If pending state was not committed yet, remove any partially written
+        // private material from the protected temporary directory.
+        if (empty(get_option(VOLISSAM_OPT_ACME_DNS_PENDING, []))) {
+            volissam_acme_dns_clear_pending();
+        }
+        $meta = volissam_acme_get_meta($environment);
+        $meta['last_attempt'] = time();
+        $meta['last_error'] = sanitize_text_field($e->getMessage());
+        $meta['last_operation'] = 'dns_issue';
+        volissam_acme_update_meta($environment, $meta);
+        throw $e;
+    } finally {
+        volissam_acme_release_lock($lock);
+    }
+}
+
+function volissam_acme_complete_dns_order(): array
+{
+    // Lock before reading pending state/files so cancellation or a new DNS order
+    // cannot replace/delete the private material while completion is in progress.
+    $lock = volissam_acme_acquire_lock();
+    $state = [];
+    $environment = 'production';
+    try {
+        $state = volissam_acme_dns_get_pending();
+        if (empty($state['order_url']) || empty($state['finalize_url']) || empty($state['records']) || empty($state['authorizations'])) {
+            throw new RuntimeException('No pending DNS-01 certificate request was found.');
+        }
+        if ((int) ($state['created_at'] ?? 0) < time() - DAY_IN_SECONDS) {
+            volissam_acme_dns_clear_pending();
+            throw new RuntimeException('The pending DNS challenge is too old. Start a new certificate request.');
+        }
+        $dns = volissam_acme_dns_txt_records_ready($state);
+        foreach ($dns as $record) {
+            if (empty($record['found'])) throw new RuntimeException('DNS TXT record not detected yet: ' . sanitize_text_field((string) $record['name']));
+        }
+
+        $environment = (($state['environment'] ?? '') === 'staging') ? 'staging' : 'production';
+        $domains = array_values(array_map('strval', (array) ($state['domains'] ?? [])));
+        $root = (string) get_option(VOLISSAM_OPT_ACME_STORAGE, '');
+        $pending_dir = volissam_acme_dns_pending_dir(false);
+        if ($root === '' || $pending_dir === '') throw new RuntimeException('The pending DNS storage is unavailable or failed ownership validation. Start a new request.');
+
+        $private_path = trailingslashit($pending_dir) . 'private-key.pem';
+        $csr_path = trailingslashit($pending_dir) . 'request.csr.der';
+        // Reject tampered state that attempts to point Volixta at another file, even
+        // though the implementation no longer trusts these option values for reads.
+        if ((string) ($state['private_key_path'] ?? '') !== $private_path || (string) ($state['csr_path'] ?? '') !== $csr_path) {
+            throw new RuntimeException('The pending DNS certificate state failed path validation. Start a new request.');
+        }
+        if (! volissam_acme_validate_child_path($root, $private_path, true)
+            || ! volissam_acme_validate_child_path($root, $csr_path, true)) {
+            throw new RuntimeException('The pending private certificate data failed storage validation. Start a new request.');
+        }
+        $private_pem = volissam_fs_get_contents($private_path);
+        $csr_der = volissam_fs_get_contents($csr_path);
+        if (! is_string($private_pem) || $private_pem === '' || ! is_string($csr_der) || $csr_der === '') {
+            throw new RuntimeException('The pending private certificate data is unavailable. Start a new request.');
+        }
+
+        volissam_maybe_extend_time(300);
+        $account_key = volissam_acme_account_key();
+        $client = new Volissam_ACME_Client(volissam_acme_directory_url($environment), $account_key, (string) ($state['kid'] ?? ''));
+        foreach ((array) $state['authorizations'] as $auth) {
+            $auth_url = (string) ($auth['url'] ?? '');
+            $challenge_url = (string) ($auth['challenge_url'] ?? '');
+            if ($auth_url === '' || $challenge_url === '') continue;
+            $authorization = $client->get_authorization($auth_url);
+            if (($authorization['status'] ?? '') === 'valid') continue;
+            $client->trigger_challenge($challenge_url);
+            $client->wait_for_authorization($auth_url, 20);
+        }
+        $client->finalize_order((string) $state['finalize_url'], $csr_der);
+        $completed = $client->wait_for_order((string) $state['order_url'], 20);
+        $fullchain = $client->download_certificate((string) $completed['certificate']);
+        $meta = volissam_acme_store_completed_order($environment, $domains, $private_pem, $fullchain);
+        volissam_acme_dns_clear_pending();
+        return $meta;
+    } catch (Throwable $e) {
+        if (! empty($state)) {
+            $meta = volissam_acme_get_meta($environment);
+            $meta['last_attempt'] = time();
+            $meta['last_error'] = sanitize_text_field($e->getMessage());
+            $meta['last_operation'] = 'dns_issue';
+            volissam_acme_update_meta($environment, $meta);
+            // Certificate issuance may have succeeded even when the hosting-panel
+            // installation step failed. In that case the issued files are already
+            // stored and the ACME order must not remain presented as pending.
+            if (! empty($meta['last_success']) && (int) $meta['last_success'] >= (int) ($state['created_at'] ?? 0) && ! empty($meta['fullchain_path'])) {
+                volissam_acme_dns_clear_pending();
+            }
+        }
+        throw $e;
+    } finally {
+        volissam_acme_release_lock($lock);
+    }
+}
+
+function volissam_acme_auto_renew_available(): bool
 {
     $settings = volissam_acme_get_settings();
     if (empty($settings['auto_renew']) || empty($settings['terms_accepted_at'])) return false;
+    if (($settings['challenge_mode'] ?? 'http-01') === 'dns-01') return false; // Manual DNS confirmation is required.
 
     $meta = volissam_acme_get_meta('production');
     if (empty($meta['last_success']) || empty($meta['valid_to'])) return false;
@@ -1530,20 +2299,31 @@ function volissam_acme_should_auto_renew(): bool
     $profiles = function_exists('volissam_hosting_profiles') ? volissam_hosting_profiles() : [];
     $profile = isset($profiles[$hosting['id'] ?? '']) ? $profiles[$hosting['id']] : [];
 
-    // Provider-managed SSL renews outside WordPress.
+    // Provider-managed SSL renews outside WordPress, so Volixta must not claim
+    // that its own unattended ACME renewal is active for those environments.
     if (! empty($profile) && empty($profile['local_generation'])) return false;
 
-    // Locally generated certificates that must be installed after renewal are only
-    // renewed unattended when an authenticated hosting installer is enabled.
+    // Locally generated certificates that require reinstallation are only safe
+    // to renew unattended when an authenticated hosting installer is enabled.
     if (! empty($profile['renewal_install'])) {
         if (! function_exists('volissam_hosting_auto_install_enabled') || ! volissam_hosting_auto_install_enabled()) return false;
     }
 
-    return ((int)$meta['valid_to'] - time()) <= 30 * DAY_IN_SECONDS;
+    return true;
+}
+
+function volissam_acme_should_auto_renew(): bool
+{
+    if (! volissam_acme_auto_renew_available()) return false;
+    $meta = volissam_acme_get_meta('production');
+    return ((int) $meta['valid_to'] - time()) <= 30 * DAY_IN_SECONDS;
 }
 
 function volissam_acme_run_scheduled_renewal(): void
 {
+    // Server-level ACME storage is shared by a Multisite installation. Even if
+    // a stale/manual cron event exists on a subsite, never renew from there.
+    if (is_multisite() && ! is_main_site()) return;
     if (! volissam_acme_should_auto_renew()) return;
     try {
         volissam_acme_issue_certificate(false, true);
@@ -1560,7 +2340,11 @@ function volissam_acme_schedule_cron(): void
         wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', VOLISSAM_ACME_CRON_HOOK);
     }
 }
-add_action('init', 'volissam_acme_schedule_cron');
+add_action('admin_init', static function (): void {
+    if (is_multisite() && ! is_main_site()) return;
+    if (function_exists('volissam_can_manage_server_security') && ! volissam_can_manage_server_security()) return;
+    volissam_acme_schedule_cron();
+}, 5);
 
 function volissam_acme_clear_cron(): void
 {

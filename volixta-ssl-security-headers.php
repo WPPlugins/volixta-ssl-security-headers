@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Volixta SSL & Security Headers
  * Description: Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), secure cookies, and fix mixed content — simple & safe.
- * Version: 1.3.4
+ * Version: 1.4.0
  * Author: HELLO SITE LLC
  * Author URI: https://www.agence-hello-site.com/
  * Text Domain: volixta-ssl-security-headers
@@ -17,7 +17,7 @@
 
 if (! defined('ABSPATH')) exit;
 
-define('VOLISSAM_VERSION', '1.3.4');
+define('VOLISSAM_VERSION', '1.4.0');
 define('VOLISSAM_MARKER', 'Volixta Security Headers');
 define('VOLISSAM_REDIRECT_MARKER', 'Volixta HTTPS Redirect');
 define('VOLISSAM_OPT_PHP_REDIRECT', 'volissam_php_redirect_enabled');
@@ -28,8 +28,6 @@ define('VOLISSAM_OPT_MCF_LAST', 'volissam_mcf_last_scan'); // stocke le dernier 
 define('VOLISSAM_OPT_MCF_RUNTIME', 'volissam_mcf_runtime_enabled'); // frontend output-buffer fixer
 define('VOLISSAM_OPT_LOCAL_HTTPS_SKIPPED', 'volissam_local_https_skipped'); // local-only guided setup preference
 define('VOLISSAM_OPT_SECURE_COOKIES', 'volissam_secure_cookies_enabled');
-define('VOLISSAM_OPT_CSP_REPORTING', 'volissam_csp_reporting_enabled');
-define('VOLISSAM_OPT_CSP_REPORTS', 'volissam_csp_violation_reports');
 define('VOLISSAM_WPCONFIG_COOKIE_MARKER', 'Volixta Secure Cookie Protection');
 
 require_once plugin_dir_path(__FILE__) . 'includes/helpers.php';
@@ -37,6 +35,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/fs-helpers.php';
 require_once plugin_dir_path(__FILE__) . 'includes/browser-security.php';
 require_once plugin_dir_path(__FILE__) . 'includes/acme.php';
 require_once plugin_dir_path(__FILE__) . 'includes/hosting-integrations.php';
+require_once plugin_dir_path(__FILE__) . 'includes/security-center.php';
 
 
 // Mixed Content Fixer is needed on both admin (scanner/cleanup) and frontend (live output fixer).
@@ -82,80 +81,6 @@ function volissam_can_write_htaccess_here(): bool
     return true; // site simple ou site principal
 }
 
-/**
- * Retourne true si l'endpoint REST /wp/v2/users est publiquement listable (visiteur non loggé).
- */
-function volissam_rest_users_publicly_listable(): bool
-{
-    $cached = get_transient('volissam_rest_users_public');
-    if ($cached === '1') return true;
-    if ($cached === '0') return false;
-    // Teste vraiment l’URL publique, sans auth.
-    $url  = home_url('/wp-json/wp/v2/users?per_page=1&_fields=id');
-    $args = [
-        'timeout'     => 5,
-        'redirection' => 2,
-        'headers'     => ['Accept' => 'application/json'],
-        // 'sslverify' => false, // inutile sauf environnements très exotiques
-    ];
-    $res = wp_safe_remote_get($url, $args);
-
-    if (!is_wp_error($res)) {
-        $code = (int) wp_remote_retrieve_response_code($res);
-
-        // 401/403/404 => non listable publiquement
-        if (in_array($code, [401, 403, 404], true)) {
-            set_transient('volissam_rest_users_public', '0', 5 * MINUTE_IN_SECONDS);
-            return false;
-        }
-
-        if ($code === 200) {
-            $body = wp_remote_retrieve_body($res);
-            $json = json_decode($body, true);
-
-            // Si c'est un tableau d'objets utilisateurs => public
-            if (is_array($json) && isset($json[0]) && is_array($json[0]) && array_key_exists('id', $json[0])) {
-                set_transient('volissam_rest_users_public', '1', 5 * MINUTE_IN_SECONDS);
-                return true;
-            }
-
-            // Certaines réponses 200 peuvent être des erreurs JSON stylées : on reste prudent
-            if (is_array($json) && isset($json['code'])) {
-                set_transient('volissam_rest_users_public', '0', 5 * MINUTE_IN_SECONDS);
-                return false;
-            }
-
-            // Cas ambigu mais 200: on considère public
-            set_transient('volissam_rest_users_public', '1', 5 * MINUTE_IN_SECONDS);
-            return true;
-        }
-    }
-
-    // En cas d’erreur réseau, on retombe sur l’heuristique interne (facultatif)
-    if (! class_exists('WP_REST_Server')) {
-        require_once ABSPATH . 'wp-includes/rest-api.php';
-        rest_get_server();
-    }
-    $server = rest_get_server();
-    if (!$server) return false;
-
-    $endpoints = $server->get_routes();
-    if (isset($endpoints['/wp/v2/users']) && is_array($endpoints['/wp/v2/users'])) {
-        foreach ($endpoints['/wp/v2/users'] as $handler) {
-            if (!empty($handler['permission_callback']) && is_callable($handler['permission_callback'])) {
-                try {
-                    $req = class_exists('WP_REST_Request') ? new WP_REST_Request('GET', '/wp/v2/users') : null;
-                    $allowed = $req ? (bool) call_user_func($handler['permission_callback'], $req)
-                        : (bool) call_user_func($handler['permission_callback']);
-                    if ($allowed) return true;
-                } catch (\Throwable $e) { /* ignore */
-                }
-            }
-        }
-    }
-    return false;
-}
-
 
 /**
  * Runtime headers (for Nginx/other) — applied on each response.
@@ -163,12 +88,43 @@ function volissam_rest_users_publicly_listable(): bool
  * On n’envoie rien si le bloc .htaccess d’headers est présent sur Apache
  * (pour éviter les duplicats).
  */
+function volissam_htaccess_has_marker_text(string $marker): bool
+{
+    $file = volissam_htaccess_path();
+    if (! volissam_fs_exists($file) || is_link($file) || ! volissam_fs_is_file($file) || ! volissam_fs_is_readable($file)) return false;
+    $contents = volissam_fs_get_contents($file);
+    if (! is_string($contents)) return false;
+    return strpos($contents, '# BEGIN ' . $marker) !== false || strpos($contents, '# END ' . $marker) !== false;
+}
+
+function volissam_htaccess_state_ambiguous(): bool
+{
+    if (function_exists('volissam_server_supports_htaccess') && ! volissam_server_supports_htaccess()) return false;
+    $file = volissam_htaccess_path();
+    if (! volissam_fs_exists($file)) return false;
+    return is_link($file) || ! volissam_fs_is_file($file) || ! volissam_fs_is_readable($file);
+}
+
+function volissam_headers_htaccess_matches_config(): bool
+{
+    $actual = volissam_extract_block(VOLISSAM_MARKER);
+    if (empty($actual)) return false;
+    $expected = volissam_build_headers_from_config(volissam_get_headers_config());
+    $normalize = static function (array $lines): array {
+        return array_values(array_filter(array_map(static function ($line) {
+            return rtrim((string) $line, "\r\n");
+        }, $lines), static function ($line) { return $line !== ''; }));
+    };
+    return $normalize($actual) === $normalize($expected);
+}
+
 function volissam_headers_are_applied(): bool
 {
-    // Existing .htaccess blocks remain authoritative for upgrades from older versions.
-    if (! empty(volissam_extract_block(VOLISSAM_MARKER))) {
-        return true;
-    }
+    if (volissam_htaccess_state_ambiguous()) return false;
+    if (volissam_headers_htaccess_matches_config()) return true;
+    // Any managed marker (including malformed/stale markers) makes server state
+    // ambiguous. Fail closed instead of claiming the PHP fallback is effective.
+    if (volissam_htaccess_has_marker_text(VOLISSAM_MARKER)) return false;
     return (bool) get_option(VOLISSAM_OPT_HEADERS_ACTIVE, false);
 }
 
@@ -179,7 +135,8 @@ add_action('send_headers', function () {
         return;
     }
 
-    $has_ht_block = ! empty(volissam_extract_block(VOLISSAM_MARKER));
+    if (volissam_htaccess_state_ambiguous()) return;
+    $has_ht_block = volissam_htaccess_has_marker_text(VOLISSAM_MARKER);
     if ($has_ht_block) {
         // Apache/LiteSpeed is already applying the persisted block. Avoid duplicates.
         return;
@@ -187,29 +144,27 @@ add_action('send_headers', function () {
 
     $cfg = volissam_get_headers_config();
     $https = volissam_request_is_https();
+    $already_set = [];
+    foreach (headers_list() as $existing_header) {
+        $parts = explode(':', (string) $existing_header, 2);
+        if (! empty($parts[0])) $already_set[] = strtolower(trim((string) $parts[0]));
+    }
 
     foreach ($cfg as $name => $row) {
         if (empty($row['enabled'])) continue;
+        if (function_exists('volissam_header_is_managed_externally') && volissam_header_is_managed_externally((string) $name)) continue;
+        if (in_array(strtolower((string) $name), $already_set, true)) continue;
 
         $val = (string) ($row['value'] ?? '');
-        if (function_exists('volissam_effective_header_value')) {
-            $val = volissam_effective_header_value($name, $val);
-        }
         if ($val === '') continue;
 
         if ($name === 'Strict-Transport-Security' && !$https) continue;
         if (in_array($name, ['Content-Security-Policy', 'Content-Security-Policy-Report-Only'], true) && !$https) continue;
 
-        header(sprintf('%s: %s', $name, $val), true);
+        header(sprintf('%s: %s', $name, $val), false);
     }
 
-    if (function_exists('volissam_reporting_endpoints_header_value')) {
-        $reporting = volissam_reporting_endpoints_header_value();
-        if ($reporting !== '') {
-            header('Reporting-Endpoints: ' . $reporting, true);
-        }
-    }
-}, 11);
+}, 999);
 
 
 
@@ -224,7 +179,7 @@ function volissam_htaccess_path(): string
     return trailingslashit(get_home_path()) . '.htaccess';
 }
 
-function volissam_htaccess_backup_storage_dir(): ?string
+function volissam_htaccess_backup_allowed_dirs(): array
 {
     $htaccess = volissam_htaccess_path();
     $docroot  = dirname($htaccess);
@@ -236,10 +191,96 @@ function volissam_htaccess_backup_storage_dir(): ?string
     }
     $candidates[] = trailingslashit(WP_CONTENT_DIR) . '.volixta-backups';
 
-    foreach (array_unique($candidates) as $dir) {
+    return array_values(array_unique(array_map(
+        static function ($path) { return untrailingslashit(wp_normalize_path((string) $path)); },
+        $candidates
+    )));
+}
+
+function volissam_htaccess_backup_owner_contents(string $dir): string
+{
+    $normalized = untrailingslashit(wp_normalize_path((string) (realpath($dir) ?: $dir)));
+    $secret = function_exists('wp_salt') ? wp_salt('auth') : (defined('AUTH_KEY') ? AUTH_KEY : 'volixta');
+    $signature = hash_hmac('sha256', 'volixta-backup-storage|' . $normalized, (string) $secret);
+    return "Volixta Backup Storage\n" . $signature . "\n";
+}
+
+/** Recognize only files that Volixta 1.3.x/1.4.x could have placed here. */
+function volissam_htaccess_backup_legacy_shape_is_known(string $dir): bool
+{
+    if ($dir === '' || is_link($dir) || ! is_dir($dir)) return false;
+    $entries = @scandir($dir);
+    if (! is_array($entries)) return false;
+
+    foreach ($entries as $entry) {
+        if (in_array($entry, ['.', '..', '.volixta-owner'], true)) continue;
+        $path = trailingslashit($dir) . $entry;
+        if (in_array($entry, ['.htaccess', 'index.php'], true)) {
+            if (is_link($path) || ! is_file($path)) return false;
+            continue;
+        }
+        if (preg_match('/^(?:htaccess-auto|htaccess-safety|htaccess-safety-uninstall|wpconfig-auto|wpconfig-uninstall)-[A-Za-z0-9-]+\.txt$/', (string) $entry)) {
+            if (is_link($path) || ! is_file($path)) return false;
+            continue;
+        }
+        return false;
+    }
+    return true;
+}
+
+function volissam_validate_htaccess_backup_dir(string $dir, bool $create_marker = false): bool
+{
+    if ($dir === '' || is_link($dir) || ! is_dir($dir)) return false;
+    $normalized = untrailingslashit(wp_normalize_path($dir));
+    if (! in_array($normalized, volissam_htaccess_backup_allowed_dirs(), true)) return false;
+
+    $real = realpath($dir);
+    if (! is_string($real) || basename(wp_normalize_path($real)) !== '.volixta-backups') return false;
+
+    $marker = trailingslashit($dir) . '.volixta-owner';
+    $expected = volissam_htaccess_backup_owner_contents($dir);
+    if (! is_file($marker)) {
+        if (! $create_marker || ! volissam_htaccess_backup_legacy_shape_is_known($dir)) return false;
+        if (is_link($marker) || ! volissam_fs_create_or_verify_exact($marker, $expected, 0600)) return false;
+        volissam_fs_chmod($marker, 0600);
+    }
+    if (is_link($marker) || ! is_file($marker) || ! volissam_fs_is_readable($marker)) return false;
+    $actual = volissam_fs_get_contents($marker);
+    if (! is_string($actual)) return false;
+    if (hash_equals(hash('sha256', $expected), hash('sha256', $actual))) return true;
+
+    // Keep owned backup storage usable after a normal WordPress salts rotation,
+    // but never adopt an arbitrary same-named directory on marker mismatch.
+    if ($create_marker
+        && preg_match('/^Volixta Backup Storage\n[a-f0-9]{64}\n$/', $actual)
+        && volissam_htaccess_backup_legacy_shape_is_known($dir)
+        && function_exists('volissam_fs_replace_exact_existing')
+        && volissam_fs_replace_exact_existing($marker, $expected, 0600)) {
+        return true;
+    }
+    return false;
+}
+
+function volissam_htaccess_backup_storage_dir(): ?string
+{
+    $docroot = dirname(volissam_htaccess_path());
+
+    foreach (volissam_htaccess_backup_allowed_dirs() as $dir) {
+        $normalized_dir = untrailingslashit(wp_normalize_path($dir));
+        $normalized_doc = untrailingslashit(wp_normalize_path($docroot));
+        $inside_public = $normalized_dir === $normalized_doc
+            || strpos($normalized_dir, trailingslashit($normalized_doc)) === 0;
+        if ($inside_public && (! function_exists('volissam_server_supports_htaccess') || ! volissam_server_supports_htaccess())) {
+            // A backup may contain secrets or rewrite rules. Never create a new
+            // web-addressable backup on a stack that ignores .htaccess deny rules.
+            continue;
+        }
         if (is_link($dir)) continue;
         if (! is_dir($dir) && ! wp_mkdir_p($dir)) continue;
         if (! volissam_fs_is_dir($dir) || ! volissam_fs_is_writable($dir)) continue;
+        // Never chmod, prune, or write into a same-named directory that Volixta
+        // cannot prove it owns (or safely recognize as a 1.3.x legacy layout).
+        if (! volissam_validate_htaccess_backup_dir($dir, true)) continue;
 
         volissam_fs_chmod($dir, 0700);
         if (DIRECTORY_SEPARATOR !== '\\') {
@@ -264,6 +305,90 @@ function volissam_htaccess_backup_storage_dir(): ?string
         return $dir;
     }
     return null;
+}
+
+/** Describe whether the current .htaccess backup directory is under the public web root. */
+function volissam_htaccess_backup_security_status(?string $dir = null): array
+{
+    if ($dir === null || $dir === '') {
+        $meta = get_option(VOLISSAM_OPT_HTACCESS_SAFETY, []);
+        $dir = is_array($meta) && ! empty($meta['path']) ? dirname((string) $meta['path']) : '';
+    }
+    $inside_public = $dir !== '' && function_exists('volissam_path_is_inside_public_root')
+        ? volissam_path_is_inside_public_root($dir)
+        : false;
+    $htaccess_effective = ! $inside_public || (function_exists('volissam_server_supports_htaccess') && volissam_server_supports_htaccess());
+    return [
+        'path' => $dir,
+        'inside_public' => $inside_public,
+        'htaccess_effective' => $htaccess_effective,
+        'requires_cleanup' => $inside_public && ! $htaccess_effective,
+    ];
+}
+
+function volissam_htaccess_backup_cleanup_warning(array $meta): string
+{
+    if (empty($meta['inside_public'])) return '';
+    if (empty($meta['htaccess_effective'])) {
+        return __('This backup is inside the public web root and this server does not enforce .htaccess protection. Keep the downloaded copy somewhere private, then use Delete Server Copy.', 'volixta-ssl-security-headers');
+    }
+    return __('This backup is inside the public web root. Volixta added Apache access protection, but after downloading the recovery copy, use Delete Server Copy when you no longer need it on the server.', 'volixta-ssl-security-headers');
+}
+
+/** Validate the current safety-backup metadata, path and recorded digest. */
+function volissam_validate_htaccess_safety_backup_meta(array $meta): array
+{
+    if (empty($meta['path']) || empty($meta['sha256']) || ! preg_match('/^[a-f0-9]{64}$/i', (string) $meta['sha256'])) {
+        return [];
+    }
+
+    $path = (string) $meta['path'];
+    $real = realpath($path);
+    if (! is_string($real) || $real === '' || is_link($path) || ! is_file($real) || ! is_readable($real)) return [];
+
+    $basename = basename($real);
+    if (! preg_match('/^htaccess-safety-[A-Za-z0-9-]+\.txt$/', $basename)) return [];
+
+    $real_normalized = wp_normalize_path($real);
+    $allowed = false;
+    foreach (volissam_htaccess_backup_allowed_dirs() as $dir) {
+        if (! volissam_validate_htaccess_backup_dir($dir, true)) continue;
+        $root = realpath($dir);
+        if (! is_string($root) || $root === '') continue;
+        $root = untrailingslashit(wp_normalize_path($root));
+        if (strpos($real_normalized, trailingslashit($root)) === 0) {
+            $allowed = true;
+            break;
+        }
+    }
+    if (! $allowed) return [];
+
+    $contents = volissam_fs_get_contents($real);
+    if ($contents === false || ! hash_equals(strtolower((string) $meta['sha256']), hash('sha256', $contents))) return [];
+
+    $meta['path'] = $real;
+    return $meta;
+}
+
+/** Delete the current user-created .htaccess safety backup only after validating its managed path and digest. */
+function volissam_delete_htaccess_safety_backup(): bool
+{
+    $raw = get_option(VOLISSAM_OPT_HTACCESS_SAFETY, []);
+    if (! is_array($raw) || empty($raw['path'])) {
+        delete_option(VOLISSAM_OPT_HTACCESS_SAFETY);
+        return true;
+    }
+
+    $meta = volissam_validate_htaccess_safety_backup_meta($raw);
+    if (empty($meta['path'])) return false;
+
+    $real = (string) $meta['path'];
+    wp_delete_file($real);
+    clearstatcache(true, $real);
+    if (is_file($real)) return false;
+
+    delete_option(VOLISSAM_OPT_HTACCESS_SAFETY);
+    return true;
 }
 
 function volissam_prune_htaccess_backups(string $prefix, int $keep = 3): void
@@ -296,15 +421,15 @@ function volissam_backup_htaccess(): ?string
     $backup = trailingslashit($dir) . 'htaccess-auto-' . gmdate('Ymd-His') . '-' . wp_generate_password(6, false, false) . '.txt';
     $contents = volissam_fs_get_contents($file);
     if ($contents === false) return null;
-    $written = volissam_fs_put_contents($backup, $contents, 0600);
+    // Never overwrite an existing path, even on an extremely unlikely random-name collision.
+    $written = volissam_fs_create_or_verify_exact($backup, $contents, 0600);
     if (! $written) {
-        if (is_file($backup)) wp_delete_file($backup);
         return null;
     }
     volissam_fs_chmod($backup, 0600);
     $copy = volissam_fs_get_contents($backup);
     if ($copy === false || ! hash_equals(hash('sha256', $contents), hash('sha256', $copy))) {
-        wp_delete_file($backup);
+        if (volissam_fs_exists($backup) && ! is_link($backup)) volissam_fs_delete($backup);
         return null;
     }
     volissam_prune_htaccess_backups('htaccess-auto-', 3);
@@ -333,24 +458,27 @@ function volissam_create_htaccess_safety_backup(): array
     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
     if ($contents === false) throw new RuntimeException('Volixta could not read the current .htaccess file.');
 
-    $written = volissam_fs_put_contents($backup, $contents, 0600);
+    // Never overwrite an existing path, even on an extremely unlikely random-name collision.
+    $written = volissam_fs_create_or_verify_exact($backup, $contents, 0600);
     if (! $written) {
-        if (is_file($backup)) wp_delete_file($backup);
         throw new RuntimeException('Volixta could not write the safety backup.');
     }
     volissam_fs_chmod($backup, 0600);
     $backup_copy = volissam_fs_get_contents($backup);
     if ($backup_copy === false || ! hash_equals(hash('sha256', $contents), hash('sha256', $backup_copy))) {
-        wp_delete_file($backup);
+        if (volissam_fs_exists($backup) && ! is_link($backup)) volissam_fs_delete($backup);
         throw new RuntimeException('The .htaccess safety backup could not be verified. The original file was not changed.');
     }
 
+    $security = volissam_htaccess_backup_security_status($dir);
     $meta = [
         'path'          => $backup,
         'created_at'    => time(),
         'original_path' => $file,
         'sha256'        => hash('sha256', $contents),
         'size'          => strlen($contents),
+        'inside_public' => ! empty($security['inside_public']),
+        'htaccess_effective' => ! empty($security['htaccess_effective']),
     ];
     update_option(VOLISSAM_OPT_HTACCESS_SAFETY, $meta, false);
     volissam_prune_htaccess_backups('htaccess-safety-', 3);
@@ -360,18 +488,7 @@ function volissam_create_htaccess_safety_backup(): array
 function volissam_get_htaccess_safety_backup(): array
 {
     $meta = get_option(VOLISSAM_OPT_HTACCESS_SAFETY, []);
-    if (! is_array($meta) || empty($meta['path'])) return [];
-
-    $path = (string) $meta['path'];
-    $dir  = volissam_htaccess_backup_storage_dir();
-    $real = realpath($path);
-    $root = $dir !== null ? realpath($dir) : false;
-    if (! $real || ! $root || is_link($real) || ! is_file($real) || ! is_readable($real)
-        || strpos(wp_normalize_path($real), trailingslashit(wp_normalize_path($root))) !== 0) {
-        return [];
-    }
-    $meta['path'] = $real;
-    return $meta;
+    return is_array($meta) ? volissam_validate_htaccess_safety_backup_meta($meta) : [];
 }
 
 /**
@@ -531,16 +648,15 @@ function volissam_atomic_replace_htaccess(string $file, string $snapshot, string
     // Keep the temporary file in the same directory so WP_Filesystem_Direct::move()
     // uses a same-filesystem rename on normal WordPress hosting.
     $tmp = trailingslashit($dir) . '.volixta-htaccess-' . wp_generate_password(12, false, false) . '.tmp';
-    if (volissam_fs_exists($tmp)) {
-        volissam_fs_delete($tmp);
-    }
 
     $mode = $existed ? (@fileperms($file) & 0777) : 0644;
     if (! $mode) $mode = 0644;
 
-    if (! volissam_fs_put_contents($tmp, $replacement, $mode)) {
-        volissam_fs_delete($tmp);
-        volissam_set_last_error('Could not write the temporary .htaccess file. No changes were made.');
+    // Create the temporary inode exclusively. Never delete/recreate or use an
+    // overwrite-capable write here: that would leave a small symlink/race window
+    // between the existence check and the write of sensitive server config.
+    if (! volissam_fs_create_or_verify_exact($tmp, $replacement, $mode)) {
+        volissam_set_last_error('Could not create the temporary .htaccess file exclusively. No changes were made.');
         return false;
     }
     $tmp_contents = volissam_fs_get_contents($tmp);
@@ -583,9 +699,10 @@ function volissam_atomic_replace_htaccess(string $file, string $snapshot, string
         return false;
     }
 
-    if (! volissam_fs_move($tmp, $file, true)) {
-        volissam_fs_delete($tmp);
-        volissam_set_last_error('The .htaccess replacement failed on this hosting. The original file was left untouched.');
+    if (! function_exists('volissam_fs_atomic_replace_existing_no_delete')
+        || ! volissam_fs_atomic_replace_existing_no_delete($tmp, $file)) {
+        if (volissam_fs_exists($tmp)) volissam_fs_delete($tmp);
+        volissam_set_last_error('The atomic .htaccess replacement failed on this hosting. The original file was left untouched.');
         return false;
     }
 
@@ -671,20 +788,18 @@ function volissam_write_block(string $marker, array $lines): bool
             $prefix = substr($original, 0, (int) $loc['start']);
             $suffix = substr($original, (int) $loc['end']);
             $replacement = $prefix . $block . $suffix;
-            // Strong invariant: removing the Volixta block from the proposed file
-            // must yield exactly the same unrelated bytes as before.
-            if ($prefix . $suffix !== substr($original, 0, (int) $loc['start']) . substr($original, (int) $loc['end'])) {
-                volissam_set_last_error('Unrelated .htaccess content verification failed. No changes were made.');
-                return false;
-            }
         } else {
             // Append only; never normalize/truncate/reformat pre-existing content.
             $separator = ($original === '' || preg_match('/(?:\r\n|\r|\n)$/', $original)) ? '' : $eol;
             $replacement = $original . $separator . $block;
-            if (substr($replacement, 0, strlen($original)) !== $original) {
-                volissam_set_last_error('Unrelated .htaccess content verification failed. No changes were made.');
-                return false;
-            }
+        }
+
+        // Strong invariant: after stripping the one managed block from both
+        // snapshots, every unrelated byte must remain identical.
+        if (! function_exists('volissam_fs_marker_only_replacement_is_safe')
+            || ! volissam_fs_marker_only_replacement_is_safe($original, $replacement, $marker)) {
+            volissam_set_last_error('Unrelated .htaccess content verification failed. No changes were made.');
+            return false;
         }
     
         if (! volissam_atomic_replace_htaccess($file, $original, $replacement, $existed)) {
@@ -747,7 +862,8 @@ function volissam_remove_block(string $marker): bool
         $prefix = substr($original, 0, (int) $loc['start']);
         $suffix = substr($original, (int) $loc['end']);
         $replacement = $prefix . $suffix;
-        if ($replacement !== $prefix . $suffix) {
+        if (! function_exists('volissam_fs_marker_only_replacement_is_safe')
+            || ! volissam_fs_marker_only_replacement_is_safe($original, $replacement, $marker)) {
             volissam_set_last_error('Unrelated .htaccess content verification failed. No changes were made.');
             return false;
         }
@@ -789,8 +905,8 @@ function volissam_default_headers_config(): array
 
         // CSP
         'Content-Security-Policy'                   => ['enabled' => true,  'value' => "upgrade-insecure-requests;"],
-        'Content-Security-Policy-Report-Only'       => ['enabled' => false, 'value' => function_exists('volissam_default_csp_report_only_policy') ? volissam_default_csp_report_only_policy() : "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"],
-        'X-Content-Security-Policy'                 => ['enabled' => true,  'value' => "default-src 'self'; img-src *; media-src * data:;"],
+        'Content-Security-Policy-Report-Only'       => ['enabled' => false, 'value' => "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; media-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"],
+        'X-Content-Security-Policy'                 => ['enabled' => false, 'value' => "default-src 'self'; img-src *; media-src * data:;"],
 
         // Permissions & Referrer
         'Permissions-Policy'                        => ['enabled' => true,  'value' => "accelerometer=(), autoplay=(), camera=(), cross-origin-isolated=(), display-capture=(self), encrypted-media=(), fullscreen=*, geolocation=(self), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=*, picture-in-picture=*, publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=*, usb=(), xr-spatial-tracking=(), gamepad=(), serial=()"],
@@ -798,9 +914,9 @@ function volissam_default_headers_config(): array
 
         // Cross-Origin isolation
         'Cross-Origin-Opener-Policy'                => ['enabled' => true,  'value' => 'unsafe-none'],
-        'Cross-Origin-Opener-Policy-Report-Only'    => ['enabled' => true,  'value' => "unsafe-none; report-to='default'"],
+        'Cross-Origin-Opener-Policy-Report-Only'    => ['enabled' => false, 'value' => "unsafe-none; report-to='default'"],
         'Cross-Origin-Embedder-Policy'              => ['enabled' => true,  'value' => "unsafe-none; report-to='default'"],
-        'Cross-Origin-Embedder-Policy-Report-Only'  => ['enabled' => true,  'value' => "unsafe-none; report-to='default'"],
+        'Cross-Origin-Embedder-Policy-Report-Only'  => ['enabled' => false, 'value' => "unsafe-none; report-to='default'"],
         'Cross-Origin-Resource-Policy'              => ['enabled' => true,  'value' => 'cross-origin'],
 
         // Security headers
@@ -819,15 +935,22 @@ function volissam_get_headers_config(): array
     $defaults = volissam_default_headers_config();
     $stored   = get_option(VOLISSAM_OPT_HEADERS, []);
     if (! is_array($stored)) $stored = [];
+
+    // Only return headers that Volixta explicitly knows how to manage. This is
+    // deliberately rebuilt from the defaults instead of returning the stored
+    // array wholesale, so stale/corrupted option data cannot inject an
+    // arbitrary header name. Stored values are also normalized to a single
+    // bounded HTTP line before they can reach header() or .htaccess.
+    $out = [];
     foreach ($defaults as $k => $def) {
-        if (!isset($stored[$k]) || !is_array($stored[$k])) {
-            $stored[$k] = $def;
-        } else {
-            $stored[$k]['enabled'] = isset($stored[$k]['enabled']) ? (bool)$stored[$k]['enabled'] : $def['enabled'];
-            $stored[$k]['value']   = isset($stored[$k]['value'])   ? (string)$stored[$k]['value']   : $def['value'];
-        }
+        $row = (isset($stored[$k]) && is_array($stored[$k])) ? $stored[$k] : [];
+        $enabled = array_key_exists('enabled', $row) ? (bool) $row['enabled'] : (bool) $def['enabled'];
+        $value = array_key_exists('value', $row) ? (string) $row['value'] : (string) $def['value'];
+        $value = preg_replace('/[\r\n\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', ' ', trim($value));
+        $value = substr((string) $value, 0, 4096);
+        $out[$k] = ['enabled' => $enabled, 'value' => $value];
     }
-    return $stored;
+    return $out;
 }
 function volissam_sanitize_headers_config(array $input): array
 {
@@ -851,6 +974,7 @@ function volissam_build_headers_from_config(array $cfg): array
 
     foreach ($cfg as $name => $row) {
         if (empty($row['enabled'])) continue;
+        if (function_exists('volissam_header_is_managed_externally') && volissam_header_is_managed_externally((string) $name)) continue;
 
         // Defense in depth: skip HSTS if not on HTTPS
         if ($name === 'Strict-Transport-Security' && ! $https) {
@@ -858,82 +982,72 @@ function volissam_build_headers_from_config(array $cfg): array
         }
 
         $val = (string) $row['value'];
-        if (function_exists('volissam_effective_header_value')) {
-            $val = volissam_effective_header_value($name, $val);
-        }
         if ($val === '') continue;
         $lines[] = 'Header set ' . $name . ' "' . addcslashes($val, '\\"') . '"';
     }
 
-    if (function_exists('volissam_reporting_endpoints_header_value')) {
-        $reporting = volissam_reporting_endpoints_header_value();
-        if ($reporting !== '') {
-            $lines[] = 'Header set Reporting-Endpoints "' . addcslashes($reporting, '\\"') . '"';
-        }
-    }
 
     $lines[] = '</IfModule>';
     return $lines;
 }
 
-// --- Nginx snippets (affichage uniquement) ---
-function volissam_nginx_headers_snippet(array $cfg): string
-{
-    $https = volissam_request_is_https();
-    $lines = [];
-    foreach ($cfg as $name => $row) {
-        if (empty($row['enabled'])) continue;
-        if ($name === 'Strict-Transport-Security' && !$https) continue;
-        $val = trim((string)($row['value'] ?? ''));
-        if (function_exists('volissam_effective_header_value')) {
-            $val = volissam_effective_header_value($name, $val);
-        }
-        if ($val === '') continue;
-        $lines[] = 'add_header ' . $name . ' "' . addcslashes($val, '\\"') . "\" always;";
-    }
-    if (function_exists('volissam_reporting_endpoints_header_value')) {
-        $reporting = volissam_reporting_endpoints_header_value();
-        if ($reporting !== '') {
-            $lines[] = 'add_header Reporting-Endpoints "' . addcslashes($reporting, '\\"') . "\" always;";
-        }
-    }
-    return implode("\n", $lines);
-}
-function volissam_nginx_redirect_snippet(): string
-{
-    return implode("\n", [
-        '# Redirect HTTP -> HTTPS',
-        'server {',
-        '    listen 80;',
-        '    listen [::]:80;',
-        '    server_name example.com www.example.com; # ← replace with your domain',
-        '    return 301 https://$host$request_uri;',
-        '}',
-    ]);
-}
 
 
 /** -----------------------------
  * Rules content (redirect)
  * ----------------------------- */
+function volissam_redirect_htaccess_matches_config(): bool
+{
+    if (function_exists('volissam_htaccess_state_ambiguous') && volissam_htaccess_state_ambiguous()) {
+        return false;
+    }
+
+    $block = volissam_extract_block(VOLISSAM_REDIRECT_MARKER);
+    if (empty($block)) {
+        return false;
+    }
+
+    $expected = volissam_redirect_block();
+    return ! empty($expected) && array_values($block) === array_values($expected);
+}
+
+function volissam_redirect_is_applied(): bool
+{
+    if (volissam_redirect_htaccess_matches_config()) {
+        return true;
+    }
+
+    // A stale or malformed managed marker is an ambiguous server state. Do not
+    // claim the PHP fallback is the effective redirect until the server block
+    // has been inspected/repaired.
+    if (function_exists('volissam_htaccess_has_marker_text')
+        && volissam_htaccess_has_marker_text(VOLISSAM_REDIRECT_MARKER)) {
+        return false;
+    }
+
+    return (bool) get_option(VOLISSAM_OPT_PHP_REDIRECT, false);
+}
+
 function volissam_redirect_block(): array
 {
     // Persist redirects only to the canonical configured host; never write a request Host header to .htaccess.
-    $host = function_exists('volissam_home_host') ? volissam_home_host() : '';
-    if ($host === '') {
-        return [];
-    }
+    $endpoint = function_exists('volissam_https_endpoint_for_url')
+        ? volissam_https_endpoint_for_url((string) home_url('/'))
+        : ['host' => function_exists('volissam_home_host') ? volissam_home_host() : '', 'port' => 443];
+    $host = (string) ($endpoint['host'] ?? '');
+    $port = (int) ($endpoint['port'] ?? 443);
+    if ($host === '') return [];
+    $authority_host = filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? '[' . $host . ']' : $host;
+    $authority = $authority_host . ($port !== 443 ? ':' . $port : '');
 
     return [
         '<IfModule mod_rewrite.c>',
         'RewriteEngine On',
+        // Do not trust client-controlled forwarding headers in persisted server
+        // rules. Trusted reverse-proxy sites use Volixta's PHP redirect path.
         'RewriteCond %{HTTPS} !=on [NC]',
-        'RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]',
-        'RewriteCond %{HTTP:X-Forwarded-SSL} !^on$ [NC]',
-        'RewriteCond %{HTTP:X-Forwarded-Scheme} !^https$ [NC]',
-        'RewriteCond %{HTTP:CF-Visitor} !https [NC]',
         'RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/',
-        'RewriteRule ^ https://' . $host . '%{REQUEST_URI} [R=301,L,NE]',
+        'RewriteRule ^ https://' . $authority . '%{REQUEST_URI} [R=301,L,NE]',
         '</IfModule>',
     ];
 }
@@ -987,14 +1101,14 @@ function volissam_can_htaccess_redirect(): array
     if (volissam_server_is_nginx()) return [false, 'Nginx detected']; // <-- pas de .htaccess
     if (volissam_is_localhost()) return [false, 'Local environment'];
     if (! volissam_has_valid_ssl() && ! volissam_is_localhost()) return [false, 'No valid public SSL'];
+    // A reverse proxy that terminates TLS may send HTTP to the origin. Persisted
+    // .htaccess rules cannot safely trust arbitrary forwarding headers, so use
+    // the PHP redirect path where Volixta can validate the proxy hop first.
+    if (function_exists('volissam_proxy_headers_are_trusted') && volissam_proxy_headers_are_trusted()) {
+        return [false, 'Trusted reverse proxy detected'];
+    }
     if (! volissam_htaccess_writable_or_creatable()) return [false, '.htaccess not writable/creatable'];
     if (! volissam_has_mod_rewrite()) return [false, 'mod_rewrite not available / non-Apache'];
-    return [true, 'OK'];
-}
-function volissam_php_fallback_available(): array
-{
-    if (volissam_is_localhost()) return [false, 'Local environment'];
-    if (! volissam_has_valid_ssl() && ! volissam_is_localhost()) return [false, 'No valid public SSL'];
     return [true, 'OK'];
 }
 
@@ -1010,14 +1124,19 @@ if (! is_admin()) {
         if (volissam_request_is_https()) return;
         if (function_exists('volissam_is_acme_challenge_request') && volissam_is_acme_challenge_request()) return;
 
-        $host = (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
-        $host = strtolower(rtrim(trim($host), '.'));
+        $endpoint = function_exists('volissam_https_endpoint_for_url')
+            ? volissam_https_endpoint_for_url((string) home_url('/'))
+            : ['host' => (string) wp_parse_url(home_url('/'), PHP_URL_HOST), 'port' => 443];
+        $host = strtolower(rtrim(trim((string) ($endpoint['host'] ?? '')), '.'));
+        $port = (int) ($endpoint['port'] ?? 443);
         $uri  = volissam_server_value('REQUEST_URI');
 
         if ($uri === '') $uri = '/';
 
         if ($host) {
-            wp_safe_redirect('https://' . $host . $uri, 301);
+            $authority_host = filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? '[' . $host . ']' : $host;
+            $authority = $authority_host . ($port !== 443 ? ':' . $port : '');
+            wp_safe_redirect('https://' . $authority . $uri, 301);
             exit;
         }
     }, 0);
@@ -1063,30 +1182,13 @@ add_action('admin_enqueue_scripts', function () {
         );
     }
 
-    // State for JS
-    $mcf_last = get_option(VOLISSAM_OPT_MCF_LAST, ['posts' => 0, 'postmeta' => 0, 'options' => 0, 'total' => 0, 'ts' => 0]);
+    // Keep the localized JavaScript state intentionally small and compute
+    // only values that are still consumed by admin.js.
     $state = [
-        'isLocal'          => volissam_is_localhost(),
-        'httpsRequest'     => volissam_request_is_https(),
-        'sslValid'         => volissam_has_valid_ssl(),
-        'sslInfo'          => volissam_get_ssl_info(),
-        'wpHttps'          => volissam_wp_urls_are_https(),
-        'phpRedirectOn'    => (bool) get_option(VOLISSAM_OPT_PHP_REDIRECT, false),
-        'htaccessHeaders'  => volissam_headers_are_applied(),
-        'htaccessRedirect' => !empty(volissam_extract_block(VOLISSAM_REDIRECT_MARKER)),
-        'canHtaccess'      => volissam_can_htaccess_redirect()[0],
-        'phpAvail'         => volissam_php_fallback_available()[0],
-        'mcf'              => $mcf_last,
-        'mcfRuntime'       => (bool) get_option(VOLISSAM_OPT_MCF_RUNTIME, false),
-        'mcfLiveCheck'     => function_exists('volissam_mcf_get_cached_live_check') ? volissam_mcf_get_cached_live_check() : [],
-        'mcfDeep'          => function_exists('volissam_mcf_deep_get_state') ? volissam_mcf_deep_public_state(volissam_mcf_deep_get_state()) : [],
-        'ajaxUrl'          => admin_url('admin-ajax.php'),
-        'isNginx'          => volissam_server_is_nginx(),
-        'isApache'         => volissam_server_is_apache(),
-        'serverSig'        => volissam_server_signature(),
-        'nonce'            => wp_create_nonce('volissam_action'),
-        'acmeMeta'         => function_exists('volissam_acme_get_meta') ? volissam_acme_get_meta('production') : [],
-        'acmeStagingMeta'  => function_exists('volissam_acme_get_meta') ? volissam_acme_get_meta('staging') : [],
+        'ajaxUrl'  => admin_url('admin-ajax.php'),
+        'nonce'    => wp_create_nonce('volissam_action'),
+        'mcfDeep'  => function_exists('volissam_mcf_deep_get_state') ? volissam_mcf_deep_public_state(volissam_mcf_deep_get_state()) : [],
+        'acmeMeta' => function_exists('volissam_acme_get_meta') ? volissam_acme_get_meta('production') : [],
     ];
 
     wp_localize_script('volissam-admin', 'VOLISSAM_STATE', $state);
@@ -1193,7 +1295,7 @@ function volissam_render_pro_page()
                     </article>
 
                     <div class="volissam-suite-group-title">
-                        <span><?php echo esc_html__('Security & Monitoring', 'volixta-ssl-security-headers'); ?></span>
+                        <span><?php echo esc_html__('Security', 'volixta-ssl-security-headers'); ?></span>
                     </div>
 
                     <article class="volissam-pro-card">
@@ -1202,11 +1304,7 @@ function volissam_render_pro_page()
                     </article>
                     <article class="volissam-pro-card">
                         <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 2 20h20L12 2Zm0 5.2L18.6 18H5.4L12 7.2ZM11 10v4h2v-4h-2Zm0 5.5v2h2v-2h-2Z"/></svg></div>
-                        <div class="volissam-pro-card-copy"><div class="volissam-pro-card-title"><h3><?php echo esc_html__('Security Alerts', 'volixta-ssl-security-headers'); ?></h3><span><?php echo esc_html__('Planned', 'volixta-ssl-security-headers'); ?></span></div><p><?php echo esc_html__('Surface important security events and changes that need attention.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-pro-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm3 2h6v2H9V8Zm-1 4h8v2H8v-2Zm2 4h4v1h-4v-1Z"/></svg></div>
-                        <div class="volissam-pro-card-copy"><div class="volissam-pro-card-title"><h3><?php echo esc_html__('Activity Log', 'volixta-ssl-security-headers'); ?></h3><span><?php echo esc_html__('Planned', 'volixta-ssl-security-headers'); ?></span></div><p><?php echo esc_html__('Track important administrative, account and security activity in WordPress.', 'volixta-ssl-security-headers'); ?></p></div>
+                        <div class="volissam-pro-card-copy"><div class="volissam-pro-card-title"><h3><?php echo esc_html__('Advanced Security Alerts', 'volixta-ssl-security-headers'); ?></h3><span><?php echo esc_html__('Planned', 'volixta-ssl-security-headers'); ?></span></div><p><?php echo esc_html__('Extend alerts beyond SSL and browser protection to broader WordPress security events and changes.', 'volixta-ssl-security-headers'); ?></p></div>
                     </article>
                     <article class="volissam-pro-card">
                         <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v4H3v9h18v-9h-2V9a7 7 0 0 0-7-7Zm0 2a5 5 0 0 1 5 5v4H7V9a5 5 0 0 1 5-5Zm-5 11h10v5H7v-5Z"/></svg></div>
@@ -1248,10 +1346,6 @@ function volissam_render_pro_page()
                     <article class="volissam-pro-card">
                         <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4V5Zm2 2v10h12V7H6Zm3 2h6v2H9V9Zm0 4h4v2H9v-2Z"/></svg></div>
                         <div class="volissam-pro-card-copy"><div class="volissam-pro-card-title"><h3><?php echo esc_html__('Maintenance Mode', 'volixta-ssl-security-headers'); ?></h3><span><?php echo esc_html__('Planned', 'volixta-ssl-security-headers'); ?></span></div><p><?php echo esc_html__('Temporarily place the site in maintenance mode with clear visitor messaging and administrator access.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-pro-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10v4h3l-4 4-4-4h3V5H9v4H7V3Zm10 18H7v-4H4l4-4 4 4H9v2h6v-4h2v6Z"/></svg></div>
-                        <div class="volissam-pro-card-copy"><div class="volissam-pro-card-title"><h3><?php echo esc_html__('Import / Export Settings', 'volixta-ssl-security-headers'); ?></h3><span><?php echo esc_html__('Planned', 'volixta-ssl-security-headers'); ?></span></div><p><?php echo esc_html__('Export Volixta configuration and reuse compatible settings across WordPress sites.', 'volixta-ssl-security-headers'); ?></p></div>
                     </article>
                 </div>
             </section>
@@ -1337,6 +1431,16 @@ function volissam_render_pro_page()
  */
 function volissam_stream_htaccess_safety_backup(): void
 {
+    // Safety backups can contain server directives and paths. Do not expose them
+    // over a plaintext administrator connection.
+    if (! function_exists('volissam_request_is_https') || ! volissam_request_is_https()) {
+        wp_die(
+            esc_html__('For security reasons, .htaccess backups can only be downloaded over HTTPS.', 'volixta-ssl-security-headers'),
+            '',
+            ['response' => 403]
+        );
+    }
+
     $meta = volissam_get_htaccess_safety_backup();
     if (empty($meta['path'])) {
         wp_die(esc_html__('No valid .htaccess safety backup is currently available.', 'volixta-ssl-security-headers'), '', ['response' => 404]);
@@ -1369,7 +1473,7 @@ function volissam_stream_htaccess_safety_backup(): void
 
 // JS-enhanced safety-backup flow: create first, then trigger an authenticated download.
 add_action('wp_ajax_volissam_create_htaccess_safety_backup', function () {
-    if (! current_user_can('manage_options')) {
+    if (! function_exists('volissam_can_manage_server_security') || ! volissam_can_manage_server_security()) {
         wp_send_json_error(['message' => __('You are not allowed to create this backup.', 'volixta-ssl-security-headers')], 403);
     }
     check_ajax_referer('volissam_action', 'nonce');
@@ -1378,8 +1482,9 @@ add_action('wp_ajax_volissam_create_htaccess_safety_backup', function () {
         $meta = volissam_create_htaccess_safety_backup();
         $created_at = isset($meta['created_at']) ? (int) $meta['created_at'] : time();
         $download_name = 'volixta-htaccess-backup-' . gmdate('Ymd-His', $created_at) . '.txt';
+        $backup_warning = volissam_htaccess_backup_cleanup_warning($meta);
         wp_send_json_success([
-            'message'       => __('Safety backup created. Download starting automatically…', 'volixta-ssl-security-headers'),
+            'message'       => trim(__('Safety backup created. Download starting automatically…', 'volixta-ssl-security-headers') . ($backup_warning !== '' ? ' ' . $backup_warning : '')),
             'download_name' => $download_name,
             'created_at'    => $created_at,
             'sha256'        => isset($meta['sha256']) ? (string) $meta['sha256'] : '',
@@ -1391,11 +1496,23 @@ add_action('wp_ajax_volissam_create_htaccess_safety_backup', function () {
 
 // Download through authenticated admin-ajax and stream only the verified backup file.
 add_action('wp_ajax_volissam_download_htaccess_safety_backup', function () {
-    if (! current_user_can('manage_options')) {
+    if (! function_exists('volissam_can_manage_server_security') || ! volissam_can_manage_server_security()) {
         wp_die(esc_html__('You are not allowed to download this backup.', 'volixta-ssl-security-headers'), '', ['response' => 403]);
     }
     check_ajax_referer('volissam_action', 'nonce');
     volissam_stream_htaccess_safety_backup();
+});
+
+// Remove the server-side safety copy after the administrator has downloaded it.
+add_action('wp_ajax_volissam_delete_htaccess_safety_backup', function () {
+    if (! function_exists('volissam_can_manage_server_security') || ! volissam_can_manage_server_security()) {
+        wp_send_json_error(['message' => __('You are not allowed to delete this backup.', 'volixta-ssl-security-headers')], 403);
+    }
+    check_ajax_referer('volissam_action', 'nonce');
+    if (! volissam_delete_htaccess_safety_backup()) {
+        wp_send_json_error(['message' => __('Volixta could not safely delete the server-side .htaccess backup.', 'volixta-ssl-security-headers')], 500);
+    }
+    wp_send_json_success(['message' => __('Server-side .htaccess safety backup deleted.', 'volixta-ssl-security-headers')]);
 });
 
 /**
@@ -1572,10 +1689,149 @@ add_action('wp_ajax_volissam_mcf_db_cleanup', function () {
 });
 
 
+add_action('wp_ajax_volissam_check_dns_records', function () {
+    if (! function_exists('volissam_can_manage_server_security') || ! volissam_can_manage_server_security()) wp_send_json_error(['message' => __('Permission denied.', 'volixta-ssl-security-headers')], 403);
+    check_ajax_referer('volissam_action', 'nonce');
+    try {
+        $pending = function_exists('volissam_acme_dns_get_pending') ? volissam_acme_dns_get_pending() : [];
+        if (empty($pending)) throw new RuntimeException(__('No pending DNS challenge was found.', 'volixta-ssl-security-headers'));
+        $records = volissam_acme_dns_txt_records_ready($pending);
+        $ready = ! empty($records);
+        foreach ($records as $record) if (empty($record['found'])) $ready = false;
+        wp_send_json_success(['records' => $records, 'ready' => $ready]);
+    } catch (Throwable $e) {
+        wp_send_json_error(['message' => sanitize_text_field($e->getMessage())], 500);
+    }
+});
+
+
+
+/** Build a deterministic admin URL for interfaces that live in a sub-tab. */
+function volissam_admin_page_url(string $fragment = '', array $args = []): string
+{
+    $url = menu_page_url('volixta-ssl-security-headers', false);
+    if ($args) $url = add_query_arg($args, $url);
+    if ($fragment !== '') $url .= '#' . ltrim($fragment, '#/');
+    return $url;
+}
+
 add_action('admin_init', function () {
     if (! current_user_can('manage_options')) return;
 
     $volissam_post_action = isset($_POST['volissam_action']) ? sanitize_key(wp_unslash($_POST['volissam_action'])) : '';
+
+    // Operations that can alter network/server state or expose private material
+    // require network-level authority on Multisite, not just main-site manage_options.
+    $volissam_server_actions = [
+        'enable_hsts_preload_profile', 'complete_dns_certificate', 'cancel_dns_certificate',
+        'create_htaccess_safety_backup', 'download_htaccess_safety_backup', 'delete_htaccess_safety_backup',
+        'download_wpconfig_backup', 'save_acme_settings', 'save_panel_credentials',
+        'issue_acme_certificate', 'install_acme_certificate', 'download_acme_storage', 'delete_acme_storage',
+        'activate_wp_ssl', 'enable_https_redirect', 'disable_https_redirect',
+        'apply_headers_hsts', 'remove_headers_hsts', 'save_custom_headers', 'save_csp_headers', 'reset_headers_defaults',
+    ];
+    if (in_array($volissam_post_action, $volissam_server_actions, true)
+        && (! function_exists('volissam_can_manage_server_security') || ! volissam_can_manage_server_security())) {
+        wp_die(esc_html__('This operation changes server-wide SSL or security configuration and requires Network Administrator permission on WordPress Multisite.', 'volixta-ssl-security-headers'), '', ['response' => 403]);
+    }
+
+    if ($volissam_post_action === 'save_alert_settings') {
+        check_admin_referer('volissam_action', 'volissam_nonce');
+        try {
+            volissam_alert_save_settings(wp_unslash($_POST));
+            volissam_set_flash('success', __('Alert preferences saved.', 'volixta-ssl-security-headers'));
+        } catch (Throwable $e) {
+            volissam_set_flash('error', sanitize_text_field($e->getMessage()));
+        }
+        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false) . '#ssl/certificate');
+        exit;
+    }
+
+    if ($volissam_post_action === 'send_test_alert_email') {
+        check_admin_referer('volissam_action', 'volissam_nonce');
+        try {
+            $sent = volissam_alert_send_test();
+            volissam_set_flash(
+                $sent ? 'success' : 'error',
+                $sent
+                    ? __('Test email handed to WordPress successfully. Check the saved notification inbox and your mail delivery configuration.', 'volixta-ssl-security-headers')
+                    : __('WordPress could not hand off the test email. Review your site mail/SMTP configuration and try again.', 'volixta-ssl-security-headers')
+            );
+        } catch (Throwable $e) {
+            volissam_set_flash('error', sanitize_text_field($e->getMessage()));
+        }
+        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false) . '#ssl/certificate');
+        exit;
+    }
+
+    if ($volissam_post_action === 'enable_hsts_preload_profile') {
+        check_admin_referer('volissam_action', 'volissam_nonce');
+        if (! volissam_has_valid_ssl() || ! volissam_wp_urls_are_https()) {
+            volissam_set_flash('error', __('HSTS preload mode requires a valid certificate and WordPress HTTPS first.', 'volixta-ssl-security-headers'));
+        } else {
+            $cfg = volissam_get_headers_config();
+            if (isset($cfg['Strict-Transport-Security'])) {
+                $old_cfg = $cfg;
+                $cfg['Strict-Transport-Security'] = ['enabled' => true, 'value' => 'max-age=31536000; includeSubDomains; preload'];
+                update_option(VOLISSAM_OPT_HEADERS, $cfg, false);
+
+                // If Volixta already manages an Apache/LiteSpeed header block,
+                // update that exact managed block now so the dashboard cannot
+                // report a preload-ready value that has not reached the server.
+                $has_managed_block = volissam_htaccess_has_marker_text(VOLISSAM_MARKER);
+                if ($has_managed_block && ! volissam_server_is_nginx()) {
+                    $applied = volissam_write_block(VOLISSAM_MARKER, volissam_build_headers_from_config($cfg));
+                    if (! $applied) {
+                        update_option(VOLISSAM_OPT_HEADERS, $old_cfg, false);
+                        $err = volissam_pop_last_error();
+                        volissam_set_flash('error', __('The HSTS profile was not changed because the managed server header block could not be updated safely.', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
+                        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false) . '#security/hsts');
+                        exit;
+                    }
+                }
+                volissam_set_flash('warning', $has_managed_block || (bool) get_option(VOLISSAM_OPT_HEADERS_ACTIVE, false)
+                    ? __('The one-year HSTS profile was applied to Volixta’s active protection. Open Security Headers → HSTS after server/CDN caches update to verify the public response. Confirm every current and future subdomain supports HTTPS. Volixta does not submit your domain to the browser preload list.', 'volixta-ssl-security-headers')
+                    : __('The one-year HSTS profile was saved. Apply Security Headers, then open Security Headers → HSTS after server/CDN caches update to verify the public response. Confirm every current and future subdomain supports HTTPS. Volixta does not submit your domain to the browser preload list.', 'volixta-ssl-security-headers'));
+            }
+        }
+        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false) . '#security/hsts');
+        exit;
+    }
+
+    if ($volissam_post_action === 'complete_dns_certificate') {
+        check_admin_referer('volissam_action', 'volissam_nonce');
+        try {
+            $meta = volissam_acme_complete_dns_order();
+            $status = (string) ($meta['install_status'] ?? '');
+            $dns_message = substr($status, -10) === '-installed'
+                ? __('DNS-01 validation completed. The certificate was issued, installed, and verified.', 'volixta-ssl-security-headers')
+                : __('DNS-01 validation completed and the certificate was issued successfully.', 'volixta-ssl-security-headers');
+            if (function_exists('volissam_acme_append_storage_warning')) $dns_message = volissam_acme_append_storage_warning($dns_message);
+            volissam_set_flash('success', $dns_message);
+        } catch (Throwable $e) {
+            volissam_set_flash('error', sanitize_text_field($e->getMessage()));
+        }
+        $dns_files_ready = function_exists('volissam_acme_existing_certificate_ready')
+            && volissam_acme_existing_certificate_ready('production');
+        wp_safe_redirect(volissam_admin_page_url($dns_files_ready ? 'ssl/files' : 'ssl/letsencrypt'));
+        exit;
+    }
+
+    if ($volissam_post_action === 'cancel_dns_certificate') {
+        check_admin_referer('volissam_action', 'volissam_nonce');
+        $acme_lock = '';
+        try {
+            $acme_lock = volissam_acme_acquire_lock();
+            volissam_acme_dns_clear_pending();
+            volissam_set_flash('success', __('Pending DNS-01 certificate request cleared.', 'volixta-ssl-security-headers'));
+        } catch (Throwable $e) {
+            volissam_set_flash('error', sanitize_text_field($e->getMessage()));
+        } finally {
+            if ($acme_lock !== '') volissam_acme_release_lock($acme_lock);
+        }
+        wp_safe_redirect(volissam_admin_page_url('ssl/letsencrypt'));
+        exit;
+    }
 
     if ($volissam_post_action === 'set_local_https_preference') {
         check_admin_referer('volissam_action', 'volissam_nonce');
@@ -1591,7 +1847,7 @@ add_action('admin_init', function () {
                 volissam_set_flash('success', __('Local HTTPS is available again in the guided setup.', 'volixta-ssl-security-headers'));
             }
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('setup'));
         exit;
     }
 
@@ -1600,24 +1856,34 @@ add_action('admin_init', function () {
         try {
             $meta = volissam_create_htaccess_safety_backup();
             $when = ! empty($meta['created_at']) ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), (int) $meta['created_at']) : '';
-            volissam_set_flash(
-                'success',
-                sprintf(
-                    /* translators: %s: Optional formatted date and time when the .htaccess safety backup was created. */
-                    __('Safety backup created successfully%s. You can download it from Setup before making server changes.', 'volixta-ssl-security-headers'),
-                    $when ? ' — ' . $when : ''
-                )
+            $message = sprintf(
+                /* translators: %s: Optional formatted date and time when the .htaccess safety backup was created. */
+                __('Safety backup created successfully%s. You can download it from Setup before making server changes.', 'volixta-ssl-security-headers'),
+                $when ? ' — ' . $when : ''
             );
+            $backup_warning = volissam_htaccess_backup_cleanup_warning($meta);
+            if ($backup_warning !== '') $message .= ' ' . $backup_warning;
+            volissam_set_flash('success', $message);
         } catch (Throwable $e) {
             volissam_set_flash('error', sanitize_text_field($e->getMessage()));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('setup'));
         exit;
     }
 
     if ($volissam_post_action === 'download_htaccess_safety_backup') {
         check_admin_referer('volissam_action', 'volissam_nonce');
         volissam_stream_htaccess_safety_backup();
+    }
+
+    if ($volissam_post_action === 'delete_htaccess_safety_backup') {
+        check_admin_referer('volissam_action', 'volissam_nonce');
+        $ok = volissam_delete_htaccess_safety_backup();
+        volissam_set_flash($ok ? 'success' : 'error', $ok
+            ? __('Server-side .htaccess safety backup deleted.', 'volixta-ssl-security-headers')
+            : __('Volixta could not safely delete the server-side .htaccess backup.', 'volixta-ssl-security-headers'));
+        wp_safe_redirect(volissam_admin_page_url('setup'));
+        exit;
     }
 
     if ($volissam_post_action === 'download_wpconfig_backup') {
@@ -1637,28 +1903,33 @@ add_action('admin_init', function () {
         } catch (Throwable $e) {
             volissam_set_flash('error', sanitize_text_field($e->getMessage()));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/letsencrypt'));
         exit;
     }
 
     // Save optional hosting control-panel credentials without touching ACME account settings.
     if ($volissam_post_action === 'save_panel_credentials') {
         check_admin_referer('volissam_action', 'volissam_nonce');
+        $old_acme = get_option(VOLISSAM_OPT_ACME, null);
+        $old_hosting = get_option(VOLISSAM_OPT_HOSTING, null);
         try {
             $post = wp_unslash($_POST);
             $panel = sanitize_key((string)($post['panel_type'] ?? ''));
-            // For cPanel, validate/encrypt the token before committing the generic
-            // hosting preference so a failed validation cannot leave auto-install
-            // half-enabled across two option records.
             if ($panel === 'cpanel') {
                 volissam_acme_save_cpanel_credentials($post);
             }
             volissam_hosting_save_panel_credentials($post);
             volissam_set_flash('success', __('Control-panel credentials saved securely.', 'volixta-ssl-security-headers'));
         } catch (Throwable $e) {
+            // The cPanel token and generic hosting preferences live in two
+            // options. Restore both snapshots if either validation/write fails.
+            if ($old_acme === null) delete_option(VOLISSAM_OPT_ACME);
+            else update_option(VOLISSAM_OPT_ACME, $old_acme, false);
+            if ($old_hosting === null) delete_option(VOLISSAM_OPT_HOSTING);
+            else update_option(VOLISSAM_OPT_HOSTING, $old_hosting, false);
             volissam_set_flash('error', sanitize_text_field($e->getMessage()));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/letsencrypt'));
         exit;
     }
 
@@ -1667,8 +1938,23 @@ add_action('admin_init', function () {
         check_admin_referer('volissam_action', 'volissam_nonce');
         try {
             // Save the visible settings first so issuance always uses exactly what the admin submitted.
-            volissam_acme_save_settings(wp_unslash($_POST));
+            $saved_acme_settings = volissam_acme_save_settings(wp_unslash($_POST));
             $terms = isset($_POST['acme_terms_agreed']) && 1 === absint(wp_unslash($_POST['acme_terms_agreed']));
+            if (($saved_acme_settings['challenge_mode'] ?? 'http-01') === 'dns-01') {
+                $pending = volissam_acme_begin_dns_order($terms);
+                $dns_record_count = count((array) ($pending['records'] ?? []));
+                volissam_set_flash(
+                    'info',
+                    sprintf(
+                        /* translators: %d: Number of DNS TXT records that must be published. */
+                        _n('DNS-01 challenge created. Publish the %d TXT record shown in Let’s Encrypt, then click Verify DNS & Issue.', 'DNS-01 challenge created. Publish the %d TXT records shown in Let’s Encrypt, then click Verify DNS & Issue.', $dns_record_count, 'volixta-ssl-security-headers'),
+                        $dns_record_count
+                    ),
+                    ['label' => __('Open DNS challenge', 'volixta-ssl-security-headers'), 'main' => 'ssl', 'sub' => 'letsencrypt']
+                );
+                wp_safe_redirect(volissam_admin_page_url('ssl/letsencrypt'));
+                exit;
+            }
             $auto_install_requested = function_exists('volissam_hosting_auto_install_enabled') && volissam_hosting_auto_install_enabled();
             $meta = volissam_acme_issue_certificate($terms, false);
             $install_status = (string)($meta['install_status'] ?? '');
@@ -1678,7 +1964,7 @@ add_action('admin_init', function () {
                 // the certificate and Volixta's public TLS fingerprint check matches it.
                 volissam_set_flash(
                     'success',
-                    __('Let’s Encrypt certificate issued, installed automatically, and verified successfully.', 'volixta-ssl-security-headers'),
+                    volissam_acme_append_storage_warning(__('Let’s Encrypt certificate issued, installed automatically, and verified successfully.', 'volixta-ssl-security-headers')),
                     [
                         'label' => __('View Certificate Status', 'volixta-ssl-security-headers'),
                         'main'  => 'ssl',
@@ -1688,7 +1974,7 @@ add_action('admin_init', function () {
             } elseif (strpos($install_status, 'plesk-repository-installed') !== false) {
                 volissam_set_flash(
                     'warning',
-                    __('Certificate issued and uploaded automatically to Plesk. Plesk has not yet been confirmed as serving this certificate on port 443.', 'volixta-ssl-security-headers'),
+                    volissam_acme_append_storage_warning(__('Certificate issued and uploaded automatically to Plesk. Plesk has not yet been confirmed as serving this certificate on port 443.', 'volixta-ssl-security-headers')),
                     [
                         'label' => __('Check Certificate Status', 'volixta-ssl-security-headers'),
                         'main'  => 'ssl',
@@ -1698,7 +1984,7 @@ add_action('admin_init', function () {
             } elseif (substr($install_status, -19) === '-activation-pending') {
                 volissam_set_flash(
                     'warning',
-                    __('Certificate issued and sent to the hosting panel. Volixta has not yet confirmed that the new certificate is being served on port 443.', 'volixta-ssl-security-headers'),
+                    volissam_acme_append_storage_warning(__('Certificate issued and sent to the hosting panel. Volixta has not yet confirmed that the new certificate is being served on port 443.', 'volixta-ssl-security-headers')),
                     [
                         'label' => __('Check Certificate Status', 'volixta-ssl-security-headers'),
                         'main'  => 'ssl',
@@ -1706,11 +1992,11 @@ add_action('admin_init', function () {
                     ]
                 );
             } elseif ($install_status === 'staging-only') {
-                volissam_set_flash('success', __('Let’s Encrypt staging certificate issued successfully for testing. It was not installed on the live site.', 'volixta-ssl-security-headers'));
+                volissam_set_flash('success', volissam_acme_append_storage_warning(__('Let’s Encrypt staging certificate issued successfully for testing. It was not installed on the live site.', 'volixta-ssl-security-headers')));
             } elseif ($install_status === 'manual' && ! $auto_install_requested) {
                 volissam_set_flash(
                     'success',
-                    __('Let’s Encrypt certificate issued successfully. Install it manually from Files & Paths.', 'volixta-ssl-security-headers'),
+                    volissam_acme_append_storage_warning(__('Let’s Encrypt certificate issued successfully. Install it manually from Files & Paths.', 'volixta-ssl-security-headers')),
                     [
                         'label' => __('Manual Installation', 'volixta-ssl-security-headers'),
                         'main'  => 'ssl',
@@ -1723,7 +2009,7 @@ add_action('admin_init', function () {
                 // manual-success message unless the automatic step actually failed.
                 volissam_set_flash(
                     'warning',
-                    __('Certificate issued, but the automatic installation result could not be confirmed. Review the certificate status before continuing.', 'volixta-ssl-security-headers'),
+                    volissam_acme_append_storage_warning(__('Certificate issued, but the automatic installation result could not be confirmed. Review the certificate status before continuing.', 'volixta-ssl-security-headers')),
                     [
                         'label' => __('Review Certificate Status', 'volixta-ssl-security-headers'),
                         'main'  => 'ssl',
@@ -1748,6 +2034,7 @@ add_action('admin_init', function () {
                         $detail
                     );
                 }
+                if (function_exists('volissam_acme_append_storage_warning')) $message = volissam_acme_append_storage_warning($message);
                 volissam_set_flash(
                     'warning',
                     $message,
@@ -1771,7 +2058,9 @@ add_action('admin_init', function () {
                 }
             }
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        $issued_files_ready = function_exists('volissam_acme_existing_certificate_ready')
+            && volissam_acme_existing_certificate_ready('production');
+        wp_safe_redirect(volissam_admin_page_url($issued_files_ready ? 'ssl/files' : 'ssl/letsencrypt'));
         exit;
     }
 
@@ -1800,7 +2089,7 @@ add_action('admin_init', function () {
             }
             volissam_set_flash('error', sanitize_text_field($e->getMessage()));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/certificate'));
         exit;
     }
 
@@ -1808,7 +2097,24 @@ add_action('admin_init', function () {
     // Download a ZIP of Volixta-managed SSL storage. This can contain private keys.
     if ($volissam_post_action === 'download_acme_storage') {
         check_admin_referer('volissam_action', 'volissam_nonce');
+        $zip_path = '';
+        $acme_lock = '';
+        $cleanup_download = static function () use (&$zip_path, &$acme_lock): void {
+            if ($zip_path !== '' && volissam_fs_is_file($zip_path)) {
+                volissam_fs_delete($zip_path);
+            }
+            $zip_path = '';
+            if ($acme_lock !== '' && function_exists('volissam_acme_release_lock')) {
+                volissam_acme_release_lock($acme_lock);
+            }
+            $acme_lock = '';
+        };
+        // A fatal error after ZIP creation must not leave a private-key archive
+        // or a stale certificate-operation lock behind.
+        register_shutdown_function($cleanup_download);
+
         try {
+            $acme_lock = volissam_acme_acquire_lock();
             $archive = volissam_acme_create_storage_zip();
             $zip_path = (string) ($archive['path'] ?? '');
             $filename = sanitize_file_name((string) ($archive['filename'] ?? 'volixta-ssl-storage.zip'));
@@ -1816,34 +2122,42 @@ add_action('admin_init', function () {
                 throw new RuntimeException('The SSL storage ZIP could not be created.');
             }
 
+            // Read a consistent snapshot while issuance/renewal is locked, then
+            // remove the server-side archive before any bytes are streamed.
+            $zip_contents = volissam_fs_get_contents($zip_path);
+            if ($zip_contents === false) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
+                throw new RuntimeException(__('The SSL storage ZIP could not be read.', 'volixta-ssl-security-headers'));
+            }
+            $content_length = strlen($zip_contents);
+            $cleanup_download();
+
             while (ob_get_level()) {
                 ob_end_clean();
             }
             nocache_headers();
             header('Content-Type: application/zip');
             header('Content-Disposition: attachment; filename="' . $filename . '"');
-            header('Content-Length: ' . (string) volissam_fs_size($zip_path));
+            header('Content-Length: ' . (string) $content_length);
             header('X-Content-Type-Options: nosniff');
-            $zip_contents = volissam_fs_get_contents($zip_path);
-            if ($zip_contents === false) {
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-                throw new RuntimeException(__('The SSL storage ZIP could not be read.', 'volixta-ssl-security-headers'));
-            }
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Binary ZIP bytes must be streamed unchanged.
             echo $zip_contents;
-            volissam_fs_delete($zip_path);
             exit;
         } catch (Throwable $e) {
+            $cleanup_download();
             volissam_set_flash('error', sanitize_text_field($e->getMessage()));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/files'));
             exit;
         }
     }
 
+
     // Delete Volixta-managed ACME certificate storage and reset its certificate metadata.
     if ($volissam_post_action === 'delete_acme_storage') {
         check_admin_referer('volissam_action', 'volissam_nonce');
+        $acme_lock = '';
         try {
+            $acme_lock = volissam_acme_acquire_lock();
             $result = volissam_acme_delete_storage();
             if (! empty($result['removed'])) {
                 volissam_set_flash('success', __('SSL certificate storage and Volixta-managed certificate files were deleted successfully.', 'volixta-ssl-security-headers'));
@@ -1852,19 +2166,33 @@ add_action('admin_init', function () {
             }
         } catch (Throwable $e) {
             volissam_set_flash('error', sanitize_text_field($e->getMessage()));
+        } finally {
+            if ($acme_lock !== '') volissam_acme_release_lock($acme_lock);
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/files'));
         exit;
     }
 
-    // Save custom headers (does not apply to .htaccess yet)
+    // Save custom headers. If Volixta already owns an Apache/LiteSpeed block,
+    // update that exact block atomically or roll the option back.
     if ($volissam_post_action === 'save_custom_headers') {
         check_admin_referer('volissam_action', 'volissam_nonce');
 
+        $old_cfg = volissam_get_headers_config();
         $cfg = volissam_sanitize_headers_config(wp_unslash($_POST));
-
         update_option(VOLISSAM_OPT_HEADERS, $cfg, false);
-        wp_safe_redirect(esc_url_raw(add_query_arg('msg', 'headers_saved', menu_page_url('volixta-ssl-security-headers', false))));
+
+        $has_managed_block = volissam_htaccess_has_marker_text(VOLISSAM_MARKER);
+        if ($has_managed_block && ! volissam_server_is_nginx()) {
+            if (! volissam_write_block(VOLISSAM_MARKER, volissam_build_headers_from_config($cfg))) {
+                update_option(VOLISSAM_OPT_HEADERS, $old_cfg, false);
+                $err = volissam_pop_last_error();
+                volissam_set_flash('error', __('Header settings were not changed because the managed server block could not be updated safely.', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
+                wp_safe_redirect(volissam_admin_page_url('security/headers'));
+                exit;
+            }
+        }
+            wp_safe_redirect(esc_url_raw(volissam_admin_page_url('security/headers', ['msg' => 'headers_saved'])));
         exit;
     }
 
@@ -1874,6 +2202,7 @@ add_action('admin_init', function () {
         check_admin_referer('volissam_action', 'volissam_nonce');
 
         $cfg = volissam_get_headers_config();
+        $old_cfg = $cfg;
         $input = wp_unslash($_POST);
         foreach (['Content-Security-Policy', 'Content-Security-Policy-Report-Only', 'X-Content-Security-Policy'] as $name) {
             if (! isset($cfg[$name])) continue;
@@ -1887,19 +2216,42 @@ add_action('admin_init', function () {
             $cfg[$name] = ['enabled' => $enabled, 'value' => $value];
         }
         update_option(VOLISSAM_OPT_HEADERS, $cfg, false);
-        wp_safe_redirect(esc_url_raw(add_query_arg('msg', 'headers_saved', menu_page_url('volixta-ssl-security-headers', false))));
+        $has_managed_block = volissam_htaccess_has_marker_text(VOLISSAM_MARKER);
+        if ($has_managed_block && ! volissam_server_is_nginx()) {
+            if (! volissam_write_block(VOLISSAM_MARKER, volissam_build_headers_from_config($cfg))) {
+                update_option(VOLISSAM_OPT_HEADERS, $old_cfg, false);
+                $err = volissam_pop_last_error();
+                volissam_set_flash('error', __('CSP settings were not changed because the managed server block could not be updated safely.', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
+                wp_safe_redirect(volissam_admin_page_url('security/csp'));
+                exit;
+            }
+        }
+            wp_safe_redirect(esc_url_raw(volissam_admin_page_url('security/csp', ['msg' => 'headers_saved'])));
         exit;
     }
 
-    // Reset headers to defaults
+    // Reset headers to defaults. The default profile itself is intentionally
+    // unchanged; when a managed server block exists, keep disk and option state
+    // in sync or roll the reset back.
     if ($volissam_post_action === 'reset_headers_defaults') {
         check_admin_referer('volissam_action', 'volissam_nonce');
 
-        // Always reset to a clean copy of defaults
-        delete_option(VOLISSAM_OPT_HEADERS);
-        update_option(VOLISSAM_OPT_HEADERS, volissam_default_headers_config(), false);
+        $old_cfg = volissam_get_headers_config();
+        $defaults = volissam_default_headers_config();
+        update_option(VOLISSAM_OPT_HEADERS, $defaults, false);
 
-        wp_safe_redirect(add_query_arg('msg', 'headers_reset', menu_page_url('volixta-ssl-security-headers', false)));
+        $has_managed_block = volissam_htaccess_has_marker_text(VOLISSAM_MARKER);
+        if ($has_managed_block && ! volissam_server_is_nginx()) {
+            if (! volissam_write_block(VOLISSAM_MARKER, volissam_build_headers_from_config($defaults))) {
+                update_option(VOLISSAM_OPT_HEADERS, $old_cfg, false);
+                $err = volissam_pop_last_error();
+                volissam_set_flash('error', __('Header defaults were not restored because the managed server block could not be updated safely.', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
+                wp_safe_redirect(volissam_admin_page_url('security/headers'));
+                exit;
+            }
+        }
+
+        wp_safe_redirect(volissam_admin_page_url('security/headers', ['msg' => 'headers_reset']));
         exit;
     }
 
@@ -1924,7 +2276,7 @@ add_action('admin_init', function () {
                         ? __('Live Fixer was not enabled because Volixta did not detect mixed content on the rendered homepage.', 'volixta-ssl-security-headers')
                         : __('Live Fixer was not enabled because Volixta could not confirm mixed content on an HTTPS frontend.', 'volixta-ssl-security-headers')
                 );
-                wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+                wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
                 exit;
             }
         }
@@ -1939,7 +2291,7 @@ add_action('admin_init', function () {
         volissam_set_flash('success', $enable
             ? __('Live Mixed Content Fixer enabled. Volixta now repairs detected insecure resource URLs in rendered pages without changing the database.', 'volixta-ssl-security-headers')
             : __('Live Mixed Content Fixer disabled. Your database has not been changed.', 'volixta-ssl-security-headers'));
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
         exit;
     }
 
@@ -1960,7 +2312,7 @@ add_action('admin_init', function () {
             (int)$res['options'],
             (int)$res['total']
         ));
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
         exit;
     }
 
@@ -1971,13 +2323,13 @@ add_action('admin_init', function () {
         $db_backup_confirmed = isset($_POST['volissam_db_backup_confirmed']) ? absint(wp_unslash($_POST['volissam_db_backup_confirmed'])) : 0;
         if (1 !== $db_backup_confirmed) {
             volissam_set_flash('error', __('Database cleanup blocked. Create a recent database backup and confirm that you have a restore point before running a permanent cleanup.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
             exit;
         }
 
         if (volissam_is_localhost() || ! volissam_has_valid_ssl()) {
             volissam_set_flash('error', __('Fix denied: requires a valid public SSL and is not allowed in local mode.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
             exit;
         }
 
@@ -1994,7 +2346,7 @@ add_action('admin_init', function () {
             || (time() - (int)$last['ts']) > 15 * MINUTE_IN_SECONDS
         ) {
             volissam_set_flash('warning', __('The reviewed database scan is no longer current. Run Scan Again before permanent cleanup.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
             exit;
         }
 
@@ -2007,7 +2359,7 @@ add_action('admin_init', function () {
         ) {
             volissam_mcf_store_last_scan($fresh);
             volissam_set_flash('warning', __('The matching database entries changed since your last scan. Volixta refreshed the results and made no changes. Review them before cleaning.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
             exit;
         }
 
@@ -2031,7 +2383,7 @@ add_action('admin_init', function () {
                 (int) $remaining['total']
             ));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/mixed'));
         exit;
     }
 
@@ -2042,23 +2394,67 @@ add_action('admin_init', function () {
     $action = $volissam_post_action;
 
     if ($action === 'activate_wp_ssl') {
-        $allowed = volissam_has_valid_ssl() || volissam_is_localhost();
-        if ($allowed) {
+        $is_local = volissam_is_localhost();
+        $targets_ok = true;
+        $target_error = '';
+
+        if (! $is_local) {
+            $checked = [];
+            foreach ([(string) home_url('/'), (string) site_url('/')] as $effective_url) {
+                $endpoint = function_exists('volissam_https_endpoint_for_url')
+                    ? volissam_https_endpoint_for_url($effective_url)
+                    : ['host' => (string) wp_parse_url($effective_url, PHP_URL_HOST), 'port' => 443];
+                $host = (string) ($endpoint['host'] ?? '');
+                $port = (int) ($endpoint['port'] ?? 443);
+                if ($host === '') {
+                    $targets_ok = false;
+                    $target_error = __('WordPress HTTPS was not activated because the configured Home or Site URL does not contain a valid hostname.', 'volixta-ssl-security-headers');
+                    break;
+                }
+                $key = $host . ':' . $port;
+                if (isset($checked[$key])) continue;
+                $checked[$key] = true;
+
+                $probe = function_exists('volissam_probe_ssl_host')
+                    ? volissam_probe_ssl_host($host, $port)
+                    : ['valid' => ($host === volissam_home_host() && volissam_has_valid_ssl()), 'error' => 'TLS verification unavailable.'];
+                if (empty($probe['valid'])) {
+                    $targets_ok = false;
+                    $target_error = sprintf(
+                        /* translators: 1: hostname, 2: TLS port, 3: verification error */
+                        __('WordPress HTTPS was not activated because %1$s:%2$d does not currently present a valid trusted certificate. %3$s', 'volixta-ssl-security-headers'),
+                        $host,
+                        $port,
+                        sanitize_text_field((string) ($probe['error'] ?? ''))
+                    );
+                    break;
+                }
+            }
+        }
+
+        if ($is_local || $targets_ok) {
             $home    = (string) get_option('home');
             $siteurl = (string) get_option('siteurl');
             $h2 = preg_replace('#^http://#i', 'https://', $home);
             $s2 = preg_replace('#^http://#i', 'https://', $siteurl);
-            if (is_string($h2) && $h2 !== $home) update_option('home', $h2);
-            if (is_string($s2) && $s2 !== $siteurl) update_option('siteurl', $s2);
+            $home_changed = is_string($h2) && $h2 !== $home;
+            $site_changed = is_string($s2) && $s2 !== $siteurl;
+            if ($home_changed) update_option('home', $h2);
+            if ($site_changed) update_option('siteurl', $s2);
 
             if (volissam_wp_urls_are_https()) {
-                wp_safe_redirect(esc_url_raw(add_query_arg('msg', 'wp_ssl_ok', menu_page_url('volixta-ssl-security-headers', false))));
+                wp_safe_redirect(esc_url_raw(volissam_admin_page_url('ssl/setup', ['msg' => 'wp_ssl_ok'])));
             } else {
+                // Constants/filters may override the database. Roll back our own
+                // option writes so a failed activation does not leave hidden state.
+                if ($home_changed) update_option('home', $home);
+                if ($site_changed) update_option('siteurl', $siteurl);
                 volissam_set_flash('error', __('WordPress still reports an HTTP Home or Site URL. Check WP_HOME/WP_SITEURL constants or URL filters before enabling the redirect.', 'volixta-ssl-security-headers'));
-                wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+                wp_safe_redirect(volissam_admin_page_url('ssl/setup'));
             }
         } else {
-            wp_safe_redirect(esc_url_raw(add_query_arg('msg', 'wp_ssl_denied', menu_page_url('volixta-ssl-security-headers', false))));
+            if ($target_error !== '') volissam_set_flash('error', $target_error);
+            wp_safe_redirect(esc_url_raw(volissam_admin_page_url('ssl/setup', ['msg' => 'wp_ssl_denied'])));
         }
         exit;
     }
@@ -2066,18 +2462,18 @@ add_action('admin_init', function () {
     if ($action === 'enable_https_redirect') {
         if (!volissam_can_write_htaccess_here()) {
             volissam_set_flash('error', __('Multisite: only the main site can modify .htaccess.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/setup'));
             exit;
         }
 
         if (volissam_is_localhost()) {
             volissam_set_flash('error', __('❌ Redirect is not available in local mode.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/setup'));
             exit;
         }
         if (! volissam_has_valid_ssl() && ! volissam_is_localhost()) {
             volissam_set_flash('error', __('❌ Redirect denied: no valid public SSL detected.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('ssl/setup'));
             exit;
         }
 
@@ -2095,7 +2491,7 @@ add_action('admin_init', function () {
             $err = volissam_pop_last_error();
             volissam_set_flash('success', __('✅ HTTPS redirect enabled via PHP fallback.', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/setup'));
         exit;
     }
 
@@ -2109,7 +2505,7 @@ add_action('admin_init', function () {
             $err = volissam_pop_last_error();
             volissam_set_flash('error', __('❌ Failed disabling redirect (permissions?).', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('ssl/setup'));
         exit;
     }
 
@@ -2118,10 +2514,13 @@ add_action('admin_init', function () {
         $is_local = volissam_is_localhost();
         if (! $is_local && ! volissam_has_valid_ssl()) {
             volissam_set_flash('error', __('❌ Denied: no valid public SSL.', 'volixta-ssl-security-headers'));
-            wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+            wp_safe_redirect(volissam_admin_page_url('security/headers'));
             exit;
         }
 
+        if (! volissam_headers_are_applied() && function_exists('volissam_detect_external_security_headers')) {
+            volissam_detect_external_security_headers();
+        }
         $cfg = volissam_get_headers_config();
         // Local testing is intentionally runtime-only: it exercises the browser
         // policies without persisting production server rules in .htaccess.
@@ -2144,7 +2543,7 @@ add_action('admin_init', function () {
                 ? __('Security Headers enabled for local testing through the PHP runtime. No .htaccess rules were changed.', 'volixta-ssl-security-headers')
                 : __('✅ Security Headers enabled for WordPress responses through the PHP runtime.', 'volixta-ssl-security-headers'));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('security/headers'));
         exit;
     }
 
@@ -2154,12 +2553,13 @@ add_action('admin_init', function () {
         $ok = $has_block ? volissam_remove_block(VOLISSAM_MARKER) : true;
         if ($ok) {
             delete_option(VOLISSAM_OPT_HEADERS_ACTIVE);
+            if (defined('VOLISSAM_OPT_EXTERNAL_HEADERS')) delete_option(VOLISSAM_OPT_EXTERNAL_HEADERS);
             volissam_set_flash('success', __('✅ Security Headers removed.', 'volixta-ssl-security-headers'));
         } else {
             $err = volissam_pop_last_error();
             volissam_set_flash('error', __('❌ Failed removing headers (permissions?).', 'volixta-ssl-security-headers') . ($err ? ' — ' . $err : ''));
         }
-        wp_safe_redirect(menu_page_url('volixta-ssl-security-headers', false));
+        wp_safe_redirect(volissam_admin_page_url('security/headers'));
         exit;
     }
 });
@@ -2202,15 +2602,16 @@ function volissam_render_admin_page()
         'mrAvail'        => volissam_has_mod_rewrite(),
         'htWritable'     => volissam_htaccess_writable_or_creatable(),
         'htHeaders'      => volissam_headers_are_applied(),
-        'htRedirect'     => ! empty(volissam_extract_block(VOLISSAM_REDIRECT_MARKER)),
+        'htRedirect'     => volissam_redirect_htaccess_matches_config(),
         'headersConfig'  => volissam_get_headers_config(),
         'secureCookies'  => function_exists('volissam_secure_cookie_status') ? volissam_secure_cookie_status() : [],
-        'cspReporting'   => function_exists('volissam_csp_reporting_enabled') ? volissam_csp_reporting_enabled() : false,
-        'cspReports'     => function_exists('volissam_csp_reports_get') ? volissam_csp_reports_get() : [],
         'acmeSettings'    => function_exists('volissam_acme_get_public_settings') ? volissam_acme_get_public_settings() : [],
         'acmeMeta'        => function_exists('volissam_acme_get_meta') ? volissam_acme_get_meta('production') : [],
         'acmeStagingMeta' => function_exists('volissam_acme_get_meta') ? volissam_acme_get_meta('staging') : [],
         'acmeHost'        => function_exists('volissam_acme_canonical_host') ? volissam_acme_canonical_host() : '',
+        'hstsStatus'      => function_exists('volissam_hsts_status') ? volissam_hsts_status() : [],
+        'alertSettings'   => function_exists('volissam_alert_get_settings') ? volissam_alert_get_settings() : [],
+        'dnsPending'      => function_exists('volissam_acme_dns_get_pending') ? volissam_acme_dns_get_pending() : [],
     ];
 
     $messages = [
@@ -2259,7 +2660,6 @@ function volissam_render_admin_page()
     ];
 
     $state['mcf'] = get_option(VOLISSAM_OPT_MCF_LAST, ['posts' => 0, 'postmeta' => 0, 'options' => 0, 'total' => 0, 'ts' => 0]);
-    $state['restUsersPublic'] = volissam_rest_users_publicly_listable();
 
     // 1) Priorité au flash (actions récentes via POST + redirect)
     $flash = volissam_get_flash();
@@ -2291,134 +2691,101 @@ function volissam_render_admin_page()
     }
 }
 
-// --- Site Health integration ---
-add_filter('site_status_tests', function ($tests) {
-    $tests['direct']['volissam_ssl_valid'] = [
-        'label' => __('Volixta: Public SSL validity', 'volixta-ssl-security-headers'),
-        'test'  => 'volissam_site_health_ssl',
-    ];
-    $tests['direct']['volissam_https_redirect'] = [
-        'label' => __('Volixta: HTTPS redirect', 'volixta-ssl-security-headers'),
-        'test'  => 'volissam_site_health_redirect',
-    ];
-    $tests['direct']['volissam_headers_applied'] = [
-        'label' => __('Volixta: Security headers presence', 'volixta-ssl-security-headers'),
-        'test'  => 'volissam_site_health_headers',
-    ];
-    $tests['direct']['volissam_secure_cookies'] = [
-        'label' => __('Volixta: Secure cookies', 'volixta-ssl-security-headers'),
-        'test'  => 'volissam_site_health_secure_cookies',
-    ];
-    return $tests;
-});
-
-function volissam_site_health_ssl()
-{
-    $ok = volissam_has_valid_ssl();
-    return [
-        'label'       => __('Public SSL certificate validation', 'volixta-ssl-security-headers'),
-        'status'      => $ok ? 'good' : 'critical',
-        'description' => $ok
-            ? __('A valid public SSL is detected.', 'volixta-ssl-security-headers')
-            : __('No valid public SSL detected on this domain.', 'volixta-ssl-security-headers'),
-        'badge'       => ['label' => 'Volixta', 'color' => 'blue'],
-        'test'        => 'volissam_site_health_ssl',
-    ];
-}
-function volissam_site_health_redirect()
-{
-    $isNginx = volissam_server_is_nginx();
-    $redir   = !empty(volissam_extract_block(VOLISSAM_REDIRECT_MARKER)) || (bool) get_option(VOLISSAM_OPT_PHP_REDIRECT, false);
-    return [
-        'label'       => __('HTTPS redirect check', 'volixta-ssl-security-headers'),
-        'status'      => $redir ? 'good' : ($isNginx ? 'recommended' : 'critical'),
-        'description' => $redir
-            ? __('HTTPS redirect is enabled (.htaccess or PHP fallback).', 'volixta-ssl-security-headers')
-            : ($isNginx
-                ? __('Nginx detected. Configure an HTTP→HTTPS redirect in your server block (snippet provided on the plugin page).', 'volixta-ssl-security-headers')
-                : __('No HTTPS redirect configured.', 'volixta-ssl-security-headers')),
-        'badge'       => ['label' => 'Volixta', 'color' => 'blue'],
-        'test'        => 'volissam_site_health_redirect',
-    ];
-}
-function volissam_site_health_headers()
-{
-    $isNginx = volissam_server_is_nginx();
-    $htBlock = !empty(volissam_extract_block(VOLISSAM_MARKER));
-    $status  = $htBlock ? 'good' : ($isNginx ? 'recommended' : 'critical');
-    $desc    = $htBlock
-        ? __('Security headers are applied via .htaccess.', 'volixta-ssl-security-headers')
-        : ($isNginx
-            ? __('Nginx detected. Apply headers in Nginx using the snippets provided on the plugin page.', 'volixta-ssl-security-headers')
-            : __('No .htaccess security headers block detected.', 'volixta-ssl-security-headers'));
-    return [
-        'label'       => __('Security headers presence', 'volixta-ssl-security-headers'),
-        'status'      => $status,
-        'description' => $desc,
-        'badge'       => ['label' => 'Volixta', 'color' => 'blue'],
-        'test'        => 'volissam_site_health_headers',
-    ];
-}
-
-
-function volissam_site_health_secure_cookies()
-{
-    $status = function_exists('volissam_secure_cookie_status') ? volissam_secure_cookie_status() : [];
-    $enabled = ! empty($status['enabled']);
-    $wp_ok = ! empty($status['wp_auth_secure']) && ! empty($status['wp_auth_httponly']);
-    $php_ok = ! empty($status['php_secure']) && ! empty($status['php_httponly']);
-    $same_site = strtolower((string) ($status['php_samesite'] ?? ''));
-    $same_site_ok = in_array($same_site, ['lax', 'strict'], true);
-    $ok = $enabled && $wp_ok && $php_ok && $same_site_ok;
-
-    if (! $enabled) {
-        $health_status = 'recommended';
-        $description = __('Volixta Secure Cookie Protection is not enabled. Enable it to force Secure WordPress authentication cookies and harden PHP session cookies.', 'volixta-ssl-security-headers');
-    } elseif ($ok) {
-        $health_status = 'good';
-        $description = __('WordPress authentication cookies are protected and PHP session cookies use Secure, HttpOnly, and SameSite protection.', 'volixta-ssl-security-headers');
-    } else {
-        $health_status = 'recommended';
-        $description = __('Secure Cookie Protection is enabled, but one or more PHP session settings could not be confirmed. Check the Volixta Browser & Session Security panel.', 'volixta-ssl-security-headers');
-    }
-
-    return [
-        'label'       => __('Secure cookie protection', 'volixta-ssl-security-headers'),
-        'status'      => $health_status,
-        'description' => $description,
-        'badge'       => ['label' => 'Volixta', 'color' => 'blue'],
-        'test'        => 'volissam_site_health_secure_cookies',
-    ];
-}
-
 
 /** -----------------------------
  * Deactivation: stop active protections while preserving certificate data
  * ----------------------------- */
-function volissam_activate_plugin()
+function volissam_activate_plugin($network_wide = false)
 {
-    if (function_exists('volissam_acme_schedule_cron')) {
-        volissam_acme_schedule_cron();
+    $schedule_site = static function (): void {
+        if (function_exists('volissam_acme_schedule_cron')) {
+            volissam_acme_schedule_cron();
+        }
+        if (function_exists('volissam_notification_schedule') && function_exists('volissam_alert_get_settings')) {
+            $volissam_activation_alerts = volissam_alert_get_settings();
+            if (! empty($volissam_activation_alerts['enabled'])) volissam_notification_schedule();
+        }
+    };
+
+    if (is_multisite() && $network_wide) {
+        $page = 1;
+        do {
+            $ids = get_sites([
+                'fields' => 'ids',
+                'number' => 200,
+                'offset' => ($page - 1) * 200,
+            ]);
+            foreach ($ids as $blog_id) {
+                switch_to_blog($blog_id);
+                $schedule_site();
+                restore_current_blog();
+            }
+            $page++;
+        } while (! empty($ids) && count($ids) === 200);
+    } else {
+        $schedule_site();
     }
 }
 register_activation_hook(__FILE__, 'volissam_activate_plugin');
 
-function volissam_deactivate_plugin()
+function volissam_deactivate_plugin($network_deactivating = false)
 {
-    volissam_remove_block(VOLISSAM_REDIRECT_MARKER);
-    volissam_remove_block(VOLISSAM_MARKER);
-    delete_option(VOLISSAM_OPT_PHP_REDIRECT);
-    // Prevent previously active runtime headers from silently returning on the
-    // next activation after their .htaccess block was removed here.
-    delete_option(VOLISSAM_OPT_HEADERS_ACTIVE);
+    // Server-level markers are shared by the installation. On Multisite, a
+    // site Administrator may be allowed to deactivate a site-activated plugin
+    // but must never gain authority to edit the shared .htaccess/wp-config.php.
+    $can_cleanup_server = ! is_multisite()
+        || (bool) $network_deactivating
+        || (function_exists('volissam_can_manage_server_security') && volissam_can_manage_server_security());
 
-    // A wp-config.php marker continues running even while the plugin is inactive,
-    // so remove it with the same atomic fail-closed helper used by the settings UI.
-    if (function_exists('volissam_wpconfig_disable_secure_cookies') && volissam_wpconfig_disable_secure_cookies()) {
-        delete_option(VOLISSAM_OPT_SECURE_COOKIES);
+    $redirect_removed = false;
+    $headers_removed  = false;
+    if ($can_cleanup_server && (! is_multisite() || $network_deactivating || is_main_site())) {
+        $redirect_removed = volissam_remove_block(VOLISSAM_REDIRECT_MARKER);
+        $headers_removed  = volissam_remove_block(VOLISSAM_MARKER);
+
+        // A wp-config.php marker continues running even while the plugin is inactive,
+        // so remove it with the same atomic fail-closed helper used by the settings UI.
+        if (function_exists('volissam_wpconfig_disable_secure_cookies')) {
+            volissam_wpconfig_disable_secure_cookies();
+        }
     }
-    if (function_exists('volissam_acme_clear_cron')) {
-        volissam_acme_clear_cron();
+
+    $persistent_cookie_block = function_exists('volissam_wpconfig_secure_cookie_block_present')
+        && volissam_wpconfig_secure_cookie_block_present();
+
+    $cleanup_site = static function () use ($persistent_cookie_block, $redirect_removed, $headers_removed): void {
+        // Clear runtime activation flags only after the corresponding persistent
+        // server block was actually removed. If a protected file could not be
+        // changed safely, preserve state so reactivation reflects reality.
+        if ($redirect_removed || empty(volissam_extract_block(VOLISSAM_REDIRECT_MARKER))) {
+            delete_option(VOLISSAM_OPT_PHP_REDIRECT);
+        }
+        if ($headers_removed || empty(volissam_extract_block(VOLISSAM_MARKER))) {
+            delete_option(VOLISSAM_OPT_HEADERS_ACTIVE);
+        }
+        if (! $persistent_cookie_block) delete_option(VOLISSAM_OPT_SECURE_COOKIES);
+        if (function_exists('volissam_acme_clear_cron')) volissam_acme_clear_cron();
+        if (function_exists('volissam_notification_clear_schedule')) volissam_notification_clear_schedule();
+        if (defined('VOLISSAM_OPT_NOTIFICATION_BASELINE')) delete_option(VOLISSAM_OPT_NOTIFICATION_BASELINE);
+    };
+
+    if (is_multisite() && $network_deactivating) {
+        $page = 1;
+        do {
+            $ids = get_sites([
+                'fields' => 'ids',
+                'number' => 200,
+                'offset' => ($page - 1) * 200,
+            ]);
+            foreach ($ids as $blog_id) {
+                switch_to_blog($blog_id);
+                $cleanup_site();
+                restore_current_blog();
+            }
+            $page++;
+        } while (! empty($ids) && count($ids) === 200);
+    } else {
+        $cleanup_site();
     }
     // Keep certificate settings and generated files on deactivation so renewal can resume after reactivation.
 }

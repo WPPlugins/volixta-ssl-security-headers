@@ -2,7 +2,7 @@
 /**
  * Minimal ACME v2 client built for Volixta SSL & Security Headers.
  *
- * Implements the RFC 8555 flow needed for Let's Encrypt HTTP-01 issuance.
+ * Implements the RFC 8555 flow needed for Let's Encrypt HTTP-01 and manual DNS-01 issuance.
  * It deliberately does not depend on another WordPress SSL plugin.
  */
 
@@ -147,8 +147,12 @@ final class Volissam_ACME_Client
         $identifiers = [];
         foreach ($domains as $domain) {
             $domain = strtolower(trim((string) $domain));
-            if ($domain === '' || strpos($domain, '*') !== false) {
-                throw new InvalidArgumentException('Wildcard or empty domains are not supported by the HTTP-01 flow.');
+            if ($domain === '') {
+                throw new InvalidArgumentException('Empty domains are not supported.');
+            }
+            $base = strpos($domain, '*.') === 0 ? substr($domain, 2) : $domain;
+            if ($base === '' || strpos($base, '*') !== false) {
+                throw new InvalidArgumentException('The wildcard domain is invalid.');
             }
             $identifiers[] = ['type' => 'dns', 'value' => $domain];
         }
@@ -208,6 +212,26 @@ final class Volissam_ACME_Client
         throw new RuntimeException('The certificate authority did not offer an HTTP-01 challenge for this domain.');
     }
 
+    public function find_dns_challenge(array $authorization): array
+    {
+        if (empty($authorization['challenges']) || ! is_array($authorization['challenges'])) {
+            throw new RuntimeException('The ACME authorization contains no challenges.');
+        }
+
+        foreach ($authorization['challenges'] as $challenge) {
+            if (is_array($challenge) && ($challenge['type'] ?? '') === 'dns-01' && ! empty($challenge['url']) && ! empty($challenge['token'])) {
+                return $challenge;
+            }
+        }
+
+        throw new RuntimeException('The certificate authority did not offer a DNS-01 challenge for this domain.');
+    }
+
+    public function dns_txt_value(string $token): string
+    {
+        return self::b64url(hash('sha256', $this->key_authorization($token), true));
+    }
+
     public function key_authorization(string $token): string
     {
         $thumbprint_json = wp_json_encode($this->jwk, JSON_UNESCAPED_SLASHES);
@@ -245,7 +269,7 @@ final class Volissam_ACME_Client
                 $detail = '';
                 if (! empty($authorization['challenges']) && is_array($authorization['challenges'])) {
                     foreach ($authorization['challenges'] as $challenge) {
-                        if (($challenge['type'] ?? '') === 'http-01' && ! empty($challenge['error']['detail'])) {
+                        if (in_array(($challenge['type'] ?? ''), ['http-01', 'dns-01'], true) && ! empty($challenge['error']['detail'])) {
                             $detail = sanitize_text_field((string) $challenge['error']['detail']);
                             break;
                         }
@@ -353,7 +377,8 @@ final class Volissam_ACME_Client
         ];
 
         $parts = wp_parse_url($url);
-        if (! is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || empty($parts['host'])) {
+        if (! is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || empty($parts['host'])
+            || ! empty($parts['user']) || ! empty($parts['pass']) || ! empty($parts['fragment'])) {
             throw new RuntimeException('The ACME server returned an unsafe endpoint URL.');
         }
 
@@ -401,7 +426,8 @@ final class Volissam_ACME_Client
         $directory = $this->get_directory();
         $nonce_url = (string) $directory['newNonce'];
         $parts = wp_parse_url($nonce_url);
-        if (! is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || empty($parts['host'])) {
+        if (! is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || empty($parts['host'])
+            || ! empty($parts['user']) || ! empty($parts['pass']) || ! empty($parts['fragment'])) {
             throw new RuntimeException('The ACME server returned an unsafe nonce endpoint URL.');
         }
 
@@ -410,7 +436,8 @@ final class Volissam_ACME_Client
             'timeout'            => $this->timeout,
             'redirection'        => 0,
             'sslverify'          => true,
-            'reject_unsafe_urls' => true,
+            'reject_unsafe_urls'  => true,
+            'limit_response_size' => 1024,
         ]);
 
         if (is_wp_error($response)) {

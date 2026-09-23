@@ -21,6 +21,8 @@ function volissam_mcf_deep_default_state(): array {
         'db_offset' => 0,
         'meta_offset' => 0,
         'issues' => [],
+        'truncated' => false,
+        'truncation_reasons' => [],
         'stats' => [
             'pages_checked' => 0,
             'resources_checked' => 0,
@@ -37,17 +39,43 @@ function volissam_mcf_deep_default_state(): array {
 function volissam_mcf_deep_acquire_lock(): bool {
     $key = 'volissam_mcf_deep_tick_lock';
     $now = time();
-    if (add_option($key, $now, '', false)) return true;
-    $existing = (int)get_option($key, 0);
-    if ($existing > 0 && ($now - $existing) > 30) {
-        delete_option($key);
-        return add_option($key, $now, '', false);
+    $token = wp_generate_password(24, false, false);
+    $lock = ['token' => $token, 'ts' => $now];
+
+    if (add_option($key, $lock, '', false)) {
+        $GLOBALS['volissam_mcf_deep_lock_token'] = $token;
+        return true;
     }
-    return false;
+
+    $existing = get_option($key, false);
+    // Version 1.3.4 stored a plain timestamp; accept it only for stale-lock recovery.
+    $existing_ts = is_array($existing) ? (int)($existing['ts'] ?? 0) : (int)$existing;
+    if ($existing_ts > 0 && ($now - $existing_ts) <= 30) return false;
+
+    if ($existing === false
+        || !function_exists('volissam_delete_option_if_value')
+        || !volissam_delete_option_if_value($key, $existing)
+        || !add_option($key, $lock, '', false)) {
+        return false;
+    }
+
+    $GLOBALS['volissam_mcf_deep_lock_token'] = $token;
+    return true;
 }
 
 function volissam_mcf_deep_release_lock(): void {
-    delete_option('volissam_mcf_deep_tick_lock');
+    $key = 'volissam_mcf_deep_tick_lock';
+    $token = isset($GLOBALS['volissam_mcf_deep_lock_token']) ? (string)$GLOBALS['volissam_mcf_deep_lock_token'] : '';
+    if ($token === '') return;
+
+    $existing = get_option($key, false);
+    if (is_array($existing)
+        && isset($existing['token'])
+        && hash_equals((string)$existing['token'], $token)
+        && function_exists('volissam_delete_option_if_value')) {
+        volissam_delete_option_if_value($key, $existing);
+    }
+    unset($GLOBALS['volissam_mcf_deep_lock_token']);
 }
 
 function volissam_mcf_deep_get_state(): array {
@@ -57,14 +85,20 @@ function volissam_mcf_deep_get_state(): array {
 
 function volissam_mcf_deep_save_state(array $state): void {
     $state['updated_at'] = time();
-    // Keep scan state bounded.
+    // Keep scan state bounded and explicitly report partial coverage.
     if (count($state['issues'] ?? []) > 250) {
+        $state['truncated'] = true;
+        $state['truncation_reasons']['issues'] = true;
         $state['issues'] = array_slice($state['issues'], 0, 250);
     }
     if (count($state['resources'] ?? []) > 1000) {
+        $state['truncated'] = true;
+        $state['truncation_reasons']['resources'] = true;
         $state['resources'] = array_slice($state['resources'], 0, 1000);
     }
     if (count($state['cssjs'] ?? []) > 250) {
+        $state['truncated'] = true;
+        $state['truncation_reasons']['cssjs'] = true;
         $state['cssjs'] = array_slice($state['cssjs'], 0, 250);
     }
     update_option(VOLISSAM_OPT_MCF_DEEP, $state, false);
@@ -77,12 +111,12 @@ function volissam_mcf_deep_is_public_http_url(string $url): bool {
     if (!in_array($scheme, ['http', 'https'], true)) return false;
     $host = strtolower(rtrim((string)$parts['host'], '.'));
     if ($host === 'localhost' || substr($host, -6) === '.local') return false;
-    $ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
-    if (filter_var($ip, FILTER_VALIDATE_IP)) {
-        $public = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-        if ($public === false) return false;
+    if (! empty($parts['user']) || ! empty($parts['pass'])) return false;
+    if (filter_var($host, FILTER_VALIDATE_IP)) {
+        return function_exists('volissam_ip_is_public_routable') && volissam_ip_is_public_routable($host);
     }
-    return true;
+    if (! preg_match('/^[a-z0-9.-]+$/i', $host)) return false;
+    return function_exists('volissam_resolve_public_ips') && ! empty(volissam_resolve_public_ips($host));
 }
 
 function volissam_mcf_deep_resolve_relative_url(string $url, string $base): string {
@@ -233,7 +267,7 @@ function volissam_mcf_deep_add_issue(array &$state, array $issue): void {
     $state['stats']['issues'] = count($state['issues']);
 }
 
-function volissam_mcf_deep_collect_pages(): array {
+function volissam_mcf_deep_collect_pages(bool &$truncated = false): array {
     $pages = [home_url('/')];
     $types = get_post_types(['public' => true], 'names');
     unset($types['attachment']);
@@ -241,12 +275,16 @@ function volissam_mcf_deep_collect_pages(): array {
         $ids = get_posts([
             'post_type' => array_values($types),
             'post_status' => 'publish',
-            'posts_per_page' => 60,
+            'posts_per_page' => 61,
             'orderby' => 'modified',
             'order' => 'DESC',
             'fields' => 'ids',
             'no_found_rows' => true,
         ]);
+        if (count($ids) > 60) {
+            $truncated = true;
+            $ids = array_slice($ids, 0, 60);
+        }
         foreach ($ids as $id) {
             $url = get_permalink($id);
             if ($url) $pages[] = $url;
@@ -278,7 +316,13 @@ function volissam_mcf_deep_https_available(string $url): bool {
     if ($cached === '1') return true;
     if ($cached === '0') return false;
 
-    $res = wp_safe_remote_head($https, ['timeout' => 4, 'redirection' => 2, 'sslverify' => true]);
+    $res = wp_safe_remote_head($https, [
+        'timeout' => 4,
+        'redirection' => 2,
+        'sslverify' => true,
+        'reject_unsafe_urls' => true,
+        'limit_response_size' => 1,
+    ]);
     if (is_wp_error($res)) return false;
     $code = (int)wp_remote_retrieve_response_code($res);
     if ($code >= 200 && $code < 400) { set_transient($cache_key, '1', 10 * MINUTE_IN_SECONDS); return true; }
@@ -302,7 +346,12 @@ function volissam_mcf_deep_start(): array {
     $state['progress'] = 2;
     $state['message'] = __('Preparing public pages…', 'volixta-ssl-security-headers');
     $state['started_at'] = time();
-    $state['pages'] = volissam_mcf_deep_collect_pages();
+    $pages_truncated = false;
+    $state['pages'] = volissam_mcf_deep_collect_pages($pages_truncated);
+    if ($pages_truncated) {
+        $state['truncated'] = true;
+        $state['truncation_reasons']['pages'] = true;
+    }
     volissam_mcf_deep_save_state($state);
     return $state;
 }
@@ -428,7 +477,7 @@ function volissam_mcf_deep_tick(): array {
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $sql = "SELECT ID, post_title, post_content FROM {$wpdb->posts} WHERE post_status='publish' AND post_type IN ($placeholders) AND ID > %d ORDER BY ID ASC LIMIT 40";
         $params = array_merge($types, [(int)$state['db_offset']]);
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Intentional paged content scan; caching these transient scan batches would risk stale diagnostics.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Intentional paged content scan; caching these transient scan batches would risk stale scan results.
         $rows = $wpdb->get_results($wpdb->prepare($sql, ...$params));
         if (!$rows) {
             $state['phase'] = 'postmeta';
@@ -460,7 +509,7 @@ function volissam_mcf_deep_tick(): array {
             (int) $state['stats']['posts_checked']
         );
     } elseif ($state['phase'] === 'postmeta') {
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional paged metadata scan; results are one-use diagnostics and must reflect current database state.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional paged metadata scan; results are one-use scan data and must reflect current database state.
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT pm.meta_id, pm.post_id, pm.meta_key, pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID=pm.post_id WHERE pm.meta_id > %d AND p.post_status='publish' AND pm.meta_value LIKE %s ORDER BY pm.meta_id ASC LIMIT 100",
             (int)$state['meta_offset'], '%http://%'
@@ -471,8 +520,13 @@ function volissam_mcf_deep_tick(): array {
             foreach ($rows as $row) {
                 $state['meta_offset'] = (int)$row->meta_id;
                 $state['stats']['postmeta_checked']++;
-                $value = maybe_unserialize($row->meta_value);
-                $flat = is_scalar($value) ? (string)$value : wp_json_encode($value);
+                $safe_serialized = true;
+                $value = function_exists('volissam_mcf_safe_maybe_unserialize')
+                    ? volissam_mcf_safe_maybe_unserialize($row->meta_value, $safe_serialized)
+                    : (string) $row->meta_value;
+                // Unsafe object-bearing serialized data is scanned as raw text only;
+                // it is never instantiated and the destructive fixer will skip it.
+                $flat = ! $safe_serialized || is_scalar($value) ? (string)$value : wp_json_encode($value);
                 foreach (volissam_mcf_deep_extract_urls((string)$flat, get_permalink($row->post_id)) as $url) {
                     if (strpos($url, 'http://') !== 0) continue;
                     $available = volissam_mcf_deep_https_available($url);
@@ -482,6 +536,7 @@ function volissam_mcf_deep_tick(): array {
                         'https_url' => volissam_mcf_deep_https_candidate($url),
                         'https_available' => $available,
                         'source_type' => 'postmeta',
+                        'unsafe_serialized' => ! $safe_serialized,
                         'post_id' => (int)$row->post_id,
                         // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- This is an output array key, not a database query predicate.
                         'meta_key' => (string)$row->meta_key,
@@ -545,6 +600,9 @@ function volissam_mcf_deep_tick(): array {
                 count($state['issues'])
             )
             : __('No mixed-content issues found in the scanned public content.', 'volixta-ssl-security-headers');
+        if (! empty($state['truncated'])) {
+            $state['message'] .= ' ' . __('Scan limits were reached, so these results cover only part of the site.', 'volixta-ssl-security-headers');
+        }
     }
 
     volissam_mcf_deep_save_state($state);
@@ -566,6 +624,12 @@ function volissam_mcf_deep_fix_kind(array $issue): array {
     $url = (string)($issue['url'] ?? '');
     $source_type = (string)($issue['source_type'] ?? '');
     $source = (string)($issue['source'] ?? '');
+    // A raw serialized postmeta value that contains an object is intentionally
+    // scan-only. Calling get_post_meta() for an automatic fix would make
+    // WordPress unserialize that object again.
+    if ($source_type === 'postmeta' && ! empty($issue['unsafe_serialized'])) {
+        return ['kind'=>'','label'=>'','replacement'=>'','fixable'=>false];
+    }
     $file_fixable = in_array($source_type, ['css', 'javascript'], true) && volissam_mcf_deep_local_source_path($source) !== '';
     $persistent = volissam_mcf_deep_persistent_source($issue);
 
@@ -615,26 +679,50 @@ function volissam_mcf_deep_local_source_path(string $source): string {
     $normalized = wp_normalize_path($real);
     if (strpos($normalized, $prefix) !== 0) return '';
     if (!preg_match('/\.(css|js)$/i', $normalized)) return '';
+
+    // Must-use plugins are network-critical code with no normal plugin-editor
+    // workflow. Report their mixed-content assets, but never rewrite them
+    // automatically from this scanner.
+    if (defined('WPMU_PLUGIN_DIR')) {
+        $mu_real = realpath(WPMU_PLUGIN_DIR);
+        if (is_string($mu_real) && $mu_real !== '') {
+            $mu_prefix = trailingslashit(wp_normalize_path($mu_real));
+            if ($normalized === untrailingslashit(wp_normalize_path($mu_real)) || strpos($normalized, $mu_prefix) === 0) return '';
+        }
+    }
+
     return $real;
 }
 
-function volissam_mcf_deep_replace_recursive($value, string $needle, string $replacement, int &$count) {
+function volissam_mcf_deep_replace_recursive($value, string $needle, string $replacement, int &$count, int $depth = 0, ?int &$nodes = null) {
+    if ($nodes === null) $nodes = 0;
+    $nodes++;
+    if ($depth > 32 || $nodes > 10000) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+        throw new RuntimeException(__('This stored value is too deeply nested to modify safely. Fix it manually.', 'volixta-ssl-security-headers'));
+    }
+
     if (is_string($value)) {
         $value = str_replace($needle, $replacement, $value, $c);
         $count += $c;
         return $value;
     }
     if (is_array($value)) {
-        foreach ($value as $k => $v) $value[$k] = volissam_mcf_deep_replace_recursive($v, $needle, $replacement, $count);
+        foreach ($value as $k => $v) {
+            $value[$k] = volissam_mcf_deep_replace_recursive($v, $needle, $replacement, $count, $depth + 1, $nodes);
+        }
         return $value;
     }
+    // Do not mutate arbitrary objects pulled from plugin metadata/widget options.
+    // Apart from magic-method side effects, object graphs can also be cyclic.
     if (is_object($value)) {
-        foreach (get_object_vars($value) as $k => $v) $value->$k = volissam_mcf_deep_replace_recursive($v, $needle, $replacement, $count);
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+        throw new RuntimeException(__('This stored value contains an object and cannot be modified automatically. Fix it manually.', 'volixta-ssl-security-headers'));
     }
     return $value;
 }
 
-function volissam_mcf_deep_import_media(string $url, int $post_id = 0): string {
+function volissam_mcf_deep_import_media(string $url, int $post_id = 0, ?int &$attachment_id_out = null): string {
     if (!volissam_mcf_deep_is_public_http_url($url) || !volissam_mcf_deep_media_candidate($url)) {
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
         throw new RuntimeException(__('This resource type cannot be imported automatically.', 'volixta-ssl-security-headers'));
@@ -683,6 +771,19 @@ function volissam_mcf_deep_import_media(string $url, int $post_id = 0): string {
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
         throw new RuntimeException(__('The downloaded resource did not match an allowed media type.', 'volixta-ssl-security-headers'));
     }
+    if (strpos((string)$check['type'], 'image/') === 0 && function_exists('getimagesize')) {
+        $dimensions = @getimagesize($tmp);
+        if (is_array($dimensions)) {
+            $width = (int)($dimensions[0] ?? 0);
+            $height = (int)($dimensions[1] ?? 0);
+            if ($width > 12000 || $height > 12000 || ($width > 0 && $height > 0 && ($width * $height) > 60000000)) {
+                volissam_fs_delete($tmp);
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+                throw new RuntimeException(__('The downloaded image dimensions exceed the safe import limit.', 'volixta-ssl-security-headers'));
+            }
+        }
+    }
+
     $safe_name = sanitize_file_name(preg_replace('/\.[^.]+$/', '', $name) . '.' . $check['ext']);
     $file = ['name' => $safe_name, 'tmp_name' => $tmp];
     $attachment_id = media_handle_sideload($file, $post_id);
@@ -691,9 +792,14 @@ function volissam_mcf_deep_import_media(string $url, int $post_id = 0): string {
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
         throw new RuntimeException(__('WordPress rejected the downloaded resource. Fix it manually.', 'volixta-ssl-security-headers'));
     }
+    $attachment_id_out = (int)$attachment_id;
     $new_url = wp_get_attachment_url((int)$attachment_id);
-    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-    if (!$new_url) throw new RuntimeException(__('The imported media URL could not be created.', 'volixta-ssl-security-headers'));
+    if (!$new_url) {
+        wp_delete_attachment((int)$attachment_id, true);
+        $attachment_id_out = null;
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+        throw new RuntimeException(__('The imported media URL could not be created.', 'volixta-ssl-security-headers'));
+    }
     return set_url_scheme($new_url, 'https');
 }
 
@@ -719,15 +825,51 @@ function volissam_mcf_deep_apply_replacement(array $issue, string $needle, strin
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
             throw new RuntimeException(__('The URL was not found in the source file anymore. Run the scan again.', 'volixta-ssl-security-headers'));
         }
+        $lock = function_exists('volissam_fs_acquire_path_lock')
+            ? volissam_fs_acquire_path_lock($path, 'volixta-mixed-content')
+            : false;
+        if (! is_resource($lock)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+            throw new RuntimeException(__('Volixta could not lock the source file safely. No changes were made.', 'volixta-ssl-security-headers'));
+        }
         $tmp = $path . '.volixta-' . wp_generate_password(8, false, false) . '.tmp';
-        $mode = @fileperms($path) & 0777;
-        if (! $mode) $mode = 0644;
-        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-        if (! volissam_fs_put_contents($tmp, $updated, $mode)) throw new RuntimeException(__('Volixta could not create the temporary repaired file.', 'volixta-ssl-security-headers'));
-        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-        if (! volissam_fs_move($tmp, $path, true)) { volissam_fs_delete($tmp); throw new RuntimeException(__('Volixta could not replace the repaired source file.', 'volixta-ssl-security-headers')); }
-        clearstatcache(true, $path);
-        return $count;
+        try {
+            // Re-read after acquiring the lock. Another deployment/editor may have
+            // changed the file between the scan and this explicit repair action.
+            $locked_original = volissam_fs_get_contents($path);
+            if ($locked_original === false || ! hash_equals(hash('sha256', $original), hash('sha256', $locked_original))) {
+                throw new RuntimeException(__('The source file changed while Volixta was preparing the repair. Run the scan again; no changes were made.', 'volixta-ssl-security-headers'));
+            }
+
+            $mode = @fileperms($path) & 0777;
+            if (! $mode) $mode = 0644;
+            if (! volissam_fs_create_or_verify_exact($tmp, $updated, $mode)) {
+                throw new RuntimeException(__('Volixta could not create the temporary repaired file.', 'volixta-ssl-security-headers'));
+            }
+            $tmp_contents = volissam_fs_get_contents($tmp);
+            if ($tmp_contents === false || ! hash_equals(hash('sha256', $updated), hash('sha256', $tmp_contents))) {
+                throw new RuntimeException(__('The temporary repaired file could not be verified. The original file was preserved.', 'volixta-ssl-security-headers'));
+            }
+
+            // Final source hash check immediately before atomic replacement.
+            $current = volissam_fs_get_contents($path);
+            if ($current === false || ! hash_equals(hash('sha256', $original), hash('sha256', $current))) {
+                throw new RuntimeException(__('The source file changed before the final write. Volixta preserved the newer file.', 'volixta-ssl-security-headers'));
+            }
+            if (! function_exists('volissam_fs_atomic_replace_existing_no_delete')
+                || ! volissam_fs_atomic_replace_existing_no_delete($tmp, $path)) {
+                throw new RuntimeException(__('Volixta could not atomically replace the repaired source file. The original file was preserved.', 'volixta-ssl-security-headers'));
+            }
+            clearstatcache(true, $path);
+            $final = volissam_fs_get_contents($path);
+            if ($final === false || ! hash_equals(hash('sha256', $updated), hash('sha256', $final))) {
+                throw new RuntimeException(__('Post-write verification failed. Review the source file before continuing.', 'volixta-ssl-security-headers'));
+            }
+            return $count;
+        } finally {
+            if (volissam_fs_exists($tmp)) volissam_fs_delete($tmp);
+            if (function_exists('volissam_fs_release_path_lock')) volissam_fs_release_path_lock($lock);
+        }
     }
     if ($type === 'post') {
         $post_id = (int)($issue['post_id'] ?? 0);
@@ -775,6 +917,66 @@ function volissam_mcf_deep_apply_replacement(array $issue, string $needle, strin
     throw new RuntimeException(__('Volixta cannot safely edit this source automatically.', 'volixta-ssl-security-headers'));
 }
 
+function volissam_mcf_deep_assert_fix_capability(array $issue, array $fix): void {
+    $source_type = (string)($issue['source_type'] ?? '');
+    $post_id = (int)($issue['post_id'] ?? 0);
+
+    if (!current_user_can('manage_options')) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+        throw new RuntimeException(__('Permission denied.', 'volixta-ssl-security-headers'));
+    }
+
+    if (in_array($source_type, ['post', 'postmeta'], true)) {
+        if ($post_id < 1 || !current_user_can('edit_post', $post_id)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+            throw new RuntimeException(__('You are not allowed to modify this WordPress content.', 'volixta-ssl-security-headers'));
+        }
+    } elseif ($source_type === 'widget') {
+        if (!current_user_can('edit_theme_options')) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+            throw new RuntimeException(__('You are not allowed to modify widget settings.', 'volixta-ssl-security-headers'));
+        }
+    } elseif (in_array($source_type, ['css', 'javascript'], true)) {
+        if (!function_exists('volissam_can_manage_server_security') || !volissam_can_manage_server_security()) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+            throw new RuntimeException(__('Network Administrator permission is required to modify shared CSS or JavaScript files.', 'volixta-ssl-security-headers'));
+        }
+
+        $path = volissam_mcf_deep_local_source_path((string)($issue['source'] ?? ''));
+        if ($path === '') {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+            throw new RuntimeException(__('This shared file is scan-only and cannot be modified automatically.', 'volixta-ssl-security-headers'));
+        }
+
+        $normalized = wp_normalize_path($path);
+        if (defined('WP_PLUGIN_DIR')) {
+            $plugin_real = realpath(WP_PLUGIN_DIR);
+            if (is_string($plugin_real) && $plugin_real !== '') {
+                $plugin_prefix = trailingslashit(wp_normalize_path($plugin_real));
+                if (strpos($normalized, $plugin_prefix) === 0 && !current_user_can('edit_plugins')) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+                    throw new RuntimeException(__('You are not allowed to modify plugin files.', 'volixta-ssl-security-headers'));
+                }
+            }
+        }
+        if (defined('WP_CONTENT_DIR')) {
+            $themes = realpath(trailingslashit(WP_CONTENT_DIR) . 'themes');
+            if (is_string($themes) && $themes !== '') {
+                $theme_prefix = trailingslashit(wp_normalize_path($themes));
+                if (strpos($normalized, $theme_prefix) === 0 && !current_user_can('edit_themes')) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+                    throw new RuntimeException(__('You are not allowed to modify theme files.', 'volixta-ssl-security-headers'));
+                }
+            }
+        }
+    }
+
+    if (($fix['kind'] ?? '') === 'localize_media' && !current_user_can('upload_files')) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; sanitized or escaped at the final output boundary.
+        throw new RuntimeException(__('You are not allowed to upload media files.', 'volixta-ssl-security-headers'));
+    }
+}
+
 function volissam_mcf_deep_find_issue(string $issue_key, array &$state, ?int &$index = null): ?array {
     foreach (($state['issues'] ?? []) as $i => $candidate) {
         if (hash_equals((string)($candidate['key'] ?? ''), $issue_key)) {
@@ -793,18 +995,27 @@ function volissam_mcf_deep_fix_issue(string $issue_key): array {
     $issue = volissam_mcf_deep_find_issue($issue_key, $state, $index);
     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
     if ($issue === null || $index === null) throw new RuntimeException(__('The selected issue is no longer available. Run the scan again.', 'volixta-ssl-security-headers'));
+
     $fix = volissam_mcf_deep_fix_kind($issue);
     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
     if (empty($fix['fixable'])) throw new RuntimeException(__('Volixta cannot safely auto-fix this issue. Open the source and review it manually.', 'volixta-ssl-security-headers'));
+    volissam_mcf_deep_assert_fix_capability($issue, $fix);
 
     $needle = (string)($issue['url'] ?? '');
     $replacement = (string)($fix['replacement'] ?? '');
-    if (($fix['kind'] ?? '') === 'localize_media') {
-        $replacement = volissam_mcf_deep_import_media($needle, (int)($issue['post_id'] ?? 0));
+    $imported_attachment_id = null;
+    try {
+        if (($fix['kind'] ?? '') === 'localize_media') {
+            $replacement = volissam_mcf_deep_import_media($needle, (int)($issue['post_id'] ?? 0), $imported_attachment_id);
+        }
+        if ($needle === '' || $replacement === '') throw new RuntimeException(__('No safe replacement could be created.', 'volixta-ssl-security-headers'));
+        $count = volissam_mcf_deep_apply_replacement($issue, $needle, $replacement);
+    } catch (Throwable $e) {
+        if (is_int($imported_attachment_id) && $imported_attachment_id > 0) {
+            wp_delete_attachment($imported_attachment_id, true);
+        }
+        throw $e;
     }
-    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-    if ($needle === '' || $replacement === '') throw new RuntimeException(__('No safe replacement could be created.', 'volixta-ssl-security-headers'));
-    $count = volissam_mcf_deep_apply_replacement($issue, $needle, $replacement);
 
     array_splice($state['issues'], $index, 1);
     $state['stats']['issues'] = count($state['issues']);
@@ -878,13 +1089,23 @@ function volissam_mcf_deep_public_state(array $state): array {
         'stats' => $state['stats'] ?? [],
         'issues' => $issues,
         'updated_at' => (int)($state['updated_at'] ?? 0),
+        'truncated' => ! empty($state['truncated']),
+        'truncation_reasons' => array_keys(array_filter((array)($state['truncation_reasons'] ?? []))),
     ];
 }
 
 add_action('wp_ajax_volissam_mcf_deep_start', function() {
     if (!current_user_can('manage_options')) wp_send_json_error(['message' => __('Permission denied.', 'volixta-ssl-security-headers')], 403);
     check_ajax_referer('volissam_action', 'nonce');
-    wp_send_json_success(volissam_mcf_deep_public_state(volissam_mcf_deep_start()));
+    if (!volissam_mcf_deep_acquire_lock()) {
+        wp_send_json_error(['message' => __('Another Deep Scan operation is already running. Please retry in a moment.', 'volixta-ssl-security-headers')], 409);
+    }
+    try {
+        $state = volissam_mcf_deep_public_state(volissam_mcf_deep_start());
+    } finally {
+        volissam_mcf_deep_release_lock();
+    }
+    wp_send_json_success($state);
 });
 
 add_action('wp_ajax_volissam_mcf_deep_tick', function() {
@@ -907,11 +1128,17 @@ add_action('wp_ajax_volissam_mcf_deep_fix_issue', function() {
     check_ajax_referer('volissam_action', 'nonce');
     $key = isset($_POST['issue_key']) ? sanitize_text_field(wp_unslash($_POST['issue_key'])) : '';
     if ($key === '') wp_send_json_error(['message' => __('Missing issue identifier.', 'volixta-ssl-security-headers')], 400);
+    if (!volissam_mcf_deep_acquire_lock()) {
+        wp_send_json_error(['message' => __('Another Deep Scan operation is already running. Please retry in a moment.', 'volixta-ssl-security-headers')], 409);
+    }
     try {
-        wp_send_json_success(volissam_mcf_deep_fix_issue($key));
+        $result = volissam_mcf_deep_fix_issue($key);
     } catch (Throwable $e) {
+        volissam_mcf_deep_release_lock();
         wp_send_json_error(['message' => sanitize_text_field($e->getMessage())], 400);
     }
+    volissam_mcf_deep_release_lock();
+    wp_send_json_success($result);
 });
 
 add_action('wp_ajax_volissam_mcf_deep_ignore_issue', function() {
@@ -919,14 +1146,30 @@ add_action('wp_ajax_volissam_mcf_deep_ignore_issue', function() {
     check_ajax_referer('volissam_action', 'nonce');
     $key = isset($_POST['issue_key']) ? sanitize_text_field(wp_unslash($_POST['issue_key'])) : '';
     if ($key === '') wp_send_json_error(['message' => __('Missing issue identifier.', 'volixta-ssl-security-headers')], 400);
-    try { wp_send_json_success(volissam_mcf_deep_ignore_issue($key)); }
-    catch (Throwable $e) { wp_send_json_error(['message' => sanitize_text_field($e->getMessage())], 400); }
+    if (!volissam_mcf_deep_acquire_lock()) {
+        wp_send_json_error(['message' => __('Another Deep Scan operation is already running. Please retry in a moment.', 'volixta-ssl-security-headers')], 409);
+    }
+    try {
+        $result = volissam_mcf_deep_ignore_issue($key);
+    } catch (Throwable $e) {
+        volissam_mcf_deep_release_lock();
+        wp_send_json_error(['message' => sanitize_text_field($e->getMessage())], 400);
+    }
+    volissam_mcf_deep_release_lock();
+    wp_send_json_success($result);
 });
 
 add_action('wp_ajax_volissam_mcf_deep_reset', function() {
     if (!current_user_can('manage_options')) wp_send_json_error(['message' => __('Permission denied.', 'volixta-ssl-security-headers')], 403);
     check_ajax_referer('volissam_action', 'nonce');
-    delete_option(VOLISSAM_OPT_MCF_DEEP);
-    volissam_mcf_deep_release_lock();
-    wp_send_json_success(volissam_mcf_deep_public_state(volissam_mcf_deep_default_state()));
+    if (!volissam_mcf_deep_acquire_lock()) {
+        wp_send_json_error(['message' => __('Another Deep Scan operation is already running. Please retry in a moment.', 'volixta-ssl-security-headers')], 409);
+    }
+    try {
+        delete_option(VOLISSAM_OPT_MCF_DEEP);
+        $state = volissam_mcf_deep_public_state(volissam_mcf_deep_default_state());
+    } finally {
+        volissam_mcf_deep_release_lock();
+    }
+    wp_send_json_success($state);
 });
