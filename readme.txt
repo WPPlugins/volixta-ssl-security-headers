@@ -1,9 +1,9 @@
 === Volixta SSL & Security Headers ===
 Contributors: volixta
-Tags: security headers, mixed content, ssl, https, lets encrypt
+Tags: ssl, https, security headers, free ssl certificate, mixed content
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,17 +18,20 @@ Use Volixta to request free **Let’s Encrypt certificates**, install supported 
 
 Key features include:
 
-* **Let’s Encrypt ACME v2** certificate requests with automatic HTTP-01 or manual DNS-01 validation, including wildcard certificates.
-* **Certificate installation** for supported cPanel, Plesk, and DirectAdmin environments, plus downloadable files for manual installation.
-* **Automatic renewal checks** for eligible HTTP-01 Volixta-managed production certificates, plus clear renewal status for manual DNS-01 certificates.
-* **HTTPS setup and redirects** with guarded Apache/LiteSpeed `.htaccess` changes and Nginx guidance.
+* **Guided Setup Wizard** that checks your site first, then guides you step by step through SSL certificate setup, HTTPS activation, redirects, Security Headers, optional alerts, and a final status review.
+* **Beginner-first Overview** with advanced certificate, DNS, HSTS, CSP, Secure Cookies, Mixed Content, file, backup, and recovery tools available when needed.
+* **Free SSL certificates with Let’s Encrypt ACME v2** using automatic HTTP-01 or manual DNS-01 validation, including wildcard certificates.
+* **Automatic SSL installation** for supported cPanel, Plesk, and DirectAdmin environments, with hosting account connection directly from the Setup Wizard and downloadable certificate files for manual installation.
+* **Automatic renewal checks** for eligible HTTP-01 Volixta-managed production certificates, with clear renewal status and guidance for manual DNS-01 certificates.
+* **HTTPS setup and redirects** with guarded Apache/LiteSpeed `.htaccess` changes and clear Nginx guidance.
 * **Mixed Content tools** including frontend checks, Deep Scan, Live Fixer, and serialization-safe database cleanup.
 * **Security Headers** including HSTS, CSP, CSP Report-Only, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, COEP, and CORP.
 * **Secure Cookies** for WordPress authentication and PHP sessions with Secure, HttpOnly, and SameSite=Lax protection.
 * **Safety Backups** before managed `.htaccess` changes. `wp-config.php` backups are downloaded directly to your computer and are not stored by Volixta on the server.
-* **Certificate and protection alerts** for upcoming expiry, recent renewal failures, and protection regressions.
+* **Certificate and protection alerts** for upcoming certificate expiry, recent renewal failures, and protection regressions.
 * **HSTS preload assistant** that verifies the public Strict-Transport-Security response before reporting preload readiness, without submitting your domain to an external preload service.
 * **Hosting-aware guidance** for Apache, LiteSpeed, Nginx, reverse proxies, Cloudflare, localhost, and manual certificate workflows.
+* **Local development support** with a simplified Setup Wizard that avoids unsupported production-only actions while keeping compatible local HTTPS workflows available.
 
 Volixta is designed to fail safely: it uses marked configuration blocks, verifies backups and file snapshots, and avoids overwriting unrelated `.htaccess` content.
 
@@ -51,166 +54,45 @@ Volixta is designed to fail safely: it uses marked configuration blocks, verifie
 
 = Do I need an SSL certificate before using Volixta? =
 
-No. Volixta can detect an existing public certificate or request a free Let’s Encrypt certificate for an eligible public domain.
+No. Volixta can detect an existing public certificate or, after you choose to do so, request a free Let’s Encrypt certificate for an eligible public domain.
 
-If your hosting provider already manages SSL, you can continue using that certificate.
+= Can Volixta renew certificates automatically? =
 
-= Can Volixta request a free Let’s Encrypt SSL certificate? =
+Yes, for eligible Volixta-managed HTTP-01 certificates. Automatic renewal is **off by default** and starts only after an administrator explicitly enables it. Manual DNS-01 certificates require a new DNS confirmation.
 
-Yes. Volixta includes an ACME v2 client and supports Let’s Encrypt certificate requests using automatic HTTP-01 validation or manual DNS-01 TXT validation. DNS-01 can also request a wildcard such as `*.example.com`.
+= Can Volixta install certificates automatically? =
 
-For HTTP-01, the domain must be publicly reachable on the web challenge path. For DNS-01, you publish the TXT values shown by Volixta and continue after DNS propagation.
-
-= Can Volixta install the SSL certificate automatically? =
-
-Yes, when a supported hosting integration is configured.
-
-Volixta supports certificate installation through cPanel, Plesk, and DirectAdmin integrations.
-
-If automatic installation is unavailable, the generated certificate files remain available for manual installation.
-
-= Can Volixta renew SSL certificates automatically? =
-
-Yes. Eligible Volixta-managed production certificates can be checked through WP-Cron.
-
-When an eligible HTTP-01 certificate reaches the renewal window, Volixta can request and install a replacement when the required hosting integration is configured. Manual DNS-01 certificates require a new TXT confirmation because Volixta does not store third-party DNS-provider API credentials.
-
-= Does Volixta support wildcard certificates? =
-
-Yes. Select DNS-01 validation and enable the wildcard option. Volixta creates the required `_acme-challenge` TXT values, checks whether they are visible in public DNS, and then completes the ACME order.
-
-= Can Volixta send certificate alerts? =
-
-Yes. Email alerts are opt-in and can warn about certificate expiry, recent renewal failures, and selected regressions where a previously healthy Volixta protection becomes unavailable.
-
-= How do I activate HTTPS in WordPress? =
-
-Once a valid certificate is available, open Volixta and follow the Guided Setup or the SSL & HTTPS section.
-
-Volixta can update the WordPress Home URL and Site URL to use HTTPS.
-
-= How do I force HTTP to HTTPS? =
-
-Volixta can enable a permanent 301 HTTPS redirect.
-
-On Apache and LiteSpeed, the redirect can be added inside a Volixta-managed `.htaccess` block.
-
-For Nginx, Volixta provides the configuration that needs to be added to the server.
+Yes, when you explicitly configure a supported cPanel, Plesk, or DirectAdmin integration. Otherwise you can download the generated certificate files for manual installation.
 
 = Does Volixta replace my .htaccess file? =
 
-No. Volixta is designed to manage only its own marked sections inside `.htaccess`.
-
-For example:
-
-- `# BEGIN Volixta HTTPS Redirect`
-- `# END Volixta HTTPS Redirect`
-
-Rules outside Volixta-managed blocks are preserved by the managed-block writer.
-
-Sensitive operations also use backup and consistency checks. If the file cannot be modified safely, Volixta leaves it unchanged.
-
-= What is the Safety Backup? =
-
-The Safety Backup is a recovery copy of the current `.htaccess` file.
-
-You can download it before changing redirects or server Security Headers.
-
-If a server configuration problem makes WordPress unavailable, the backup can be restored manually through your hosting File Manager.
-
-= Does Volixta create automatic .htaccess backups? =
-
-Yes. Supported sensitive `.htaccess` operations create an automatic rollback backup before the file is changed.
-
-You can also create and download a manual Safety Backup.
-
-= What happens to .htaccess when I uninstall Volixta? =
-
-Volixta does not intentionally delete or replace the whole `.htaccess` file.
-
-The uninstall process only attempts to remove Volixta-managed blocks.
-
-Before modifying an existing `.htaccess` file during uninstall, a verified recovery snapshot is required. If that snapshot cannot be created safely, the existing `.htaccess` file is left unchanged.
-
-= What is mixed content? =
-
-Mixed content happens when an HTTPS page still loads one or more resources through HTTP.
-
-This can include images, scripts, stylesheets, fonts, or embedded resources.
+No. Volixta manages only its own marked blocks and uses safety checks before sensitive writes. If a change cannot be made safely, the existing file is preserved.
 
 = Does the Mixed Content Scan modify my database? =
 
-No. Frontend checks and scans do not permanently modify WordPress content.
+No. Scans are read-only. Permanent database changes happen only after you explicitly start Database Cleanup and confirm that you have a restore point.
 
-Permanent changes are made only when you explicitly use Database Cleanup.
+= Can Security Headers break a website? =
 
-= Is Database Cleanup safe with serialized WordPress data? =
-
-Volixta handles eligible serialized WordPress values instead of performing a blind database-wide text replacement.
-
-As with any permanent database operation, keeping a normal website backup before cleanup is recommended.
-
-= What does the Live Fixer do? =
-
-The Live Fixer upgrades eligible insecure resource URLs while the page is rendered.
-
-It does not permanently change the stored database values.
-
-If your rendered frontend does not contain mixed content, there is normally no need to enable it.
-
-= Which Security Headers does Volixta support? =
-
-Volixta supports common browser protections including HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, COEP, CORP, and additional advanced policies.
-
-= Can Security Headers break parts of a website? =
-
-Strict browser policies can affect external scripts, embedded content, APIs, media, fonts, or other resources.
-
-Volixta therefore provides a Recommended configuration and keeps more technical controls in the Advanced section.
-
-Review custom policies carefully before applying them to a production website.
-
-= What does Secure Cookie Protection do? =
-
-Secure Cookie Protection strengthens WordPress authentication and PHP session cookies when HTTPS is enabled.
-
-Volixta can enforce Secure protection for WordPress authentication cookies and configure PHP session cookies with Secure, HttpOnly, and SameSite=Lax settings.
-
-Before persistent changes are made to wp-config.php, Volixta lets you download the current file directly to your computer. The backup is not stored on the server.
-
-= What is the Safety Backup? =
-
-For .htaccess changes, Volixta can create a recovery copy of the current file before managed server rules are changed.
-
-For wp-config.php changes, Volixta does not store a backup on the server. Instead, you can download the current wp-config.php directly to your computer before applying persistent Secure Cookie settings.
+Very strict policies can affect scripts, embeds, fonts, APIs, or media. Volixta therefore offers a compatibility-oriented Recommended profile and keeps advanced policies available for manual configuration.
 
 = Does Volixta work with Nginx? =
 
-Yes.
+Yes. Because Nginx does not use `.htaccess`, Volixta provides configuration guidance instead of trying to edit `.htaccess`.
 
-Nginx does not use `.htaccess`, so Volixta provides ready-to-copy configuration for supported HTTPS redirects and Security Headers instead of attempting to modify `.htaccess`.
+= Does Volixta collect analytics or usage data? =
 
-= Can I use Volixta locally? =
+No. Volixta does not include visitor analytics, admin telemetry, or usage tracking. Network connections used by optional certificate, hosting, and diagnostic features are documented in **External Services** below.
 
-Yes.
+---
 
-Volixta detects common local environments such as `localhost`, `.local`, and `.test`.
+== External Services ==
 
-A public Let’s Encrypt certificate is not required locally. If you want trusted local HTTPS, Volixta provides guidance for tools such as mkcert.
+Volixta does not send telemetry or usage analytics. External connections happen only when an administrator explicitly uses a feature that requires them.
 
-= Does Volixta slow down my website? =
-
-Most plugin operations run only in the WordPress admin area.
-
-Certificate issuance, hosting communication, Deep Scan, Database Cleanup, and configuration operations do not run during normal frontend requests.
-
-Only explicitly enabled frontend features, such as the PHP redirect fallback or Live Fixer, add frontend processing.
-
-= Does Volixta collect personal data? =
-
-Volixta does not include visitor analytics or usage tracking.
-
-Some features communicate with external services only when required for an operation you request, such as Let’s Encrypt certificate issuance or a configured hosting-panel connection.
+* **Let’s Encrypt / ISRG** — used when you request or renew a certificate. The requested domain names and ACME protocol data are sent to Let’s Encrypt. The ACME contact email you provide is sent to ISRG with the account request. See https://letsencrypt.org/repository/ and https://letsencrypt.org/privacy/.
+* **Hosting control panels** — cPanel, Plesk, or DirectAdmin are contacted only after you explicitly configure the integration and request certificate installation. Certificate/private-key material is sent only to the hosting endpoint you configured or that Volixta safely detected.
+* **Your own public website/DNS** — certificate, HTTP-01, DNS-01, HTTPS, header, and Mixed Content checks may connect to the site/domain you are administering. These checks do not send data to Volixta.
 
 ---
 
@@ -230,6 +112,29 @@ Some features communicate with external services only when required for an opera
 ---
 
 == Changelog ==
+
+= 1.5.0 – 2026-10-02 =
+
+* Added a new beginner-friendly Setup Wizard that guides certificate setup, HTTPS activation, redirects, Security Headers, alerts, and final verification step by step.
+* Added Recommended and Manual Security Headers configuration directly in the wizard, with explicit user choices and no preselected protection options.
+* Integrated Let's Encrypt HTTP-01 and DNS-01 certificate flows into the wizard, including wildcard support, installation guidance, and certificate verification before continuing.
+* Added hosting account integration directly inside the Setup Wizard for cPanel, Plesk, and DirectAdmin, with clear connection status, secure credential handling, and automatic SSL installation when supported.
+* Improved automatic certificate installation UX by showing hosting availability before installation and providing a clear "Connect hosting account" flow when no hosting integration is configured.
+* Simplified the Setup Wizard for local development environments by hiding or disabling unsupported certificate, redirect, Security Headers, HSTS, public scan, and alert actions while keeping compatible local HTTPS workflows available.
+* Added stronger server-side safeguards to prevent unsupported SSL and Security Header actions from being triggered on local development environments.
+* Improved Setup Wizard navigation feedback with immediate loading states, contextual button labels such as "Continuing...", "Going back...", "Saving...", and "Installing...", double-click protection, and improved accessibility feedback.
+* Redesigned the main administration experience with a clearer Overview, simplified navigation, cleaner status presentation, and improved responsive behavior.
+* Improved mobile administration layouts with better action hierarchy, responsive navigation tabs, reduced duplicate actions, and more compact status presentation.
+* Improved action button hierarchy throughout the administration interface so primary, secondary, and safety-related actions are visually easier to distinguish.
+* Refined the Setup Wizard header and responsive visual styling for better readability on smaller screens.
+* Added a Volixta Analytics Lite presentation page, optional wizard recommendation, and native WordPress.org installation action, hidden when Analytics Lite is already installed.
+* Suppressed unrelated WordPress and third-party admin notices only on Volixta SSL & Security Headers screens.
+* Improved Files & Paths presentation and layout.
+* Hardened wizard permissions, nonces, Multisite access, certificate downloads, private-key temporary-file cleanup, progression checks, input validation, hosting integration validation, and server-side authorization.
+* Improved uninstall cleanup for wizard state, version markers, SSL storage, certificates, backups, scheduled events, and Volixta-managed configuration blocks.
+* Made Let's Encrypt automatic renewal explicitly opt-in and disabled legacy preselected renewal during migration unless explicit consent exists.
+* Added a conservative versioned migration path from 1.4.x that preserves existing SSL, HTTPS redirect, Security Headers, Secure Cookies, alerts, certificates, hosting integrations, Mixed Content settings, and backups without forcing the new wizard.
+* Improved WordPress.org compliance by keeping `Tested up to` only in readme.txt, documenting external services, and loading admin JavaScript and CSS through WordPress enqueue APIs.
 
 = 1.4.0 – 2026-09-23 =
 
@@ -356,68 +261,6 @@ This is a major update to Volixta SSL & Security Headers.
 
 ---
 
-== Upgrade Notice ==
-
-= 1.4.12 =
-
-Version 1.4.12 completes the Diagnostics/Monitoring removal, keeps certificate and protection email alerts, restores SSL file downloads/tab navigation after issuance, and hardens server-file, ACME, Multisite, network and Mixed Content operations.
-
-= 1.4.11 =
-
-Version 1.4.11 removes Diagnostics and the Monitoring/history workspace while keeping certificate and protection email notifications directly inside SSL & HTTPS → Certificate.
-
-= 1.4.7 =
-
-Version 1.4.7 keeps the original Setup-first navigation and places Diagnostics, Monitoring, notifications, activity and HSTS verification inside their relevant existing sections.
-
-= 1.4.5 =
-
-Version 1.4.5 restores the classic horizontal admin navigation while keeping all 1.4.4 security hardening and the Security Center Overview intact.
-
-= 1.4.4 =
-
-Version 1.4.4 hardens Multisite deactivation/file permissions and uninstall preservation so shared server files and third-party `.htaccess` backups are never modified outside Volixta's verified ownership boundaries.
-
-= 1.4.3 =
-
-Version 1.4.3 hardens ACME ownership and cleanup, external-header coexistence, public header verification, HTTP-01 validation, serialized-data handling, and temporary SSL archive cleanup without changing the default Security Headers profile.
-
-= 1.4.2 =
-
-Version 1.4.2 hardens permissions, reverse-proxy handling, atomic file updates, CSP report controls, cron/uninstall cleanup, and public-root storage warnings while retaining hosting compatibility.
-
-= 1.4.1 =
-
-Version 1.4.1 strengthens Protection Score, TLS/CAA diagnostics, HSTS public verification, renewal-alert accuracy, and alert testing.
-
-= 1.4.0 =
-
-Version 1.4.0 adds the Security Center dashboard, Protection Checks, Action Center, alerts, activity history, TLS/HSTS diagnostics, manual DNS-01/wildcard certificates, and a new SaaS-style admin experience.
-
-= 1.3.4 =
-
-Version 1.3.4 redesigns the Security Headers workspace for clearer status, safer advanced editing, and better keyboard and mobile navigation.
-
-= 1.3.3 =
-
-Version 1.3.3 refreshes admin assets reliably and fixes unstyled Security Headers category cards.
-
-= 1.3.2 =
-
-Version 1.3.2 adds direct wp-config.php safety downloads with no server-side backup storage, alongside Secure Cookie Protection, SameSite=Lax PHP session hardening, CSP Report-Only monitoring, and fail-closed safeguards around `.htaccess` and `wp-config.php` changes.
-
-= 1.2.0 =
-
-Version 1.2.0 adds native Let’s Encrypt certificate management, hosting-panel installation, automatic renewal, safer `.htaccess` recovery, improved Mixed Content tools, and a redesigned SSL and Security Headers workflow.
-
-= 1.1.3 =
-
-The Security Hardening module was removed to improve stability and compatibility.
-
-Broader WordPress security and site-management features are planned for the separate **Volixta Toolkit** plugin.
-
----
-
 == Privacy ==
 
 Volixta SSL & Security Headers does not include analytics, usage tracking, or visitor tracking.
@@ -449,4 +292,4 @@ If you like this plugin, check out our other tools:
 - [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com)  
   Manage unlimited staff, services, clients, payments, and locations in one powerful system.  
 
-- [VOLIXTA Toolkit – A collection of practical WordPress tools for configuration, maintenance, security, and site management.](https://volixta.com/volixta-security-suite)
+- [Volixta Analytics Lite – Privacy-first WordPress analytics with real-time visitors, traffic insights, and essential website statistics.](https://wordpress.org/plugins/volixta-analytics-lite/)

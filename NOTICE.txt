@@ -1,6 +1,6 @@
 Volixta SSL & Security Headers — Trademark & Licensing Notice
-Version: 1.4.0
-Date: 2026-09-23
+Version: 1.5.0
+Date: 2026-10-02
 
 Copyright © 2025 HELLO SITE LLC
 Branding/trademarks reserved; code licensed under GPL-2.0 or later.
@@ -33,11 +33,6 @@ Contact
 -------
 Brand/trademark permissions: contact@volixta.com
 Security reports / General inquiries: contact@volixta.com
-
-— English summary —
-Volixta SSL & Security Headers — NOTICE
-Version: 1.0.0
-Date: 2025-09-15
 
 This plugin’s source code is under GPL-2.0+. Trademarks (“Volixta” name and logos) are not GPL.
 Forks must rebrand (name, slugs) and must not imply endorsement or affiliation without written consent.

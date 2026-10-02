@@ -142,14 +142,18 @@ $volissam_hsts_status = is_array($state['hstsStatus'] ?? null) ? $state['hstsSta
 $volissam_hsts_preload_ready = !empty($volissam_hsts_status['preload_ready']);
 $volissam_dns_pending = is_array($state['dnsPending'] ?? null) ? $state['dnsPending'] : [];
 $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? null) ? $volissam_dns_pending['records'] : [];
+$volissam_analytics_promo = function_exists('volissam_get_analytics_lite_promo_state')
+    ? volissam_get_analytics_lite_promo_state()
+    : ['installed' => true];
+$volissam_show_analytics_promo = empty($volissam_analytics_promo['installed']);
 ?>
 <div class="wrap volissam-wrap" data-volissam-state="<?php echo esc_attr(wp_json_encode($state)); ?>">
     <div class="volissam-shell">
         <header class="volissam-header">
             <div>
                 <span class="volissam-kicker">VOLIXTA</span>
-                <h1><?php echo esc_html__('SSL & Security Headers', 'volixta-ssl-security-headers'); ?></h1>
-                <p><?php echo esc_html($state['isLocal'] ? __('Local HTTPS tools and optional browser-security testing for this development environment.', 'volixta-ssl-security-headers') : __('Secure HTTPS, certificate management and modern browser security controls in one place.', 'volixta-ssl-security-headers')); ?></p>
+                <h1><?php echo esc_html__('SSL & Security', 'volixta-ssl-security-headers'); ?></h1>
+                <p><?php echo esc_html($state['isLocal'] ? __('A simpler workspace for local HTTPS and browser protection testing.', 'volixta-ssl-security-headers') : __('A guided security workspace for HTTPS, certificates and browser protection — with advanced tools available when you need them.', 'volixta-ssl-security-headers')); ?></p>
             </div>
             <div class="volissam-header-status">
                 <?php if ($state['isLocal']): ?>
@@ -158,6 +162,23 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
                 <?php else: ?>
                     <span class="volissam-pill <?php echo !empty($state['sslValid']) ? 'is-on' : 'is-warn'; ?>"><i></i><?php echo !empty($state['sslValid']) ? esc_html__('SSL Active', 'volixta-ssl-security-headers') : esc_html__('SSL Not Detected', 'volixta-ssl-security-headers'); ?></span>
                     <span class="volissam-pill <?php echo !empty($state['wpHttps']) ? 'is-on' : ''; ?>"><i></i><?php echo !empty($state['wpHttps']) ? esc_html__('WordPress HTTPS', 'volixta-ssl-security-headers') : esc_html__('WordPress HTTP', 'volixta-ssl-security-headers'); ?></span>
+                <?php endif; ?>
+                <?php if ($volissam_show_analytics_promo): ?>
+                    <a class="volissam-header-analytics-promo" href="<?php echo esc_url(admin_url('admin.php?page=volixta-ssl-security-headers-analytics-lite')); ?>">
+                        <span class="volissam-header-analytics-promo-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 19h16v2H2V3h2v16Zm3-2V9h3v8H7Zm5 0V5h3v12h-3Zm5 0v-6h3v6h-3Z"/></svg>
+                        </span>
+                        <span class="volissam-header-analytics-promo-copy">
+                            <strong><?php echo esc_html__('Analytics Lite', 'volixta-ssl-security-headers'); ?></strong>
+                            <small><?php echo esc_html__('Discover privacy-friendly analytics', 'volixta-ssl-security-headers'); ?></small>
+                        </span>
+                        <span class="volissam-header-analytics-promo-arrow" aria-hidden="true">→</span>
+                    </a>
+                <?php endif; ?>
+                <?php if ($volissam_can_manage_server_security): ?>
+                    <a class="button button-primary volissam-header-setup-button" href="<?php echo esc_url(add_query_arg(['page' => Volissam_Setup_Wizard::page_slug(), 'step' => 'welcome'], admin_url('admin.php'))); ?>">
+                        <span class="volissam-header-setup-icon" aria-hidden="true">✓</span><?php echo esc_html__('Guided setup', 'volixta-ssl-security-headers'); ?>
+                    </a>
                 <?php endif; ?>
             </div>
         </header>
@@ -173,15 +194,15 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
         <nav class="volissam-tabs" aria-label="<?php echo esc_attr__('SSL & Security navigation', 'volixta-ssl-security-headers'); ?>" role="tablist">
             <button type="button" class="is-active" data-volissam-tab="setup" role="tab" aria-selected="true">
                 <span class="volissam-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h7v7H4v-7Zm9-3h7v10h-7V10Z"/></svg></span>
-                <?php echo esc_html__('Setup', 'volixta-ssl-security-headers'); ?>
+                <?php echo esc_html__('Overview', 'volixta-ssl-security-headers'); ?>
             </button>
             <button type="button" data-volissam-tab="ssl" role="tab" aria-selected="false">
                 <span class="volissam-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Zm3 3a2 2 0 0 0-1 3.7V18h2v-1.3A2 2 0 0 0 12 13Z"/></svg></span>
-                <?php echo esc_html__('SSL & HTTPS', 'volixta-ssl-security-headers'); ?>
+                <?php echo esc_html__('HTTPS & SSL', 'volixta-ssl-security-headers'); ?>
             </button>
             <button type="button" data-volissam-tab="security" role="tab" aria-selected="false">
                 <span class="volissam-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V5l-8-3Zm0 4 4 1.5V11c0 3.2-1.8 6-4 7.3C9.8 17 8 14.2 8 11V7.5L12 6Z"/></svg></span>
-                <?php echo esc_html__('Security Headers', 'volixta-ssl-security-headers'); ?>
+                <?php echo esc_html__('Protection', 'volixta-ssl-security-headers'); ?>
             </button>
         </nav>
 
@@ -217,7 +238,7 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
                     <form method="post" data-volissam-auto-backup-download="1">
                         <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
                         <input type="hidden" name="volissam_action" value="create_htaccess_safety_backup">
-                        <button type="submit" class="button button-primary"><?php echo esc_html__('Create Safety Backup', 'volixta-ssl-security-headers'); ?></button>
+                        <button type="submit" class="button button-primary volissam-button-safety"><?php echo esc_html__('Create Safety Backup', 'volixta-ssl-security-headers'); ?></button>
                     </form>
                 <?php endif; ?>
                 <button type="button" class="button button-link volissam-setup-backup-manage" data-volissam-jump="ssl" data-volissam-jump-sub="files" data-volissam-jump-target="htaccess-recovery-files"><?php echo esc_html__('Backup & recovery', 'volixta-ssl-security-headers'); ?> →</button>
@@ -227,9 +248,19 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
 
         <div class="volissam-onboarding-hero volissam-setup-hero-clean">
             <div class="volissam-onboarding-hero-copy">
-                <span class="volissam-screen-kicker"><?php echo esc_html($state['isLocal'] ? __('Local development setup', 'volixta-ssl-security-headers') : __('Guided security setup', 'volixta-ssl-security-headers')); ?></span>
-                <h2><?php echo esc_html($state['isLocal'] ? __('Configure this local WordPress environment', 'volixta-ssl-security-headers') : __('Secure your website with Volixta', 'volixta-ssl-security-headers')); ?></h2>
-                <p><?php echo esc_html($state['isLocal'] ? __('Configure only the protections you need for this local environment.', 'volixta-ssl-security-headers') : __('Complete the recommended steps to protect your website. Volixta keeps technical details out of the way until you need them.', 'volixta-ssl-security-headers')); ?></p>
+                <span class="volissam-screen-kicker"><?php echo esc_html($state['isLocal'] ? __('Local development setup', 'volixta-ssl-security-headers') : __('Security overview', 'volixta-ssl-security-headers')); ?></span>
+                <h2><?php echo esc_html($state['isLocal'] ? __('Configure this local WordPress environment', 'volixta-ssl-security-headers') : __('Your website protection at a glance', 'volixta-ssl-security-headers')); ?></h2>
+                <p><?php echo esc_html($state['isLocal']
+                    ? __('Configure only the protections you need for this local environment.', 'volixta-ssl-security-headers')
+                    : ($volissam_can_manage_server_security
+                        ? __('Follow the simple status below, or use Guided setup for a step-by-step configuration. Technical controls stay in HTTPS & SSL and Protection.', 'volixta-ssl-security-headers')
+                        : __('Review the site-level status below. Server-wide SSL and security changes are available to the Network Administrator from the main site.', 'volixta-ssl-security-headers'))); ?></p>
+                <?php if ($volissam_can_manage_server_security): ?>
+                    <div class="volissam-overview-actions">
+                        <a class="button button-primary" href="<?php echo esc_url(add_query_arg(['page' => Volissam_Setup_Wizard::page_slug(), 'step' => 'welcome'], admin_url('admin.php'))); ?>"><?php echo esc_html__('Run Guided Setup', 'volixta-ssl-security-headers'); ?></a>
+                        <span><?php echo esc_html__('Recommended for first-time configuration', 'volixta-ssl-security-headers'); ?></span>
+                    </div>
+                <?php endif; ?>
             </div>
             <?php if (!$state['isLocal']): ?>
             <div class="volissam-setup-score-compact">
@@ -1113,13 +1144,13 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
                 <section class="volissam-acme-card volissam-acme-card-request">
                     <div class="volissam-acme-card-heading">
                         <span class="volissam-acme-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Zm3 3a2 2 0 0 0-1 3.73V18h2v-1.27A2 2 0 0 0 12 13Z"/></svg></span>
-                        <div><span class="volissam-acme-step-label"><?php echo esc_html__('Certificate', 'volixta-ssl-security-headers'); ?></span><h3><?php echo esc_html__('Domain & contact', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Choose the domain and email used for this certificate.', 'volixta-ssl-security-headers'); ?></p></div>
+                        <div><span class="volissam-acme-step-label"><?php echo esc_html__('Certificate', 'volixta-ssl-security-headers'); ?></span><h3><?php echo esc_html__('Domain & contact', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Choose the certificate domain and provide the Let’s Encrypt ACME contact email.', 'volixta-ssl-security-headers'); ?></p></div>
                     </div>
                     <div class="volissam-acme-grid volissam-acme-form-grid">
                         <div class="volissam-field">
-                            <label for="volissam-acme-email"><strong><?php echo esc_html__('Account email', 'volixta-ssl-security-headers'); ?></strong></label>
+                            <label for="volissam-acme-email"><strong><?php echo esc_html__('Let’s Encrypt contact email', 'volixta-ssl-security-headers'); ?></strong></label>
                             <input id="volissam-acme-email" type="email" name="acme_email" value="<?php echo esc_attr((string) ($volissam_acme_settings['email'] ?? '')); ?>" required autocomplete="email" />
-                            <p class="description"><?php echo esc_html__('Used for certificate-related notices.', 'volixta-ssl-security-headers'); ?></p>
+                            <p class="description"><?php echo esc_html__('Sent to Let’s Encrypt as the ACME contact address. Let’s Encrypt no longer sends certificate expiry notices.', 'volixta-ssl-security-headers'); ?></p>
                         </div>
                         <div class="volissam-field">
                             <label><strong><?php echo esc_html__('Primary domain', 'volixta-ssl-security-headers'); ?></strong></label>
@@ -1812,12 +1843,33 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
             <section class="volissam-tab-screen" data-volissam-view="security" role="tabpanel" hidden>
                 <div class="volissam-screen-heading">
                     <div>
-                        <span class="volissam-screen-kicker"><?php echo esc_html($state['isLocal'] ? __('Local testing', 'volixta-ssl-security-headers') : __('Browser hardening', 'volixta-ssl-security-headers')); ?></span>
+                        <span class="volissam-screen-kicker"><?php echo esc_html($state['isLocal'] ? __('Local development', 'volixta-ssl-security-headers') : __('Browser hardening', 'volixta-ssl-security-headers')); ?></span>
                         <h2><?php echo esc_html__('Security Headers', 'volixta-ssl-security-headers'); ?></h2>
-                        <p><?php echo esc_html($state['isLocal'] ? __('Not required for local development. Enable these only when you want to test production-like browser policies.', 'volixta-ssl-security-headers') : __('Start with Recommended. Use Advanced only for custom policies.', 'volixta-ssl-security-headers')); ?></p>
+                        <p><?php echo esc_html($state['isLocal'] ? __('Security Headers are disabled on local development sites. Configure them after deployment to a public or staging hostname.', 'volixta-ssl-security-headers') : __('Start with Recommended. Use Advanced only for custom policies.', 'volixta-ssl-security-headers')); ?></p>
                     </div>
                 </div>
 
+                <?php if ($state['isLocal']): ?>
+                    <section class="volissam-panel">
+                        <div class="volissam-section-title">
+                            <div>
+                                <span class="volissam-mini-kicker"><?php echo esc_html__('Production-only protection', 'volixta-ssl-security-headers'); ?></span>
+                                <h3><?php echo esc_html__('Security Headers are unavailable on localhost', 'volixta-ssl-security-headers'); ?></h3>
+                                <p class="description"><?php echo esc_html__('Volixta does not install or simulate Security Headers in local development mode. This avoids creating a local configuration that can differ from the real server, CDN or proxy used after deployment.', 'volixta-ssl-security-headers'); ?></p>
+                            </div>
+                            <span class="volissam-state-badge"><?php echo esc_html__('Local only', 'volixta-ssl-security-headers'); ?></span>
+                        </div>
+                        <div class="volissam-warning"><?php echo esc_html__('Use this section on a staging or production hostname with a valid public HTTPS certificate. HSTS is also unavailable in local mode.', 'volixta-ssl-security-headers'); ?></div>
+                        <?php if ($state['htHeaders']): ?>
+                            <div class="notice notice-warning inline"><p><?php echo esc_html__('Security Headers are still marked active from an earlier configuration. You can remove that legacy local activation below; new local activation is blocked.', 'volixta-ssl-security-headers'); ?></p></div>
+                            <form method="post" class="volissam-actions" data-volissam-action="remove_headers_hsts">
+                                <?php wp_nonce_field('volissam_action', 'volissam_nonce'); ?>
+                                <input type="hidden" name="volissam_action" value="remove_headers_hsts" />
+                                <button class="button button-secondary volissam-confirm" type="submit" data-confirm="<?php echo esc_attr__('Remove Volixta’s previously active local Security Headers?', 'volixta-ssl-security-headers'); ?>"><?php echo esc_html__('Remove local Security Headers', 'volixta-ssl-security-headers'); ?></button>
+                            </form>
+                        <?php endif; ?>
+                    </section>
+                <?php else: ?>
                 <section class="volissam-security-hero <?php echo esc_attr($state['htHeaders'] ? 'is-protected' : ($state['isLocal'] ? 'is-local' : 'needs-action')); ?>">
                     <div class="volissam-security-hero-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5l-8-3Zm0 3.1 5 1.9v4c0 3.7-2.3 7.1-5 8.2-2.7-1.1-5-4.5-5-8.2V7l5-1.9Z"/></svg>
@@ -2154,6 +2206,7 @@ $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? nul
                 </div>
                 <?php endif; ?>
 
+                <?php endif; ?>
 
             </section>
 

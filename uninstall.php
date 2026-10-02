@@ -512,7 +512,20 @@ function volissam_uninstall_delete_file_verified(string $path): bool
 function volissam_uninstall_cleanup_acme_storage(): void
 {
     $dir = (string) get_option('volissam_acme_storage_dir', '');
-    if (! volissam_uninstall_validate_acme_root($dir, true)) return;
+    if (! volissam_uninstall_validate_acme_root($dir, true)) {
+        // If the path option was lost/corrupted, recover only a directory that
+        // already carries Volixta's valid ownership marker. Never adopt an
+        // unmarked legacy-looking directory without the stored option proving
+        // that Volixta previously selected it.
+        $dir = '';
+        foreach (volissam_uninstall_acme_allowed_roots() as $candidate) {
+            if (volissam_uninstall_validate_acme_root($candidate, false)) {
+                $dir = $candidate;
+                break;
+            }
+        }
+        if ($dir === '') return;
+    }
 
     // A pending DNS-01 order can hold a private key/CSR even when certificate
     // issuance never completed. Remove only the two fixed pending files.
@@ -549,7 +562,7 @@ function volissam_uninstall_cleanup_acme_storage(): void
         }
     }
 
-    $known_cert_files = ['private-key.pem', 'certificate.pem', 'ca-bundle.pem', 'fullchain.pem'];
+    $known_cert_files = ['private-key.pem', 'certificate.pem', 'ca-bundle.pem', 'fullchain.pem', '.generation-pending'];
     foreach (['production', 'staging'] as $environment) {
         $subdir = trailingslashit($dir) . $environment;
         if (is_link($subdir)) return;
@@ -614,6 +627,11 @@ function volissam_uninstall_delete_all_options_for_blog(): void
     delete_option('volissam_mcf_last_scan');   // Mixed Content Fixer last scan
     delete_option('volissam_mcf_runtime_enabled'); // Live Mixed Content Fixer
     delete_option('volissam_local_https_skipped'); // Local guided-setup HTTPS preference
+    delete_option('volissam_setup_wizard_pending');
+    delete_option('volissam_setup_wizard_seen');
+    delete_option('volissam_setup_completed');
+    delete_option('volissam_setup_completed_version');
+    delete_option('volissam_plugin_version');
     delete_option('volissam_secure_cookies_enabled');
     delete_option('volissam_wpconfig_safety_backup');
     delete_option('volissam_csp_reporting_enabled'); // Removed CSP Monitoring state from 1.3.4.
@@ -763,7 +781,7 @@ if (is_multisite()) {
             switch_to_blog($blog_id);
             if (function_exists('wp_clear_scheduled_hook')) {
                 wp_clear_scheduled_hook('volissam_acme_daily_renewal');
-                            wp_clear_scheduled_hook('volissam_notification_daily_check');
+                wp_clear_scheduled_hook('volissam_notification_daily_check');
             }
             volissam_uninstall_delete_all_options_for_blog();
             restore_current_blog();
@@ -774,6 +792,11 @@ if (is_multisite()) {
     // Cleanup site-wide options
     delete_site_option('volissam_php_redirect_enabled');
     delete_site_option('volissam_headers_options');
+    delete_site_option('volissam_setup_wizard_pending');
+    delete_site_option('volissam_setup_wizard_seen');
+    delete_site_option('volissam_setup_completed');
+    delete_site_option('volissam_setup_completed_version');
+    delete_site_option('volissam_network_plugin_version');
     delete_site_option('volissam_headers_active');
     delete_site_option('volissam_external_security_headers');
     delete_site_option('volissam_mcf_last_scan');

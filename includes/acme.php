@@ -31,7 +31,8 @@ function volissam_acme_default_settings(): array
         'include_wildcard'      => false,
         'environment'           => 'production',
         'terms_accepted_at'     => 0,
-        'auto_renew'            => true,
+        'auto_renew'            => false,
+        'auto_renew_opted_in_at' => 0,
         'cpanel_auto_install'   => false,
         'cpanel_url'            => '',
         'cpanel_username'       => '',
@@ -43,7 +44,16 @@ function volissam_acme_get_settings(): array
 {
     $stored = get_option(VOLISSAM_OPT_ACME, []);
     if (! is_array($stored)) $stored = [];
-    return array_merge(volissam_acme_default_settings(), $stored);
+    $settings = array_merge(volissam_acme_default_settings(), $stored);
+
+    // Versions before 1.5.0 could expose automatic renewal as preselected.
+    // Do not treat that historical value as consent. The administrator must
+    // explicitly select automatic renewal once under the new consent model.
+    if (empty($settings['auto_renew_opted_in_at'])) {
+        $settings['auto_renew'] = false;
+    }
+
+    return $settings;
 }
 
 function volissam_acme_get_public_settings(): array
@@ -262,7 +272,7 @@ function volissam_acme_save_settings(array $post): array
     $current = volissam_acme_get_settings();
     $email = sanitize_email((string) ($post['acme_email'] ?? ''));
     if (! is_email($email)) {
-        throw new InvalidArgumentException('Enter a valid email address for Let’s Encrypt notifications.');
+        throw new InvalidArgumentException('Enter a valid Let’s Encrypt contact email address.');
     }
 
     $environment = (($post['acme_environment'] ?? '') === 'staging') ? 'staging' : 'production';
@@ -296,21 +306,31 @@ function volissam_acme_save_settings(array $post): array
     }
 
     $challenge_mode = (($post['acme_challenge_mode'] ?? '') === 'dns-01') ? 'dns-01' : 'http-01';
+    $auto_renew = $challenge_mode === 'http-01' && ! empty($post['acme_auto_renew']);
+    $renewal_opted_in_at = $auto_renew
+        ? max(1, (int) ($current['auto_renew_opted_in_at'] ?? 0), time())
+        : 0;
     $settings = [
-        'email'               => $email,
-        'include_alias'       => ! empty($post['acme_include_alias']),
-        'challenge_mode'      => $challenge_mode,
-        'include_wildcard'    => $challenge_mode === 'dns-01' && ! empty($post['acme_include_wildcard']),
-        'environment'         => $environment,
-        'terms_accepted_at'   => (int) ($current['terms_accepted_at'] ?? 0),
-        'auto_renew'          => $challenge_mode === 'http-01' && ! empty($post['acme_auto_renew']),
-        'cpanel_auto_install' => $cpanel_auto,
+        'email'                  => $email,
+        'include_alias'          => ! empty($post['acme_include_alias']),
+        'challenge_mode'         => $challenge_mode,
+        'include_wildcard'       => $challenge_mode === 'dns-01' && ! empty($post['acme_include_wildcard']),
+        'environment'            => $environment,
+        'terms_accepted_at'      => (int) ($current['terms_accepted_at'] ?? 0),
+        'auto_renew'             => $auto_renew,
+        'auto_renew_opted_in_at' => $renewal_opted_in_at,
+        'cpanel_auto_install'    => $cpanel_auto,
         'cpanel_url'          => $cpanel_url,
         'cpanel_username'     => $cpanel_username,
         'cpanel_token'        => $token_stored,
     ];
 
     update_option(VOLISSAM_OPT_ACME, $settings, false);
+    // Automatic renewal is opt-in. Keep the scheduled event in sync with the
+    // administrator's explicit choice instead of creating it by default.
+    if (function_exists('volissam_acme_schedule_cron')) {
+        volissam_acme_schedule_cron();
+    }
     // Do not change hosting credentials or the automatic-install preference here.
     // Those settings have their own dedicated form on Certificate > Advanced tools.
     return $settings;
@@ -1764,10 +1784,6 @@ function volissam_acme_issue_certificate(bool $terms_agreed = false, bool $from_
     }
 
     $settings = volissam_acme_get_settings();
-    if (! is_email((string) $settings['email'])) {
-        throw new RuntimeException('Configure a valid Let’s Encrypt account email first.');
-    }
-
     if (! $from_cron) {
         if (! $terms_agreed && empty($settings['terms_accepted_at'])) {
             throw new RuntimeException('Accept the Let’s Encrypt terms before requesting a certificate.');
@@ -2119,7 +2135,6 @@ function volissam_acme_begin_dns_order(bool $terms_agreed = false): array
 
     $settings = volissam_acme_get_settings();
     if (($settings['challenge_mode'] ?? 'http-01') !== 'dns-01') throw new RuntimeException('Select DNS-01 validation before starting a DNS challenge.');
-    if (! is_email((string) $settings['email'])) throw new RuntimeException('Configure a valid Let’s Encrypt account email first.');
     if (! $terms_agreed && empty($settings['terms_accepted_at'])) throw new RuntimeException('Accept the Let’s Encrypt terms before requesting a certificate.');
     if ($terms_agreed && empty($settings['terms_accepted_at'])) {
         $settings['terms_accepted_at'] = time();
@@ -2289,7 +2304,7 @@ function volissam_acme_complete_dns_order(): array
 function volissam_acme_auto_renew_available(): bool
 {
     $settings = volissam_acme_get_settings();
-    if (empty($settings['auto_renew']) || empty($settings['terms_accepted_at'])) return false;
+    if (empty($settings['auto_renew']) || empty($settings['auto_renew_opted_in_at']) || empty($settings['terms_accepted_at'])) return false;
     if (($settings['challenge_mode'] ?? 'http-01') === 'dns-01') return false; // Manual DNS confirmation is required.
 
     $meta = volissam_acme_get_meta('production');
@@ -2336,6 +2351,13 @@ add_action(VOLISSAM_ACME_CRON_HOOK, 'volissam_acme_run_scheduled_renewal');
 function volissam_acme_schedule_cron(): void
 {
     if (is_multisite() && ! is_main_site()) return;
+
+    $settings = volissam_acme_get_settings();
+    if (empty($settings['auto_renew']) || empty($settings['auto_renew_opted_in_at'])) {
+        wp_clear_scheduled_hook(VOLISSAM_ACME_CRON_HOOK);
+        return;
+    }
+
     if (! wp_next_scheduled(VOLISSAM_ACME_CRON_HOOK)) {
         wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', VOLISSAM_ACME_CRON_HOOK);
     }

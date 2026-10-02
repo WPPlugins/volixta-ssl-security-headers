@@ -97,6 +97,7 @@ final class Volissam_ACME_Client
 
     public function ensure_account(string $email, bool $terms_agreed): string
     {
+        $email = sanitize_email(trim($email));
         if (! is_email($email)) {
             throw new InvalidArgumentException('A valid email address is required for the ACME account.');
         }
@@ -109,7 +110,7 @@ final class Volissam_ACME_Client
             $directory['newAccount'],
             [
                 'termsOfServiceAgreed' => true,
-                'contact' => ['mailto:' . sanitize_email($email)],
+                'contact' => ['mailto:' . $email],
             ],
             false
         );
@@ -126,15 +127,6 @@ final class Volissam_ACME_Client
         }
 
         $this->kid = esc_url_raw($kid);
-
-        // Keep the contact address synchronized when an existing account key is reused.
-        $contact_response = $this->signed_request($this->kid, ['contact' => ['mailto:' . sanitize_email($email)]], true);
-        $contact_code = (int) wp_remote_retrieve_response_code($contact_response);
-        if ($contact_code !== 200) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is internal plain text; escaped at the final output boundary.
-            throw new RuntimeException(sanitize_text_field($this->response_error($contact_response, 'Unable to synchronize the ACME account contact address.')));
-        }
-
         return $this->kid;
     }
 
