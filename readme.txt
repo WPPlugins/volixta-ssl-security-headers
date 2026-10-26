@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: ssl, https, security headers, free ssl certificate, mixed content
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,6 +20,7 @@ Key features include:
 
 * **Guided Setup Wizard** that checks your site first, then guides you step by step through SSL certificate setup, HTTPS activation, redirects, Security Headers, optional alerts, and a final status review.
 * **Beginner-first Overview** with advanced certificate, DNS, HSTS, CSP, Secure Cookies, Mixed Content, file, backup, and recovery tools available when needed.
+* **WordPress Dashboard security widget** showing a compact HTTPS, public Security Headers and certificate-expiry overview after an administrator-requested check, with a link to Volixta Ecosystem.
 * **Free SSL certificates with Let’s Encrypt ACME v2** using automatic HTTP-01 or manual DNS-01 validation, including wildcard certificates.
 * **Automatic SSL installation** for supported cPanel, Plesk, and DirectAdmin environments, with hosting account connection directly from the Setup Wizard and downloadable certificate files for manual installation.
 * **Automatic renewal checks** for eligible HTTP-01 Volixta-managed production certificates, with clear renewal status and guidance for manual DNS-01 certificates.
@@ -34,6 +35,10 @@ Key features include:
 * **Local development support** with a simplified Setup Wizard that avoids unsupported production-only actions while keeping compatible local HTTPS workflows available.
 
 Volixta is designed to fail safely: it uses marked configuration blocks, verifies backups and file snapshots, and avoids overwriting unrelated `.htaccess` content.
+
+= Volixta Ecosystem =
+
+Open **Volixta Ecosystem** from the main plugin navigation or the WordPress admin submenu to discover compatible Volixta products, including Analytics Lite, Support, Task Manager Lite and Database Manager. Authorized administrators can use native WordPress installation and activation links for free WordPress.org plugins, or open installed plugins. Volixta Booking links to its external website. All additional plugins are optional.
 
 == Installation ==
 
@@ -112,6 +117,14 @@ Volixta does not send telemetry or usage analytics. External connections happen 
 ---
 
 == Changelog ==
+
+= 1.6.0 - 2026-10-26 =
+
+* Added: Volixta Ecosystem with plugin discovery, installation, activation and navigation.
+* Added: WordPress Dashboard widget displaying SSL/HTTPS, security headers and certificate information.
+* Added: On-demand security checks with nonce verification and cached results.
+* Improved: Navigation and permission checks for secure plugin management.
+* Updated: Translation strings for new features.
 
 = 1.5.0 – 2026-10-02 =
 
@@ -285,11 +298,12 @@ Load path: `/languages`
 
 ---
 
-== What’s Next ==
+== What's Next ==
 
-If you like this plugin, check out our other tools:
+If you like this plugin, explore more WordPress tools from Volixta:
 
-- [VOLIXTA Booking – The All-in-One WordPress Booking Plugin](https://volixta.com)  
-  Manage unlimited staff, services, clients, payments, and locations in one powerful system.  
-
-- [Volixta Analytics Lite – Privacy-first WordPress analytics with real-time visitors, traffic insights, and essential website statistics.](https://wordpress.org/plugins/volixta-analytics-lite/)
+* [Volixta Booking](https://volixta.com/) — Manage appointments, services, staff, customers, payments and locations.
+* [Volixta Analytics Lite](https://wordpress.org/plugins/volixta-analytics-lite/) — Privacy-focused website analytics with visitor tracking and traffic insights.
+* [Volixta Support](https://wordpress.org/plugins/volixta-support/) — Manage customer support tickets, conversations, support plans and private customer portals.
+* [Volixta Task Manager Lite](https://wordpress.org/plugins/volixta-task-manager-lite/) — Organize projects and tasks with customizable Kanban boards, calendars, reminders and Volixta Support integration.
+* [Volixta Database Manager](https://wordpress.org/plugins/volixta-database-manager/) — Browse database tables, manage options and clean up unnecessary records.

@@ -1,0 +1,43 @@
+/* Compact WordPress Dashboard security summary; scoped to its own widget only. */
+#volissam_security_dashboard_widget .inside { padding: 0 14px 14px; margin: 0; }
+#volissam_security_dashboard_widget .volissam-dashboard-security { color: #1f2937; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-intro {
+    margin: 13px 0 12px; color: #64748b; font-size: 12px; line-height: 1.55;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-security-items { border: 1px solid #e5eaf0; border-radius: 10px; overflow: hidden; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-item {
+    display: flex; align-items: center; gap: 11px; padding: 12px 11px; background: #fff;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-security-item + .volissam-dashboard-security-item { border-top: 1px solid #eef1f5; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-icon {
+    width: 33px; height: 33px; display: flex; justify-content: center; align-items: center;
+    flex: 0 0 33px; border-radius: 9px; color: #475569; background: #f1f5f9; font-size: 18px;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-security-copy { flex: 1 1 auto; min-width: 0; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-copy strong { display: block; color: #273449; font-size: 13px; line-height: 1.45; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-copy small {
+    display: block; margin-top: 2px; font-size: 11px; line-height: 1.5; color: #64748b; overflow-wrap: anywhere;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-security-status {
+    white-space: nowrap; font-size: 11px; line-height: 1.5; font-weight: 650; flex: 0 0 auto;
+    padding: 3px 8px; border-radius: 20px; border: 1px solid transparent;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-security-status.is-good { background: #e9f7ee; color: #166534; border-color: #ccebd6; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-status.is-warning { background: #fff8e8; color: #92540b; border-color: #fae6b8; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-status.is-neutral { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-footnote { color: #768394; font-size: 11px; line-height: 1.45; margin: 11px 0 13px; }
+#volissam_security_dashboard_widget .volissam-dashboard-security-actions {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-security-refresh { margin: 0; }
+#volissam_security_dashboard_widget .volissam-dashboard-ecosystem-link {
+    display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 11px;
+    color: #586477; text-decoration: none; white-space: nowrap;
+}
+#volissam_security_dashboard_widget .volissam-dashboard-ecosystem-link:hover { color: #135e96; }
+#volissam_security_dashboard_widget .volissam-dashboard-ecosystem-link .dashicons { width: 13px; height: 13px; font-size: 13px; }
+@media (max-width: 470px) {
+    #volissam_security_dashboard_widget .volissam-dashboard-security-item { align-items: flex-start; flex-wrap: wrap; }
+    #volissam_security_dashboard_widget .volissam-dashboard-security-status { margin-left: 43px; }
+    #volissam_security_dashboard_widget .volissam-dashboard-ecosystem-link { margin-left: 0; }
+}

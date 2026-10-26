@@ -444,7 +444,7 @@ add_action('admin_init', static function (): void {
 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page routing; no state-changing action is performed from this parameter.
     $page = isset($_GET['page']) ? sanitize_key(wp_unslash((string) $_GET['page'])) : '';
-    $is_volixta_page = ($page === 'volixta-ssl-security-headers' || $page === 'volixta-ssl-security-headers-analytics-lite');
+    $is_volixta_page = in_array($page, ['volixta-ssl-security-headers', 'volixta-ssl-security-headers-ecosystem'], true);
 
     // Upgrade cleanup is intentionally limited to CSP Monitoring state that
     // exists in the 1.3.4 source version. Run it only inside Volixta so the

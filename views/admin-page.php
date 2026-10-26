@@ -142,10 +142,6 @@ $volissam_hsts_status = is_array($state['hstsStatus'] ?? null) ? $state['hstsSta
 $volissam_hsts_preload_ready = !empty($volissam_hsts_status['preload_ready']);
 $volissam_dns_pending = is_array($state['dnsPending'] ?? null) ? $state['dnsPending'] : [];
 $volissam_dns_pending_records = is_array($volissam_dns_pending['records'] ?? null) ? $volissam_dns_pending['records'] : [];
-$volissam_analytics_promo = function_exists('volissam_get_analytics_lite_promo_state')
-    ? volissam_get_analytics_lite_promo_state()
-    : ['installed' => true];
-$volissam_show_analytics_promo = empty($volissam_analytics_promo['installed']);
 ?>
 <div class="wrap volissam-wrap" data-volissam-state="<?php echo esc_attr(wp_json_encode($state)); ?>">
     <div class="volissam-shell">
@@ -163,18 +159,6 @@ $volissam_show_analytics_promo = empty($volissam_analytics_promo['installed']);
                     <span class="volissam-pill <?php echo !empty($state['sslValid']) ? 'is-on' : 'is-warn'; ?>"><i></i><?php echo !empty($state['sslValid']) ? esc_html__('SSL Active', 'volixta-ssl-security-headers') : esc_html__('SSL Not Detected', 'volixta-ssl-security-headers'); ?></span>
                     <span class="volissam-pill <?php echo !empty($state['wpHttps']) ? 'is-on' : ''; ?>"><i></i><?php echo !empty($state['wpHttps']) ? esc_html__('WordPress HTTPS', 'volixta-ssl-security-headers') : esc_html__('WordPress HTTP', 'volixta-ssl-security-headers'); ?></span>
                 <?php endif; ?>
-                <?php if ($volissam_show_analytics_promo): ?>
-                    <a class="volissam-header-analytics-promo" href="<?php echo esc_url(admin_url('admin.php?page=volixta-ssl-security-headers-analytics-lite')); ?>">
-                        <span class="volissam-header-analytics-promo-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 19h16v2H2V3h2v16Zm3-2V9h3v8H7Zm5 0V5h3v12h-3Zm5 0v-6h3v6h-3Z"/></svg>
-                        </span>
-                        <span class="volissam-header-analytics-promo-copy">
-                            <strong><?php echo esc_html__('Analytics Lite', 'volixta-ssl-security-headers'); ?></strong>
-                            <small><?php echo esc_html__('Discover privacy-friendly analytics', 'volixta-ssl-security-headers'); ?></small>
-                        </span>
-                        <span class="volissam-header-analytics-promo-arrow" aria-hidden="true">→</span>
-                    </a>
-                <?php endif; ?>
                 <?php if ($volissam_can_manage_server_security): ?>
                     <a class="button button-primary volissam-header-setup-button" href="<?php echo esc_url(add_query_arg(['page' => Volissam_Setup_Wizard::page_slug(), 'step' => 'welcome'], admin_url('admin.php'))); ?>">
                         <span class="volissam-header-setup-icon" aria-hidden="true">✓</span><?php echo esc_html__('Guided setup', 'volixta-ssl-security-headers'); ?>
@@ -191,6 +175,7 @@ $volissam_show_analytics_promo = empty($volissam_analytics_promo['installed']);
             </div>
         <?php endif; ?>
 
+        <div class="volissam-main-navigation">
         <nav class="volissam-tabs" aria-label="<?php echo esc_attr__('SSL & Security navigation', 'volixta-ssl-security-headers'); ?>" role="tablist">
             <button type="button" class="is-active" data-volissam-tab="setup" role="tab" aria-selected="true">
                 <span class="volissam-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h7v7H4v-7Zm9-3h7v10h-7V10Z"/></svg></span>
@@ -205,7 +190,11 @@ $volissam_show_analytics_promo = empty($volissam_analytics_promo['installed']);
                 <?php echo esc_html__('Protection', 'volixta-ssl-security-headers'); ?>
             </button>
         </nav>
-
+        <a class="volissam-ecosystem-nav-link" href="<?php echo esc_url(admin_url('admin.php?page=volixta-ssl-security-headers-ecosystem')); ?>">
+            <span class="dashicons dashicons-screenoptions" aria-hidden="true"></span>
+            <?php echo esc_html__('Volixta Ecosystem', 'volixta-ssl-security-headers'); ?>
+        </a>
+        </div>
 
     <?php if (!empty($volissam_notice) && is_array($volissam_notice)): ?>
         <div class="notice notice-<?php echo esc_attr($volissam_notice[0]); ?> volissam-action-notice">
@@ -360,6 +349,8 @@ $volissam_show_analytics_promo = empty($volissam_analytics_promo['installed']);
         </div>
         <?php endif; ?>
         <?php endif; ?>
+
+
     </section>
 
     <?php if (!$state['isLocal'] && !$volissam_ms_sub):

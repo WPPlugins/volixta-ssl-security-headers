@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "Project-Id-Version: Volixta SSL & Security Headers\n"
-"POT-Creation-Date: 2026-10-02 04:21+0200\n"
-"PO-Revision-Date: 2026-10-02 04:21+0200\n"
+"POT-Creation-Date: 2026-10-26 14:43+0100\n"
+"PO-Revision-Date: 2026-10-26 14:43+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -46,7 +46,7 @@ msgid ""
 "local storage disables automatic renewal until ACME storage is created again."
 msgstr ""
 
-#: includes/acme.php:1807 volixta-ssl-security-headers.php:2295
+#: includes/acme.php:1807 volixta-ssl-security-headers.php:2068
 msgid ""
 "Let’s Encrypt certificate requests are temporarily limited for this domain."
 msgstr ""
@@ -109,24 +109,325 @@ msgstr ""
 msgid "Secure Cookie Protection is already up to date."
 msgstr ""
 
+#: includes/class-volissam-ecosystem.php:22
+msgid "Volixta Analytics Lite"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:23
+msgid "Privacy-focused, self-hosted visitor analytics and traffic insights."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:28
+msgid "Volixta Support"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:29
+msgid "Manage support tickets, customer conversations and support plans."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:34
+msgid "Volixta Task Manager Lite"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:35
+msgid "Organize projects and tasks with Kanban boards, deadlines and reports."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:40
+msgid "Volixta Database Manager"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:41
+msgid "Explore, maintain and optimize your WordPress database."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:46
+msgid "Volixta Booking"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:47
+msgid "Appointments, staff, services and booking management for WordPress."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:104
+#: includes/class-volissam-setup-wizard.php:1694
+msgid "View details"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:106 views/admin-page.php:743
+msgid "Available"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:113
+msgid "Visit website"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:114
+msgid "Premium"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:141
+msgid "Open plugin"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:142
+msgid "Manage plugins"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:144
+#: includes/class-volissam-setup-wizard.php:1501
+#: includes/class-volissam-setup-wizard.php:1502
+#: includes/class-volissam-setup-wizard.php:1659
+#: includes/class-volissam-setup-wizard.php:1660
+#: includes/class-volissam-setup-wizard.php:1661
+#: includes/class-volissam-setup-wizard.php:1663 views/admin-page.php:546
+#: views/admin-page.php:1506
+msgid "Active"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:147
+msgid "Installed"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:152
+msgid "Manage network plugins"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:165
+msgid "Activate plugin"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:175
+msgid "Install plugin"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:185
+#: volixta-ssl-security-headers.php:2605
+msgid "You are not allowed to access this page."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:192
+msgid "VOLIXTA ECOSYSTEM"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:193
+#: includes/class-volissam-security-dashboard-widget.php:284
+#: views/admin-page.php:195 volixta-ssl-security-headers.php:1421
+#: volixta-ssl-security-headers.php:1422
+msgid "Volixta Ecosystem"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:194
+msgid ""
+"Discover compatible Volixta plugins and manage your WordPress workspace from "
+"one place."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:198
+msgid "Back to SSL & Security"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:202
+msgid "Tools that work together"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:203
+msgid ""
+"Each plugin is optional. Install free products from WordPress.org or open "
+"those already on your site."
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:225
+msgid "Plugin details"
+msgstr ""
+
+#: includes/class-volissam-ecosystem.php:232
+msgid ""
+"Installing and activating plugins requires the corresponding WordPress "
+"administrator permissions. These actions use WordPress secure installation "
+"and activation screens."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:24
+msgid "Volixta SSL & Security Overview"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:74
+msgid "You cannot perform this action."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:80
+msgid "Invalid request method."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:148
+msgid "A quick overview of your public HTTPS connection and security headers."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:153
+msgid "SSL / HTTPS"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:156
+msgid "Local site — public SSL check not applicable."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:158
+msgid "Public certificate verified; WordPress URLs use HTTPS."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:160
+msgid "Certificate verified, but WordPress URLs are not both HTTPS."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:162
+msgid "WordPress URLs are not both configured for HTTPS."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:164
+msgid "Run a check to verify public SSL."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:166
+msgid "Unable to verify the public SSL connection."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:171
+#: includes/class-volissam-setup-wizard.php:1484
+msgid "Local"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:173
+#: includes/class-volissam-setup-wizard.php:1658
+msgid "Verified"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:175
+#: views/admin-page.php:1950
+msgid "Review"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:177
+#: includes/class-volissam-security-dashboard-widget.php:256
+#: views/admin-page.php:545 views/admin-page.php:772
+msgid "Unknown"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:183
+#: includes/class-volissam-setup-wizard.php:1502
+#: includes/class-volissam-setup-wizard.php:1565
+#: includes/class-volissam-setup-wizard.php:1661
+msgid "Security headers"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:186
+msgid "Public header scan unavailable on a local site."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:188
+msgid "Run a check to analyze public security headers."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:190
+msgid "Could not read the public HTTP response headers."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:194
+#, php-format
+msgid "%1$d of %2$d selected security headers detected."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:201
+#, php-format
+msgid "Not observed: %s."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:213
+msgid "Not checked"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:219
+#: includes/class-volissam-setup-wizard.php:1500
+#: includes/class-volissam-setup-wizard.php:1658 views/admin-page.php:446
+msgid "SSL certificate"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:222
+msgid "Local certificates are not checked publicly."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:226
+#, php-format
+msgid "Expires on %s."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:232
+#, php-format
+msgid "Issuer: %s"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:237
+msgid "Run a check for issuer and expiry details."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:239
+msgid "Certificate details could not be retrieved."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:247
+#, php-format
+msgid "%d days left"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:252
+msgid "Valid"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:254
+msgid "Expired"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:265
+#, php-format
+msgid "Last checked: %s. Header checks indicate presence, not policy strength."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:270
+msgid ""
+"No public scan yet. Run a check to see live SSL, security header and "
+"certificate results."
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:274
+msgid "View security details"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:280
+msgid "Refresh check"
+msgstr ""
+
+#: includes/class-volissam-security-dashboard-widget.php:281
+msgid "Run security check"
+msgstr ""
+
 #: includes/class-volissam-setup-wizard.php:58
 #: includes/class-volissam-setup-wizard.php:59
 msgid "Setup Wizard"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:198 views/admin-page.php:610
+#: includes/class-volissam-setup-wizard.php:198 views/admin-page.php:601
 msgid "Usually your cPanel hostname with port 2083."
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:199
 #: includes/class-volissam-setup-wizard.php:225
-#: includes/class-volissam-setup-wizard.php:1245 views/admin-page.php:611
-#: views/admin-page.php:643
+#: includes/class-volissam-setup-wizard.php:1245 views/admin-page.php:602
+#: views/admin-page.php:634
 msgid "Username"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:200 views/admin-page.php:612
-#: views/admin-page.php:702
+#: includes/class-volissam-setup-wizard.php:200 views/admin-page.php:603
+#: views/admin-page.php:693
 msgid "API token"
 msgstr ""
 
@@ -134,43 +435,43 @@ msgstr ""
 msgid "Encrypted API token already stored — leave blank to keep it"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:203 views/admin-page.php:613
+#: includes/class-volissam-setup-wizard.php:203 views/admin-page.php:604
 msgid "Paste your cPanel API token"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:211 views/admin-page.php:626
+#: includes/class-volissam-setup-wizard.php:211 views/admin-page.php:617
 msgid "Usually your Plesk hostname with port 8443."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:212 views/admin-page.php:627
+#: includes/class-volissam-setup-wizard.php:212 views/admin-page.php:618
 msgid "Administrator / reseller username"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:213 views/admin-page.php:628
+#: includes/class-volissam-setup-wizard.php:213 views/admin-page.php:619
 msgid "Password"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:215 views/admin-page.php:629
+#: includes/class-volissam-setup-wizard.php:215 views/admin-page.php:620
 msgid "Encrypted password already stored — leave blank to keep it"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:216 views/admin-page.php:629
+#: includes/class-volissam-setup-wizard.php:216 views/admin-page.php:620
 msgid "Enter Plesk password"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:224 views/admin-page.php:642
+#: includes/class-volissam-setup-wizard.php:224 views/admin-page.php:633
 msgid "Usually your DirectAdmin hostname with port 2222."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:226 views/admin-page.php:644
+#: includes/class-volissam-setup-wizard.php:226 views/admin-page.php:635
 msgid "Password / login key"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:228 views/admin-page.php:645
+#: includes/class-volissam-setup-wizard.php:228 views/admin-page.php:636
 msgid "Encrypted secret already stored — leave blank to keep it"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:229 views/admin-page.php:645
+#: includes/class-volissam-setup-wizard.php:229 views/admin-page.php:636
 msgid "Enter password or login key"
 msgstr ""
 
@@ -487,9 +788,9 @@ msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1026
 #: includes/class-volissam-setup-wizard.php:1033
-#: includes/class-volissam-setup-wizard.php:1186 views/admin-page.php:488
-#: views/admin-page.php:556 views/admin-page.php:1104 views/admin-page.php:1921
-#: views/admin-page.php:1959
+#: includes/class-volissam-setup-wizard.php:1186 views/admin-page.php:479
+#: views/admin-page.php:547 views/admin-page.php:1095 views/admin-page.php:1912
+#: views/admin-page.php:1950
 msgid "Ready"
 msgstr ""
 
@@ -502,7 +803,7 @@ msgstr ""
 msgid "HTTPS"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1031 views/admin-page.php:205
+#: includes/class-volissam-setup-wizard.php:1031 views/admin-page.php:190
 msgid "Protection"
 msgstr ""
 
@@ -530,8 +831,8 @@ msgid ""
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1095
-#: includes/class-volissam-setup-wizard.php:1500 views/admin-page.php:1157
-#: views/admin-page.php:1507
+#: includes/class-volissam-setup-wizard.php:1500 views/admin-page.php:1148
+#: views/admin-page.php:1498
 msgid "Detected"
 msgstr ""
 
@@ -539,12 +840,12 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1096 views/admin-page.php:1119
+#: includes/class-volissam-setup-wizard.php:1096 views/admin-page.php:1110
 msgid "Name / Host"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1097
-#: includes/class-volissam-setup-wizard.php:1602 views/admin-page.php:1120
+#: includes/class-volissam-setup-wizard.php:1602 views/admin-page.php:1111
 msgid "Value"
 msgstr ""
 
@@ -641,8 +942,8 @@ msgstr ""
 msgid "Enable automatic installation"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1210 views/admin-page.php:668
-#: views/admin-page.php:1208
+#: includes/class-volissam-setup-wizard.php:1210 views/admin-page.php:659
+#: views/admin-page.php:1199
 msgid "Automatic installation"
 msgstr ""
 
@@ -656,8 +957,8 @@ msgstr ""
 msgid "Connect hosting account"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1221 views/admin-page.php:689
-#: views/admin-page.php:690
+#: includes/class-volissam-setup-wizard.php:1221 views/admin-page.php:680
+#: views/admin-page.php:681
 msgid "Control panel"
 msgstr ""
 
@@ -665,7 +966,7 @@ msgstr ""
 msgid "Choose the panel used by this hosting account."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1241 views/admin-page.php:714
+#: includes/class-volissam-setup-wizard.php:1241 views/admin-page.php:705
 msgid "Server endpoint"
 msgstr ""
 
@@ -719,7 +1020,7 @@ msgstr ""
 msgid "Detected from WordPress"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1309 views/admin-page.php:1151
+#: includes/class-volissam-setup-wizard.php:1309 views/admin-page.php:1142
 msgid "Let’s Encrypt contact email"
 msgstr ""
 
@@ -754,7 +1055,7 @@ msgid ""
 "certificate."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1331 views/admin-page.php:1166
+#: includes/class-volissam-setup-wizard.php:1331 views/admin-page.php:1157
 #, php-format
 msgid "Also secure %s"
 msgstr ""
@@ -764,7 +1065,7 @@ msgid ""
 "Select this only if that www/non-www address points to this same website."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1339 views/admin-page.php:1188
+#: includes/class-volissam-setup-wizard.php:1339 views/admin-page.php:1179
 #, php-format
 msgid "Also secure *.%s"
 msgstr ""
@@ -787,7 +1088,7 @@ msgstr ""
 msgid "Let’s Encrypt terms were already accepted on this site."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1351 views/admin-page.php:1248
+#: includes/class-volissam-setup-wizard.php:1351 views/admin-page.php:1239
 msgid "I agree to the Let’s Encrypt certificate authority terms."
 msgstr ""
 
@@ -795,7 +1096,7 @@ msgstr ""
 msgid "Required before a certificate can be requested."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1351 views/admin-page.php:1250
+#: includes/class-volissam-setup-wizard.php:1351 views/admin-page.php:1241
 msgid "Review legal documents"
 msgstr ""
 
@@ -910,7 +1211,7 @@ msgid "Exiting setup…"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1436
-#: volixta-ssl-security-headers.php:1406
+#: volixta-ssl-security-headers.php:1408
 msgid "Volixta SSL & Security"
 msgstr ""
 
@@ -998,8 +1299,8 @@ msgid "Start setup"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1479
-#: includes/class-volissam-setup-wizard.php:1654 views/admin-page.php:1328
-#: views/admin-page.php:1846
+#: includes/class-volissam-setup-wizard.php:1654 views/admin-page.php:1319
+#: views/admin-page.php:1837
 msgid "Local development"
 msgstr ""
 
@@ -1014,8 +1315,8 @@ msgid ""
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1484
-#: includes/class-volissam-setup-wizard.php:1654 views/admin-page.php:786
-#: views/admin-page.php:1228
+#: includes/class-volissam-setup-wizard.php:1654 views/admin-page.php:777
+#: views/admin-page.php:1219
 msgid "Environment"
 msgstr ""
 
@@ -1023,13 +1324,9 @@ msgstr ""
 msgid "Local development site detected."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1484
-msgid "Local"
-msgstr ""
-
 #: includes/class-volissam-setup-wizard.php:1485
-#: includes/class-volissam-setup-wizard.php:1655 views/admin-page.php:160
-#: views/admin-page.php:277
+#: includes/class-volissam-setup-wizard.php:1655 views/admin-page.php:156
+#: views/admin-page.php:266
 msgid "Local HTTPS"
 msgstr ""
 
@@ -1040,13 +1337,13 @@ msgid ""
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1485
-#: includes/class-volissam-setup-wizard.php:1655 views/admin-page.php:662
+#: includes/class-volissam-setup-wizard.php:1655 views/admin-page.php:653
 msgid "Configured"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1485
-#: includes/class-volissam-setup-wizard.php:1655 views/admin-page.php:588
-#: views/admin-page.php:1522
+#: includes/class-volissam-setup-wizard.php:1655 views/admin-page.php:579
+#: views/admin-page.php:1513
 msgid "Optional"
 msgstr ""
 
@@ -1080,36 +1377,21 @@ msgid ""
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1500
-#: includes/class-volissam-setup-wizard.php:1658 views/admin-page.php:455
-msgid "SSL certificate"
-msgstr ""
-
-#: includes/class-volissam-setup-wizard.php:1500
 msgid "A trusted public certificate is required before HTTPS can be activated."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1500 views/admin-page.php:555
+#: includes/class-volissam-setup-wizard.php:1500 views/admin-page.php:546
 msgid "Not detected"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1501
-#: includes/class-volissam-setup-wizard.php:1659 views/admin-page.php:164
-#: views/admin-page.php:313 views/admin-page.php:1433
+#: includes/class-volissam-setup-wizard.php:1659 views/admin-page.php:160
+#: views/admin-page.php:302 views/admin-page.php:1424
 msgid "WordPress HTTPS"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1501
 msgid "Home and Site URLs should use HTTPS after the certificate is ready."
-msgstr ""
-
-#: includes/class-volissam-setup-wizard.php:1501
-#: includes/class-volissam-setup-wizard.php:1502
-#: includes/class-volissam-setup-wizard.php:1659
-#: includes/class-volissam-setup-wizard.php:1660
-#: includes/class-volissam-setup-wizard.php:1661
-#: includes/class-volissam-setup-wizard.php:1663 views/admin-page.php:555
-#: views/admin-page.php:1515
-msgid "Active"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1501
@@ -1119,23 +1401,17 @@ msgid "Not active"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1502
-#: includes/class-volissam-setup-wizard.php:1565
-#: includes/class-volissam-setup-wizard.php:1661
-msgid "Security headers"
-msgstr ""
-
-#: includes/class-volissam-setup-wizard.php:1502
 msgid "Browser protections can be configured later in this same wizard."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1502 views/admin-page.php:662
-#: views/admin-page.php:1834
+#: includes/class-volissam-setup-wizard.php:1502 views/admin-page.php:653
+#: views/admin-page.php:1825
 msgid "Not configured"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1507
-#: includes/class-volissam-setup-wizard.php:1549 views/admin-page.php:233
-#: views/admin-page.php:1515 views/admin-page.php:1967
+#: includes/class-volissam-setup-wizard.php:1549 views/admin-page.php:222
+#: views/admin-page.php:1506 views/admin-page.php:1958
 msgid "Recommended"
 msgstr ""
 
@@ -1181,7 +1457,7 @@ msgid ""
 "force a local HTTP site to HTTPS."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1535 views/admin-page.php:345
+#: includes/class-volissam-setup-wizard.php:1535 views/admin-page.php:334
 msgid "Continue"
 msgstr ""
 
@@ -1195,7 +1471,7 @@ msgid ""
 "to use HTTPS for its Home and Site URLs."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1540 views/admin-page.php:1399
+#: includes/class-volissam-setup-wizard.php:1540 views/admin-page.php:1390
 msgid "Activate HTTPS in WordPress"
 msgstr ""
 
@@ -1205,7 +1481,7 @@ msgid ""
 "http:// to https:// in the WordPress Home and Site URLs."
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1544 views/admin-page.php:327
+#: includes/class-volissam-setup-wizard.php:1544 views/admin-page.php:316
 msgid "Activate WordPress HTTPS"
 msgstr ""
 
@@ -1363,7 +1639,7 @@ msgstr ""
 msgid "Optional — not pre-selected"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1633 views/admin-page.php:856
+#: includes/class-volissam-setup-wizard.php:1633 views/admin-page.php:847
 msgid "Notification email"
 msgstr ""
 
@@ -1406,14 +1682,10 @@ msgid "Skipped locally"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1658
-msgid "Verified"
-msgstr ""
-
-#: includes/class-volissam-setup-wizard.php:1658
 msgid "Not verified"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1660 views/admin-page.php:1450
+#: includes/class-volissam-setup-wizard.php:1660 views/admin-page.php:1441
 msgid "HTTPS redirect"
 msgstr ""
 
@@ -1421,18 +1693,18 @@ msgstr ""
 msgid "Not enabled"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1662 views/admin-page.php:851
-#: views/admin-page.php:1106 views/admin-page.php:1455
-#: views/admin-page.php:1811 views/admin-page.php:1822
+#: includes/class-volissam-setup-wizard.php:1662 views/admin-page.php:842
+#: views/admin-page.php:1097 views/admin-page.php:1446
+#: views/admin-page.php:1802 views/admin-page.php:1813
 msgid "Enabled"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1662
-#: includes/class-volissam-setup-wizard.php:1663 views/admin-page.php:1106
+#: includes/class-volissam-setup-wizard.php:1663 views/admin-page.php:1097
 msgid "Off"
 msgstr ""
 
-#: includes/class-volissam-setup-wizard.php:1663 views/admin-page.php:1958
+#: includes/class-volissam-setup-wizard.php:1663 views/admin-page.php:1949
 msgid "HSTS"
 msgstr ""
 
@@ -1450,7 +1722,6 @@ msgid "Add simple, privacy-friendly analytics directly inside WordPress."
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1680
-#: volixta-ssl-security-headers.php:1535 volixta-ssl-security-headers.php:1645
 msgid "VOLIXTA ANALYTICS LITE"
 msgstr ""
 
@@ -1486,10 +1757,6 @@ msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1689
 msgid "No external analytics account required."
-msgstr ""
-
-#: includes/class-volissam-setup-wizard.php:1694
-msgid "View details"
 msgstr ""
 
 #: includes/class-volissam-setup-wizard.php:1707
@@ -1714,7 +1981,7 @@ msgstr ""
 #: includes/deep-mixed-content-scan.php:1127
 #: includes/deep-mixed-content-scan.php:1145
 #: includes/deep-mixed-content-scan.php:1163
-#: volixta-ssl-security-headers.php:1931
+#: volixta-ssl-security-headers.php:1704
 msgid "Permission denied."
 msgstr ""
 
@@ -2108,7 +2375,7 @@ msgid ""
 "SSL."
 msgstr ""
 
-#: views/admin-page.php:137 views/admin-page.php:356
+#: views/admin-page.php:137 views/admin-page.php:345
 msgid "Protected"
 msgstr ""
 
@@ -2116,794 +2383,778 @@ msgstr ""
 msgid "Setup in progress"
 msgstr ""
 
-#: views/admin-page.php:155
+#: views/admin-page.php:151
 msgid "SSL & Security"
 msgstr ""
 
-#: views/admin-page.php:156
+#: views/admin-page.php:152
 msgid "A simpler workspace for local HTTPS and browser protection testing."
 msgstr ""
 
-#: views/admin-page.php:156
+#: views/admin-page.php:152
 msgid ""
 "A guided security workspace for HTTPS, certificates and browser protection — "
 "with advanced tools available when you need them."
 msgstr ""
 
-#: views/admin-page.php:160
+#: views/admin-page.php:156
 msgid "Local HTTP"
 msgstr ""
 
-#: views/admin-page.php:161
+#: views/admin-page.php:157
 msgid "Public SSL not required"
 msgstr ""
 
-#: views/admin-page.php:163
+#: views/admin-page.php:159
 msgid "SSL Active"
 msgstr ""
 
-#: views/admin-page.php:163
+#: views/admin-page.php:159
 msgid "SSL Not Detected"
 msgstr ""
 
-#: views/admin-page.php:164
+#: views/admin-page.php:160
 msgid "WordPress HTTP"
 msgstr ""
 
-#: views/admin-page.php:172
-msgid "Analytics Lite"
-msgstr ""
-
-#: views/admin-page.php:173
-msgid "Discover privacy-friendly analytics"
-msgstr ""
-
-#: views/admin-page.php:180
+#: views/admin-page.php:164
 msgid "Guided setup"
 msgstr ""
 
-#: views/admin-page.php:189
+#: views/admin-page.php:173
 msgid ""
 "This Multisite account can manage site-level settings, but server-wide SSL, ."
 "htaccess, wp-config.php and hosting operations require Network Administrator "
 "permission."
 msgstr ""
 
-#: views/admin-page.php:194
+#: views/admin-page.php:179
 msgid "SSL & Security navigation"
 msgstr ""
 
-#: views/admin-page.php:197
+#: views/admin-page.php:182
 msgid "Overview"
 msgstr ""
 
-#: views/admin-page.php:201
+#: views/admin-page.php:186
 msgid "HTTPS & SSL"
 msgstr ""
 
-#: views/admin-page.php:233
+#: views/admin-page.php:222
 msgid "Safety backup"
 msgstr ""
 
-#: views/admin-page.php:234
+#: views/admin-page.php:223
 msgid ""
 "Create a recovery copy before Volixta changes redirects or server headers."
 msgstr ""
 
-#: views/admin-page.php:241 views/admin-page.php:1001
+#: views/admin-page.php:230 views/admin-page.php:992
 msgid "Create Safety Backup"
 msgstr ""
 
-#: views/admin-page.php:244 views/admin-page.php:359
+#: views/admin-page.php:233 views/admin-page.php:348
 msgid "Backup & recovery"
 msgstr ""
 
-#: views/admin-page.php:251
+#: views/admin-page.php:240
 msgid "Local development setup"
 msgstr ""
 
-#: views/admin-page.php:251
+#: views/admin-page.php:240
 msgid "Security overview"
 msgstr ""
 
-#: views/admin-page.php:252
+#: views/admin-page.php:241
 msgid "Configure this local WordPress environment"
 msgstr ""
 
-#: views/admin-page.php:252
+#: views/admin-page.php:241
 msgid "Your website protection at a glance"
 msgstr ""
 
-#: views/admin-page.php:254
+#: views/admin-page.php:243
 msgid "Configure only the protections you need for this local environment."
 msgstr ""
 
-#: views/admin-page.php:256
+#: views/admin-page.php:245
 msgid ""
 "Follow the simple status below, or use Guided setup for a step-by-step "
 "configuration. Technical controls stay in HTTPS & SSL and Protection."
 msgstr ""
 
-#: views/admin-page.php:257
+#: views/admin-page.php:246
 msgid ""
 "Review the site-level status below. Server-wide SSL and security changes are "
 "available to the Network Administrator from the main site."
 msgstr ""
 
-#: views/admin-page.php:260
+#: views/admin-page.php:249
 msgid "Run Guided Setup"
 msgstr ""
 
-#: views/admin-page.php:261
+#: views/admin-page.php:250
 msgid "Recommended for first-time configuration"
 msgstr ""
 
-#: views/admin-page.php:268
+#: views/admin-page.php:257
 msgid "Security Score"
 msgstr ""
 
-#: views/admin-page.php:277
+#: views/admin-page.php:266
 msgid ""
 "Public certificates and redirects are not required for a local hostname."
 msgstr ""
 
-#: views/admin-page.php:278
+#: views/admin-page.php:267
 msgid "Open Local HTTPS"
 msgstr ""
 
-#: views/admin-page.php:286
+#: views/admin-page.php:275
 msgid "Guided security setup"
 msgstr ""
 
-#: views/admin-page.php:290
+#: views/admin-page.php:279
 msgid "1. Check website"
 msgstr ""
 
-#: views/admin-page.php:291
+#: views/admin-page.php:280
 msgid "Volixta checked the website environment and current security state."
 msgstr ""
 
-#: views/admin-page.php:293 views/admin-page.php:331 views/admin-page.php:343
-#: views/admin-page.php:1427 views/admin-page.php:1437
+#: views/admin-page.php:282 views/admin-page.php:320 views/admin-page.php:332
+#: views/admin-page.php:1418 views/admin-page.php:1428
 msgid "Complete"
 msgstr ""
 
-#: views/admin-page.php:299
+#: views/admin-page.php:288
 msgid "2. Secure connection"
 msgstr ""
 
-#: views/admin-page.php:301
+#: views/admin-page.php:290
 msgid "Create a trusted SSL certificate for this domain."
 msgstr ""
 
-#: views/admin-page.php:303
+#: views/admin-page.php:292
 msgid "Your certificate files are ready. Install them on the hosting server."
 msgstr ""
 
-#: views/admin-page.php:305
+#: views/admin-page.php:294
 msgid "The certificate is valid. Connect WordPress to HTTPS."
 msgstr ""
 
-#: views/admin-page.php:307
+#: views/admin-page.php:296
 msgid "HTTPS is active. Redirect every visitor to the secure HTTPS version."
 msgstr ""
 
-#: views/admin-page.php:309
+#: views/admin-page.php:298
 msgid "Certificate, WordPress HTTPS and secure redirect are ready."
 msgstr ""
 
-#: views/admin-page.php:312 views/admin-page.php:444 views/admin-page.php:454
-#: views/admin-page.php:923 views/admin-page.php:1104 views/admin-page.php:1147
+#: views/admin-page.php:301 views/admin-page.php:435 views/admin-page.php:445
+#: views/admin-page.php:914 views/admin-page.php:1095 views/admin-page.php:1138
 msgid "Certificate"
 msgstr ""
 
-#: views/admin-page.php:314
+#: views/admin-page.php:303
 msgid "Secure redirect"
 msgstr ""
 
-#: views/admin-page.php:319 views/admin-page.php:530
+#: views/admin-page.php:308 views/admin-page.php:521
 msgid "Create Free Certificate"
 msgstr ""
 
-#: views/admin-page.php:322 views/admin-page.php:525 views/admin-page.php:1288
-#: views/admin-page.php:1297
+#: views/admin-page.php:311 views/admin-page.php:516 views/admin-page.php:1279
+#: views/admin-page.php:1288
 msgid "Install Certificate"
 msgstr ""
 
-#: views/admin-page.php:324
+#: views/admin-page.php:313
 msgid "Installation Guide"
 msgstr ""
 
-#: views/admin-page.php:329
+#: views/admin-page.php:318
 msgid "Enable HTTPS Redirect"
 msgstr ""
 
-#: views/admin-page.php:339
+#: views/admin-page.php:328
 msgid "3. Protect website"
 msgstr ""
 
-#: views/admin-page.php:340
+#: views/admin-page.php:329
 msgid "Recommended browser protections are active."
 msgstr ""
 
-#: views/admin-page.php:340
+#: views/admin-page.php:329
 msgid ""
 "Add the recommended browser security headers after the secure connection is "
 "ready."
 msgstr ""
 
-#: views/admin-page.php:347
+#: views/admin-page.php:336
 msgid "Waiting for secure connection"
 msgstr ""
 
-#: views/admin-page.php:356
+#: views/admin-page.php:345
 msgid "Safety backup ready"
 msgstr ""
 
-#: views/admin-page.php:357
+#: views/admin-page.php:346
 msgid ""
 "A recovery copy is available if you ever need to restore the previous server "
 "configuration."
 msgstr ""
 
-#: views/admin-page.php:437
+#: views/admin-page.php:428
 msgid "Secure connection"
 msgstr ""
 
-#: views/admin-page.php:438
+#: views/admin-page.php:429
 msgid "SSL & HTTPS"
 msgstr ""
 
-#: views/admin-page.php:439
+#: views/admin-page.php:430
 msgid ""
 "Manage certificates, HTTPS, redirects, secure cookies and related files."
 msgstr ""
 
-#: views/admin-page.php:442
+#: views/admin-page.php:433
 msgid "SSL & HTTPS sections"
 msgstr ""
 
-#: views/admin-page.php:443
+#: views/admin-page.php:434
 msgid "HTTPS Setup"
 msgstr ""
 
-#: views/admin-page.php:445 views/admin-page.php:1093
+#: views/admin-page.php:436 views/admin-page.php:1084
 msgid "Let’s Encrypt"
 msgstr ""
 
-#: views/admin-page.php:446 views/admin-page.php:884
+#: views/admin-page.php:437 views/admin-page.php:875
 msgid "Files & Paths"
 msgstr ""
 
-#: views/admin-page.php:447 views/admin-page.php:1498
+#: views/admin-page.php:438 views/admin-page.php:1489
 msgid "Mixed Content"
 msgstr ""
 
-#: views/admin-page.php:448 views/admin-page.php:1788
+#: views/admin-page.php:439 views/admin-page.php:1779
 msgid "Secure Cookies"
 msgstr ""
 
-#: views/admin-page.php:455
+#: views/admin-page.php:446
 msgid "Certificate setup"
 msgstr ""
 
-#: views/admin-page.php:456
+#: views/admin-page.php:447
 msgid "Your active certificate and the few details you may need."
 msgstr ""
 
-#: views/admin-page.php:456
+#: views/admin-page.php:447
 msgid ""
 "Follow the steps below to create, install and verify your SSL certificate."
 msgstr ""
 
-#: views/admin-page.php:458
+#: views/admin-page.php:449
 msgid "Valid SSL"
 msgstr ""
 
-#: views/admin-page.php:458
+#: views/admin-page.php:449
 msgid "Needs attention"
 msgstr ""
 
-#: views/admin-page.php:475
+#: views/admin-page.php:466
 msgid "SSL is active"
 msgstr ""
 
-#: views/admin-page.php:476
+#: views/admin-page.php:467
 msgid "A valid SSL certificate is active. No action is required."
 msgstr ""
 
-#: views/admin-page.php:480
+#: views/admin-page.php:471
 msgid "Issuer"
 msgstr ""
 
-#: views/admin-page.php:481 views/admin-page.php:768
+#: views/admin-page.php:472 views/admin-page.php:759
 msgid "Expires"
 msgstr ""
 
-#: views/admin-page.php:484 views/admin-page.php:561
+#: views/admin-page.php:475 views/admin-page.php:552
 #, php-format
 msgid "%d days"
 msgstr ""
 
-#: views/admin-page.php:488 views/admin-page.php:556
+#: views/admin-page.php:479 views/admin-page.php:547
 msgid "Local files"
 msgstr ""
 
-#: views/admin-page.php:488
+#: views/admin-page.php:479
 msgid "Not stored"
 msgstr ""
 
-#: views/admin-page.php:491 views/admin-page.php:520
+#: views/admin-page.php:482 views/admin-page.php:511
 msgid "Continue HTTPS Setup"
 msgstr ""
 
-#: views/admin-page.php:506
+#: views/admin-page.php:497
 msgid "Certificate check"
 msgstr ""
 
-#: views/admin-page.php:508
+#: views/admin-page.php:499
 msgid "Your SSL certificate is active"
 msgstr ""
 
-#: views/admin-page.php:509
+#: views/admin-page.php:500
 msgid ""
 "Your hosting server is already serving a valid certificate for this domain. "
 "You do not need to create or install another certificate."
 msgstr ""
 
-#: views/admin-page.php:511
+#: views/admin-page.php:502
 msgid "Your certificate is ready to install"
 msgstr ""
 
-#: views/admin-page.php:512
+#: views/admin-page.php:503
 msgid ""
 "Volixta already created the certificate files. The next step is to install "
 "them on your hosting account, then Volixta will verify the certificate "
 "automatically."
 msgstr ""
 
-#: views/admin-page.php:514
+#: views/admin-page.php:505
 msgid "No SSL certificate is active yet"
 msgstr ""
 
-#: views/admin-page.php:515
+#: views/admin-page.php:506
 msgid ""
 "Start by creating a free Let’s Encrypt certificate, or use a certificate "
 "already provided by your hosting company."
 msgstr ""
 
-#: views/admin-page.php:525
+#: views/admin-page.php:516
 msgid ""
 "Install the already generated certificate now? No new Let’s Encrypt "
 "certificate will be requested."
 msgstr ""
 
-#: views/admin-page.php:528 volixta-ssl-security-headers.php:2241
-#: volixta-ssl-security-headers.php:2282
+#: views/admin-page.php:519 volixta-ssl-security-headers.php:2014
+#: volixta-ssl-security-headers.php:2055
 msgid "Manual Installation"
 msgstr ""
 
-#: views/admin-page.php:535
+#: views/admin-page.php:526
 msgid "Certificate setup steps"
 msgstr ""
 
-#: views/admin-page.php:538
+#: views/admin-page.php:529
 msgid "Step 1"
 msgstr ""
 
-#: views/admin-page.php:538
+#: views/admin-page.php:529
 msgid "Get a certificate"
 msgstr ""
 
-#: views/admin-page.php:538
+#: views/admin-page.php:529
 msgid "Certificate available."
 msgstr ""
 
-#: views/admin-page.php:538
+#: views/admin-page.php:529
 msgid "Create one with Let’s Encrypt or use your host’s SSL."
 msgstr ""
 
-#: views/admin-page.php:543
+#: views/admin-page.php:534
 msgid "Step 2"
 msgstr ""
 
-#: views/admin-page.php:543
+#: views/admin-page.php:534
 msgid "Install it on hosting"
 msgstr ""
 
-#: views/admin-page.php:543
+#: views/admin-page.php:534
 msgid "Certificate is already served on port 443."
 msgstr ""
 
-#: views/admin-page.php:543
+#: views/admin-page.php:534
 msgid ""
 "Install the generated files using your hosting panel or automatic "
 "integration."
 msgstr ""
 
-#: views/admin-page.php:543
+#: views/admin-page.php:534
 msgid "This step becomes available after a certificate exists."
 msgstr ""
 
-#: views/admin-page.php:548
+#: views/admin-page.php:539
 msgid "Step 3"
 msgstr ""
 
-#: views/admin-page.php:548
+#: views/admin-page.php:539
 msgid "Verify it is live"
 msgstr ""
 
-#: views/admin-page.php:548
+#: views/admin-page.php:539
 msgid "Volixta confirmed a valid certificate on this domain."
 msgstr ""
 
-#: views/admin-page.php:548
+#: views/admin-page.php:539
 msgid "Volixta checks port 443 automatically after installation."
 msgstr ""
 
-#: views/admin-page.php:554
+#: views/admin-page.php:545
 msgid "Hosting"
 msgstr ""
 
-#: views/admin-page.php:554 views/admin-page.php:781
-msgid "Unknown"
-msgstr ""
-
-#: views/admin-page.php:555
+#: views/admin-page.php:546
 msgid "Public SSL"
 msgstr ""
 
-#: views/admin-page.php:555
+#: views/admin-page.php:546
 msgid "Checked on port 443"
 msgstr ""
 
-#: views/admin-page.php:556
+#: views/admin-page.php:547
 msgid "None"
 msgstr ""
 
-#: views/admin-page.php:556
+#: views/admin-page.php:547
 msgid "Volixta certificate storage"
 msgstr ""
 
-#: views/admin-page.php:558
+#: views/admin-page.php:549
 msgid "Expires in"
 msgstr ""
 
-#: views/admin-page.php:564
+#: views/admin-page.php:555
 msgid "Certificate issuer"
 msgstr ""
 
-#: views/admin-page.php:573
+#: views/admin-page.php:564
 msgid "Next: install the certificate in your hosting panel"
 msgstr ""
 
-#: views/admin-page.php:573
+#: views/admin-page.php:564
 msgid ""
 "Download the SSL files, open your hosting SSL area, and import certificate."
 "pem, private-key.pem and ca-bundle.pem. Then return here; Volixta will "
 "verify it automatically."
 msgstr ""
 
-#: views/admin-page.php:575 views/admin-page.php:908
+#: views/admin-page.php:566 views/admin-page.php:899
 msgid "Download SSL Files"
 msgstr ""
 
-#: views/admin-page.php:576
+#: views/admin-page.php:567
 msgid "Open Hosting Panel"
 msgstr ""
 
-#: views/admin-page.php:585
+#: views/admin-page.php:576
 msgid "Advanced tools"
 msgstr ""
 
-#: views/admin-page.php:586
+#: views/admin-page.php:577
 msgid "Automatic installation and certificate history."
 msgstr ""
 
-#: views/admin-page.php:613
+#: views/admin-page.php:604
 msgid "Encrypted token already stored — leave blank to keep it"
 msgstr ""
 
-#: views/admin-page.php:614
+#: views/admin-page.php:605
 msgid "Encrypted token stored"
 msgstr ""
 
-#: views/admin-page.php:615
+#: views/admin-page.php:606
 msgid "Remove stored token"
 msgstr ""
 
-#: views/admin-page.php:630
+#: views/admin-page.php:621
 msgid "Encrypted password stored"
 msgstr ""
 
-#: views/admin-page.php:631
+#: views/admin-page.php:622
 msgid "Remove stored password"
 msgstr ""
 
-#: views/admin-page.php:646
+#: views/admin-page.php:637
 msgid "Encrypted secret stored"
 msgstr ""
 
-#: views/admin-page.php:647
+#: views/admin-page.php:638
 msgid "Remove stored secret"
 msgstr ""
 
-#: views/admin-page.php:658 views/admin-page.php:1217
+#: views/admin-page.php:649 views/admin-page.php:1208
 msgid "Configure automatic installation"
 msgstr ""
 
-#: views/admin-page.php:659
+#: views/admin-page.php:650
 msgid "Let Volixta install certificates it issues or renews."
 msgstr ""
 
-#: views/admin-page.php:670
+#: views/admin-page.php:661
 msgid ""
 "Your current SSL stays unchanged. These credentials are used only when "
 "Volixta issues or renews a certificate later."
 msgstr ""
 
-#: views/admin-page.php:672
+#: views/admin-page.php:663
 msgid ""
 "A Volixta certificate already exists. Configure a supported panel connection "
 "to install it automatically and handle future renewals."
 msgstr ""
 
-#: views/admin-page.php:674
+#: views/admin-page.php:665
 msgid ""
 "This connection does not create a certificate. After saving it, create a "
 "certificate in Let’s Encrypt and Volixta can install the new certificate "
 "automatically."
 msgstr ""
 
-#: views/admin-page.php:679
+#: views/admin-page.php:670
 msgid ""
 "Encrypted before storage. Saved secrets are never displayed back in plain "
 "text."
 msgstr ""
 
-#: views/admin-page.php:689
+#: views/admin-page.php:680
 msgid "Choose one."
 msgstr ""
 
-#: views/admin-page.php:702
+#: views/admin-page.php:693
 msgid "XML API"
 msgstr ""
 
-#: views/admin-page.php:702
+#: views/admin-page.php:693
 msgid "Login key or password"
 msgstr ""
 
-#: views/admin-page.php:710
+#: views/admin-page.php:701
 msgid "Connection details"
 msgstr ""
 
-#: views/admin-page.php:710
+#: views/admin-page.php:701
 msgid "Enter the server address and account credentials."
 msgstr ""
 
-#: views/admin-page.php:736
+#: views/admin-page.php:727
 msgid "Automatically install newly issued certificates"
 msgstr ""
 
-#: views/admin-page.php:736
+#: views/admin-page.php:727
 msgid ""
 "This does not create a certificate. It runs after Volixta successfully "
 "issues or renews one."
 msgstr ""
 
-#: views/admin-page.php:741
+#: views/admin-page.php:732
 msgid "Encrypted storage"
 msgstr ""
 
-#: views/admin-page.php:742
+#: views/admin-page.php:733
 msgid "Save encrypted credentials"
 msgstr ""
 
-#: views/admin-page.php:751
+#: views/admin-page.php:742
 msgid "Certificate history"
 msgstr ""
 
-#: views/admin-page.php:751
+#: views/admin-page.php:742
 msgid "Review the last certificate managed by Volixta and its storage details."
 msgstr ""
 
-#: views/admin-page.php:752
-msgid "Available"
-msgstr ""
-
-#: views/admin-page.php:752
+#: views/admin-page.php:743
 msgid "No history"
 msgstr ""
 
-#: views/admin-page.php:760
+#: views/admin-page.php:751
 msgid "Last managed certificate"
 msgstr ""
 
-#: views/admin-page.php:764
+#: views/admin-page.php:755
 msgid "Domains"
 msgstr ""
 
-#: views/admin-page.php:776
+#: views/admin-page.php:767
 #, php-format
 msgid "%d days remaining"
 msgstr ""
 
-#: views/admin-page.php:790 views/admin-page.php:1105 views/admin-page.php:1201
+#: views/admin-page.php:781 views/admin-page.php:1096 views/admin-page.php:1192
 msgid "Installation"
 msgstr ""
 
-#: views/admin-page.php:796
+#: views/admin-page.php:787
 #, php-format
 msgid "Installed through %s integration"
 msgstr ""
 
-#: views/admin-page.php:801
+#: views/admin-page.php:792
 msgid ""
 "Certificate uploaded to the Plesk subscription repository. Volixta will only "
 "report SSL as active after the public TLS probe confirms that Plesk is "
 "serving it."
 msgstr ""
 
-#: views/admin-page.php:803
+#: views/admin-page.php:794
 msgid ""
 "Staging certificate generated for testing; not installed on the live site"
 msgstr ""
 
-#: views/admin-page.php:805
+#: views/admin-page.php:796
 msgid ""
 "Certificate issued and saved, but hosting installation failed; manual "
 "installation remains possible"
 msgstr ""
 
-#: views/admin-page.php:807
+#: views/admin-page.php:798
 msgid ""
 "The hosting panel accepted the certificate, but the same certificate has not "
 "yet been verified on port 443"
 msgstr ""
 
-#: views/admin-page.php:810
+#: views/admin-page.php:801
 msgid "Certificate generated and ready to install"
 msgstr ""
 
-#: views/admin-page.php:812
+#: views/admin-page.php:803
 msgid "Certificate generated; manual server installation required"
 msgstr ""
 
-#: views/admin-page.php:818
+#: views/admin-page.php:809
 msgid "Storage"
 msgstr ""
 
-#: views/admin-page.php:832
+#: views/admin-page.php:823
 msgid "No Volixta certificate history yet"
 msgstr ""
 
-#: views/admin-page.php:833
+#: views/admin-page.php:824
 msgid ""
 "Volixta has not issued or installed a certificate on this site yet. The "
 "active SSL certificate may have been provided by your hosting provider."
 msgstr ""
 
-#: views/admin-page.php:847
+#: views/admin-page.php:838
 msgid "Notifications"
 msgstr ""
 
-#: views/admin-page.php:848
+#: views/admin-page.php:839
 msgid "Certificate & protection alerts"
 msgstr ""
 
-#: views/admin-page.php:849
+#: views/admin-page.php:840
 msgid ""
 "Receive email warnings for certificate expiry, automatic renewal failures "
 "and protection regressions."
 msgstr ""
 
-#: views/admin-page.php:851 views/admin-page.php:1811
+#: views/admin-page.php:842 views/admin-page.php:1802
 msgid "Disabled"
 msgstr ""
 
-#: views/admin-page.php:855
+#: views/admin-page.php:846
 msgid "Email alerts"
 msgstr ""
 
-#: views/admin-page.php:855
+#: views/admin-page.php:846
 msgid "Enable certificate and protection notifications for this site."
 msgstr ""
 
-#: views/admin-page.php:856
+#: views/admin-page.php:847
 msgid "Expiry warning"
 msgstr ""
 
-#: views/admin-page.php:860
+#: views/admin-page.php:851
 #, php-format
 msgid "%d days before"
 msgstr ""
 
-#: views/admin-page.php:866
+#: views/admin-page.php:857
 msgid "Renewal failure alerts"
 msgstr ""
 
-#: views/admin-page.php:866
+#: views/admin-page.php:857
 msgid "Notify you when an automatic certificate renewal attempt fails."
 msgstr ""
 
-#: views/admin-page.php:867
+#: views/admin-page.php:858
 msgid "Protection regression alerts"
 msgstr ""
 
-#: views/admin-page.php:867
+#: views/admin-page.php:858
 msgid ""
 "Notify you when a protection that was previously healthy becomes unavailable."
 msgstr ""
 
-#: views/admin-page.php:869
+#: views/admin-page.php:860
 msgid "Save notifications"
 msgstr ""
 
-#: views/admin-page.php:873
+#: views/admin-page.php:864
 msgid "Send Test Email"
 msgstr ""
 
-#: views/admin-page.php:874
+#: views/admin-page.php:865
 msgid ""
 "Save the notification address first. A successful handoff confirms WordPress "
 "accepted the message; final delivery still depends on your mail provider."
 msgstr ""
 
-#: views/admin-page.php:883
+#: views/admin-page.php:874
 msgid "Certificate storage"
 msgstr ""
 
-#: views/admin-page.php:885
+#: views/admin-page.php:876
 msgid "Find your SSL files, download them when needed, and locate public_html."
 msgstr ""
 
-#: views/admin-page.php:894
+#: views/admin-page.php:885
 msgid "Certificate ready"
 msgstr ""
 
-#: views/admin-page.php:895
+#: views/admin-page.php:886
 msgid "Your SSL files are ready to install"
 msgstr ""
 
-#: views/admin-page.php:896
+#: views/admin-page.php:887
 msgid ""
 "Download the files, install them in your hosting panel, then return to "
 "Volixta to verify the certificate."
 msgstr ""
 
-#: views/admin-page.php:901
+#: views/admin-page.php:892
 msgid "Download"
 msgstr ""
 
-#: views/admin-page.php:901
+#: views/admin-page.php:892
 msgid "Get the SSL ZIP from Volixta."
 msgstr ""
 
-#: views/admin-page.php:902
+#: views/admin-page.php:893
 msgid "Install"
 msgstr ""
 
-#: views/admin-page.php:902
+#: views/admin-page.php:893
 msgid ""
 "Open the SSL/TLS or Certificates area in your hosting control panel and "
 "import the certificate files."
 msgstr ""
 
-#: views/admin-page.php:903
+#: views/admin-page.php:894
 msgid "Verify"
 msgstr ""
 
-#: views/admin-page.php:903
+#: views/admin-page.php:894
 msgid ""
 "Return to Volixta after installation. The live certificate is checked on "
 "port 443."
 msgstr ""
 
-#: views/admin-page.php:914
+#: views/admin-page.php:905
 msgid "Sensitive SSL files are stored inside the public web root."
 msgstr ""
 
-#: views/admin-page.php:916
+#: views/admin-page.php:907
 msgid ""
 "The folder has an Apache .htaccess deny rule, but storage outside the public "
 "web root is safer. After installing and optionally downloading the SSL ZIP, "
@@ -2911,245 +3162,245 @@ msgid ""
 "use private storage instead of leaving the public-root fallback in place."
 msgstr ""
 
-#: views/admin-page.php:917
+#: views/admin-page.php:908
 msgid ""
 "This server does not provide effective .htaccess protection for this folder "
 "(for example Nginx). Download/install the SSL files, keep any copy you need "
 "somewhere private, then delete the local SSL storage from this server."
 msgstr ""
 
-#: views/admin-page.php:918
+#: views/admin-page.php:909
 msgid "Important:"
 msgstr ""
 
-#: views/admin-page.php:918
+#: views/admin-page.php:909
 msgid ""
 "Deleting local SSL storage does not remove a certificate already installed "
 "by your hosting provider, but it disables Volixta-managed automatic renewal "
 "until ACME state is created again."
 msgstr ""
 
-#: views/admin-page.php:924 views/admin-page.php:1209
+#: views/admin-page.php:915 views/admin-page.php:1200
 msgid "Private key"
 msgstr ""
 
-#: views/admin-page.php:925
+#: views/admin-page.php:916
 msgid "CA bundle"
 msgstr ""
 
-#: views/admin-page.php:930
+#: views/admin-page.php:921
 msgid "Reference"
 msgstr ""
 
-#: views/admin-page.php:931
+#: views/admin-page.php:922
 msgid "File locations & server paths"
 msgstr ""
 
-#: views/admin-page.php:939
+#: views/admin-page.php:930
 msgid "Storage & server paths"
 msgstr ""
 
-#: views/admin-page.php:940
+#: views/admin-page.php:931
 msgid ""
 "Reference only. Volixta keeps the private SSL folder outside public_html "
 "whenever possible."
 msgstr ""
 
-#: views/admin-page.php:946
+#: views/admin-page.php:937
 msgid "Private SSL storage"
 msgstr ""
 
-#: views/admin-page.php:947
+#: views/admin-page.php:938
 msgid "Will be created when needed"
 msgstr ""
 
-#: views/admin-page.php:950
+#: views/admin-page.php:941
 msgid "Folder found"
 msgstr ""
 
-#: views/admin-page.php:950
+#: views/admin-page.php:941
 msgid "Folder currently missing"
 msgstr ""
 
-#: views/admin-page.php:956
+#: views/admin-page.php:947
 msgid "Document root / public_html"
 msgstr ""
 
-#: views/admin-page.php:958
+#: views/admin-page.php:949
 msgid "Web-visible site files"
 msgstr ""
 
-#: views/admin-page.php:963
+#: views/admin-page.php:954
 msgid "WordPress public root"
 msgstr ""
 
-#: views/admin-page.php:965
+#: views/admin-page.php:956
 msgid "WordPress installation path"
 msgstr ""
 
-#: views/admin-page.php:975
+#: views/admin-page.php:966
 msgid "Recovery files"
 msgstr ""
 
-#: views/admin-page.php:976
+#: views/admin-page.php:967
 msgid ".htaccess safety backup"
 msgstr ""
 
-#: views/admin-page.php:977
+#: views/admin-page.php:968
 msgid ""
 "Keep a restore point before Volixta changes redirects or server security "
 "headers."
 msgstr ""
 
-#: views/admin-page.php:981
+#: views/admin-page.php:972
 msgid "Backup ready"
 msgstr ""
 
-#: views/admin-page.php:981
+#: views/admin-page.php:972
 msgid "No backup yet"
 msgstr ""
 
-#: views/admin-page.php:989 views/admin-page.php:1802
+#: views/admin-page.php:980 views/admin-page.php:1793
 msgid "Download Backup"
 msgstr ""
 
-#: views/admin-page.php:994
+#: views/admin-page.php:985
 msgid ""
 "Delete the Volixta .htaccess safety backup from this server? Download it "
 "first if you want to keep a private copy."
 msgstr ""
 
-#: views/admin-page.php:994
+#: views/admin-page.php:985
 msgid "Delete Server Copy"
 msgstr ""
 
-#: views/admin-page.php:1001
+#: views/admin-page.php:992
 msgid "Create Fresh Backup"
 msgstr ""
 
-#: views/admin-page.php:1011
+#: views/admin-page.php:1002
 msgid "The .htaccess safety backup is stored inside the public web root."
 msgstr ""
 
-#: views/admin-page.php:1013
+#: views/admin-page.php:1004
 msgid ""
 "Apache access rules protect the backup folder, but keeping a downloaded "
 "private copy and deleting the server copy after the change is safer."
 msgstr ""
 
-#: views/admin-page.php:1014
+#: views/admin-page.php:1005
 msgid ""
 "This server does not provide effective .htaccess protection for the backup "
 "folder (for example Nginx). Download the recovery file if you need it, then "
 "delete the server copy."
 msgstr ""
 
-#: views/admin-page.php:1019
+#: views/admin-page.php:1010
 msgid ""
 "Nginx does not use .htaccess. If this backup was created previously, "
 "download it if needed and remove the server copy, especially when it is "
 "stored under the public web root."
 msgstr ""
 
-#: views/admin-page.php:1019
+#: views/admin-page.php:1010
 msgid ""
 "Nginx does not use .htaccess, so a new .htaccess recovery file is not "
 "required."
 msgstr ""
 
-#: views/admin-page.php:1021
+#: views/admin-page.php:1012
 msgid "No .htaccess file exists yet, so there is nothing to back up."
 msgstr ""
 
-#: views/admin-page.php:1025
+#: views/admin-page.php:1016
 msgid "Created"
 msgstr ""
 
-#: views/admin-page.php:1026
+#: views/admin-page.php:1017
 msgid "SHA-256"
 msgstr ""
 
-#: views/admin-page.php:1033
+#: views/admin-page.php:1024
 msgid "How to restore"
 msgstr ""
 
-#: views/admin-page.php:1036
+#: views/admin-page.php:1027
 msgid "Open your local WordPress folder"
 msgstr ""
 
-#: views/admin-page.php:1037
+#: views/admin-page.php:1028
 msgid "Keep the current file if possible"
 msgstr ""
 
-#: views/admin-page.php:1037 views/admin-page.php:1042
+#: views/admin-page.php:1028 views/admin-page.php:1033
 msgid "Rename the current .htaccess to .htaccess.broken before replacing it."
 msgstr ""
 
-#: views/admin-page.php:1038
+#: views/admin-page.php:1029
 msgid "Copy the Volixta backup into this folder"
 msgstr ""
 
-#: views/admin-page.php:1038
+#: views/admin-page.php:1029
 msgid "Use the backup file you downloaded from Volixta."
 msgstr ""
 
-#: views/admin-page.php:1039 views/admin-page.php:1044
+#: views/admin-page.php:1030 views/admin-page.php:1035
 msgid "Rename it exactly to .htaccess"
 msgstr ""
 
-#: views/admin-page.php:1039 views/admin-page.php:1044
+#: views/admin-page.php:1030 views/admin-page.php:1035
 msgid ""
 "Remove the backup filename and .txt extension. The final name must be "
 "exactly .htaccess."
 msgstr ""
 
-#: views/admin-page.php:1041
+#: views/admin-page.php:1032
 msgid "Open your hosting File Manager"
 msgstr ""
 
-#: views/admin-page.php:1041
+#: views/admin-page.php:1032
 msgid ""
 "Go to the document root / public_html folder shown by your hosting panel."
 msgstr ""
 
-#: views/admin-page.php:1042
+#: views/admin-page.php:1033
 msgid "Keep the broken file if possible"
 msgstr ""
 
-#: views/admin-page.php:1043
+#: views/admin-page.php:1034
 msgid "Upload the Volixta backup"
 msgstr ""
 
-#: views/admin-page.php:1043
+#: views/admin-page.php:1034
 msgid "Upload the downloaded backup file to the document root."
 msgstr ""
 
-#: views/admin-page.php:1047
+#: views/admin-page.php:1038
 msgid "Restore location:"
 msgstr ""
 
-#: views/admin-page.php:1048
+#: views/admin-page.php:1039
 msgid ""
 "Volixta also creates an automatic rollback backup before each .htaccess "
 "change."
 msgstr ""
 
-#: views/admin-page.php:1056
+#: views/admin-page.php:1047
 msgid "Remove local SSL files"
 msgstr ""
 
-#: views/admin-page.php:1056
+#: views/admin-page.php:1047
 msgid "Reset local ACME data"
 msgstr ""
 
-#: views/admin-page.php:1058
+#: views/admin-page.php:1049
 msgid ""
 "Use this only when you intentionally want to remove Volixta’s local "
 "certificate files and ACME account data. It does not uninstall a certificate "
 "that is already active in your hosting control panel."
 msgstr ""
 
-#: views/admin-page.php:1058
+#: views/admin-page.php:1049
 msgid ""
 "Permanently delete Volixta SSL certificate files, private keys, ACME account "
 "key, staging files, and the .volixta-ssl folder? This cannot be undone. Any "
@@ -3157,632 +3408,632 @@ msgid ""
 "from the hosting control panel."
 msgstr ""
 
-#: views/admin-page.php:1058
+#: views/admin-page.php:1049
 msgid "Delete Local SSL Storage"
 msgstr ""
 
-#: views/admin-page.php:1060
+#: views/admin-page.php:1051
 msgid ""
 "Volixta has local ACME account or temporary data, but no complete "
 "certificate files are currently available. Reset this data only if you want "
 "to start the local ACME setup again."
 msgstr ""
 
-#: views/admin-page.php:1060
+#: views/admin-page.php:1051
 msgid ""
 "Reset Volixta local ACME account and temporary data? This does not change "
 "any certificate already installed by your hosting provider."
 msgstr ""
 
-#: views/admin-page.php:1060
+#: views/admin-page.php:1051
 msgid "Reset ACME Data"
 msgstr ""
 
-#: views/admin-page.php:1078
+#: views/admin-page.php:1069
 #, php-format
 msgid ""
 "Last staging test: %s. Staging state is kept separate and never replaces the "
 "production renewal state."
 msgstr ""
 
-#: views/admin-page.php:1092
+#: views/admin-page.php:1083
 msgid "Certificate authority"
 msgstr ""
 
-#: views/admin-page.php:1094
+#: views/admin-page.php:1085
 msgid "Create or renew a free trusted SSL certificate."
 msgstr ""
 
-#: views/admin-page.php:1096
+#: views/admin-page.php:1087
 msgid "Free SSL"
 msgstr ""
 
-#: views/admin-page.php:1100
+#: views/admin-page.php:1091
 msgid "Automatic"
 msgstr ""
 
-#: views/admin-page.php:1100
+#: views/admin-page.php:1091
 msgid "Manual"
 msgstr ""
 
-#: views/admin-page.php:1103
+#: views/admin-page.php:1094
 msgid "Let’s Encrypt setup status"
 msgstr ""
 
-#: views/admin-page.php:1104
+#: views/admin-page.php:1095
 msgid "Not created"
 msgstr ""
 
-#: views/admin-page.php:1106 views/admin-page.php:1224
+#: views/admin-page.php:1097 views/admin-page.php:1215
 msgid "Renewal"
 msgstr ""
 
-#: views/admin-page.php:1112
+#: views/admin-page.php:1103
 msgid "DNS-01 validation"
 msgstr ""
 
-#: views/admin-page.php:1112
+#: views/admin-page.php:1103
 msgid "Publish these DNS TXT records"
 msgstr ""
 
-#: views/admin-page.php:1112
+#: views/admin-page.php:1103
 msgid ""
 "Add every record at your DNS provider. Keep the values exactly as shown, "
 "then wait for propagation and verify them here."
 msgstr ""
 
-#: views/admin-page.php:1113
+#: views/admin-page.php:1104
 msgid "Waiting for DNS"
 msgstr ""
 
-#: views/admin-page.php:1118
+#: views/admin-page.php:1109
 msgid "Type"
 msgstr ""
 
-#: views/admin-page.php:1119 views/admin-page.php:1120
+#: views/admin-page.php:1110 views/admin-page.php:1111
 msgid "Copy"
 msgstr ""
 
-#: views/admin-page.php:1125
+#: views/admin-page.php:1116
 #, php-format
 msgid "For %s"
 msgstr ""
 
-#: views/admin-page.php:1134
+#: views/admin-page.php:1125
 msgid "Check DNS propagation"
 msgstr ""
 
-#: views/admin-page.php:1135
+#: views/admin-page.php:1126
 msgid ""
 "DNS records are visible. Ask Let’s Encrypt to validate them and issue the "
 "certificate now?"
 msgstr ""
 
-#: views/admin-page.php:1135
+#: views/admin-page.php:1126
 msgid "Verify DNS & Issue"
 msgstr ""
 
-#: views/admin-page.php:1136
+#: views/admin-page.php:1127
 msgid "Cancel this pending DNS-01 certificate request?"
 msgstr ""
 
-#: views/admin-page.php:1136
+#: views/admin-page.php:1127
 msgid "Cancel request"
 msgstr ""
 
-#: views/admin-page.php:1147
+#: views/admin-page.php:1138
 msgid "Domain & contact"
 msgstr ""
 
-#: views/admin-page.php:1147
+#: views/admin-page.php:1138
 msgid ""
 "Choose the certificate domain and provide the Let’s Encrypt ACME contact "
 "email."
 msgstr ""
 
-#: views/admin-page.php:1153
+#: views/admin-page.php:1144
 msgid ""
 "Sent to Let’s Encrypt as the ACME contact address. Let’s Encrypt no longer "
 "sends certificate expiry notices."
 msgstr ""
 
-#: views/admin-page.php:1156
+#: views/admin-page.php:1147
 msgid "Primary domain"
 msgstr ""
 
-#: views/admin-page.php:1158
+#: views/admin-page.php:1149
 msgid "Detected from the WordPress Home URL."
 msgstr ""
 
-#: views/admin-page.php:1169
+#: views/admin-page.php:1160
 msgid "Enable this only when the www alias points to this same website."
 msgstr ""
 
-#: views/admin-page.php:1173
+#: views/admin-page.php:1164
 msgid "Domain validation method"
 msgstr ""
 
-#: views/admin-page.php:1175
+#: views/admin-page.php:1166
 msgid "HTTP-01 — automatic for standard domains"
 msgstr ""
 
-#: views/admin-page.php:1176
+#: views/admin-page.php:1167
 msgid "DNS-01 — manual TXT records + wildcard support"
 msgstr ""
 
-#: views/admin-page.php:1178
+#: views/admin-page.php:1169
 msgid ""
 "Volixta places a temporary challenge file on port 80 and Let’s Encrypt "
 "validates it automatically."
 msgstr ""
 
-#: views/admin-page.php:1179
+#: views/admin-page.php:1170
 msgid ""
 "Volixta creates TXT values for you. Add them at your DNS provider, then "
 "return here to verify and issue the certificate."
 msgstr ""
 
-#: views/admin-page.php:1192
+#: views/admin-page.php:1183
 msgid ""
 "Wildcard certificates require DNS-01 validation. The root domain remains "
 "included as well."
 msgstr ""
 
-#: views/admin-page.php:1201
+#: views/admin-page.php:1192
 msgid "After issuance"
 msgstr ""
 
-#: views/admin-page.php:1201
+#: views/admin-page.php:1192
 msgid ""
 "Install the certificate manually, or optionally configure Volixta to install "
 "future certificates automatically through a supported hosting panel."
 msgstr ""
 
-#: views/admin-page.php:1207 views/admin-page.php:1213
-#: views/admin-page.php:1215
+#: views/admin-page.php:1198 views/admin-page.php:1204
+#: views/admin-page.php:1206
 msgid "Manual installation"
 msgstr ""
 
-#: views/admin-page.php:1207
+#: views/admin-page.php:1198
 msgid "Always available"
 msgstr ""
 
-#: views/admin-page.php:1207
+#: views/admin-page.php:1198
 msgid "Download and import the SSL files yourself after issuance"
 msgstr ""
 
-#: views/admin-page.php:1208
+#: views/admin-page.php:1199
 msgid "Optional · Configured"
 msgstr ""
 
-#: views/admin-page.php:1208
+#: views/admin-page.php:1199
 msgid "Optional · Not configured"
 msgstr ""
 
-#: views/admin-page.php:1208
+#: views/admin-page.php:1199
 msgid "cPanel, Plesk or DirectAdmin"
 msgstr ""
 
-#: views/admin-page.php:1209
+#: views/admin-page.php:1200
 msgid "Kept private"
 msgstr ""
 
-#: views/admin-page.php:1209
+#: views/admin-page.php:1200
 msgid "Stored by Volixta only when needed"
 msgstr ""
 
-#: views/admin-page.php:1215
+#: views/admin-page.php:1206
 msgid "Available after a certificate has been issued."
 msgstr ""
 
-#: views/admin-page.php:1224
+#: views/admin-page.php:1215
 msgid "Keep it current"
 msgstr ""
 
-#: views/admin-page.php:1224
+#: views/admin-page.php:1215
 msgid "Request a replacement certificate before the current one expires."
 msgstr ""
 
-#: views/admin-page.php:1227
+#: views/admin-page.php:1218
 msgid "Automatic renewal"
 msgstr ""
 
-#: views/admin-page.php:1227
+#: views/admin-page.php:1218
 msgid ""
 "Renew within 30 days of expiration for HTTP-01 when unattended validation "
 "and installation are available. DNS-01 manual mode requires a new DNS "
 "confirmation."
 msgstr ""
 
-#: views/admin-page.php:1228
+#: views/admin-page.php:1219
 msgid "Production"
 msgstr ""
 
-#: views/admin-page.php:1228
+#: views/admin-page.php:1219
 msgid "Staging / testing"
 msgstr ""
 
-#: views/admin-page.php:1235
+#: views/admin-page.php:1226
 msgid "Terms"
 msgstr ""
 
-#: views/admin-page.php:1235
+#: views/admin-page.php:1226
 msgid "Certificate authority agreement"
 msgstr ""
 
-#: views/admin-page.php:1235
+#: views/admin-page.php:1226
 msgid "Required only for the first certificate request."
 msgstr ""
 
-#: views/admin-page.php:1239
+#: views/admin-page.php:1230
 msgid "Terms accepted"
 msgstr ""
 
-#: views/admin-page.php:1242
+#: views/admin-page.php:1233
 #, php-format
 msgid "Accepted on %s."
 msgstr ""
 
-#: views/admin-page.php:1255
+#: views/admin-page.php:1246
 msgid "Technical ACME details"
 msgstr ""
 
-#: views/admin-page.php:1256
+#: views/admin-page.php:1247
 msgid "Challenge"
 msgstr ""
 
-#: views/admin-page.php:1256
+#: views/admin-page.php:1247
 msgid "HTTP-01 over port 80"
 msgstr ""
 
-#: views/admin-page.php:1256
+#: views/admin-page.php:1247
 msgid "Verification"
 msgstr ""
 
-#: views/admin-page.php:1256
+#: views/admin-page.php:1247
 msgid "Certificate checked on port 443"
 msgstr ""
 
-#: views/admin-page.php:1256
+#: views/admin-page.php:1247
 msgid "Wildcard"
 msgstr ""
 
-#: views/admin-page.php:1256
+#: views/admin-page.php:1247
 msgid "Not available in this HTTP-01 flow"
 msgstr ""
 
-#: views/admin-page.php:1265
+#: views/admin-page.php:1256
 msgid "Available again in"
 msgstr ""
 
-#: views/admin-page.php:1266
+#: views/admin-page.php:1257
 msgid "Certificate requests available again"
 msgstr ""
 
-#: views/admin-page.php:1267
+#: views/admin-page.php:1258
 msgid ""
 "The Let’s Encrypt retry time has passed. You can request a certificate again."
 msgstr ""
 
-#: views/admin-page.php:1268 views/admin-page.php:1298
+#: views/admin-page.php:1259 views/admin-page.php:1289
 msgid "Renew Certificate"
 msgstr ""
 
-#: views/admin-page.php:1268 views/admin-page.php:1298
+#: views/admin-page.php:1259 views/admin-page.php:1289
 msgid "Request Certificate"
 msgstr ""
 
-#: views/admin-page.php:1269 views/admin-page.php:1298
+#: views/admin-page.php:1260 views/admin-page.php:1289
 msgid ""
 "A valid SSL certificate is already active on this domain. Request another "
 "Let’s Encrypt certificate anyway? Rate limits apply."
 msgstr ""
 
-#: views/admin-page.php:1269 views/admin-page.php:1298
+#: views/admin-page.php:1260 views/admin-page.php:1289
 msgid "Request a new certificate now? Let’s Encrypt rate limits apply."
 msgstr ""
 
-#: views/admin-page.php:1274
+#: views/admin-page.php:1265
 msgid "Certificate requests temporarily paused"
 msgstr ""
 
-#: views/admin-page.php:1278
+#: views/admin-page.php:1269
 #, php-format
 msgid ""
 "Let’s Encrypt has reached its certificate limit for this domain. Volixta has "
 "disabled new requests until %s so you do not accidentally repeat the request."
 msgstr ""
 
-#: views/admin-page.php:1283
+#: views/admin-page.php:1274
 msgid "About Let’s Encrypt rate limits"
 msgstr ""
 
-#: views/admin-page.php:1287 views/admin-page.php:1296
+#: views/admin-page.php:1278 views/admin-page.php:1287
 msgid "Save settings"
 msgstr ""
 
-#: views/admin-page.php:1288 views/admin-page.php:1297
+#: views/admin-page.php:1279 views/admin-page.php:1288
 msgid ""
 "Install the already generated certificate on this server now? This does not "
 "request a new Let’s Encrypt certificate."
 msgstr ""
 
-#: views/admin-page.php:1289
+#: views/admin-page.php:1280
 msgid "Request paused"
 msgstr ""
 
-#: views/admin-page.php:1294
+#: views/admin-page.php:1285
 msgid "Before you continue"
 msgstr ""
 
-#: views/admin-page.php:1294
+#: views/admin-page.php:1285
 msgid ""
 "Choose HTTP-01 for automatic web validation or DNS-01 for TXT validation and "
 "wildcard certificates."
 msgstr ""
 
-#: views/admin-page.php:1306
+#: views/admin-page.php:1297
 msgid "Requesting certificate…"
 msgstr ""
 
-#: views/admin-page.php:1307
+#: views/admin-page.php:1298
 msgid ""
 "Keep this page open while Volixta completes the Let’s Encrypt request. This "
 "can take a little while."
 msgstr ""
 
-#: views/admin-page.php:1309
+#: views/admin-page.php:1300
 msgid "Preparing challenge"
 msgstr ""
 
-#: views/admin-page.php:1310
+#: views/admin-page.php:1301
 msgid "Contacting Let’s Encrypt"
 msgstr ""
 
-#: views/admin-page.php:1311
+#: views/admin-page.php:1302
 msgid "Validating domain"
 msgstr ""
 
-#: views/admin-page.php:1312
+#: views/admin-page.php:1303
 msgid "Issuing certificate"
 msgstr ""
 
-#: views/admin-page.php:1329
+#: views/admin-page.php:1320
 msgid "Local SSL Certificate"
 msgstr ""
 
-#: views/admin-page.php:1330
+#: views/admin-page.php:1321
 msgid "Configure trusted HTTPS for this local WordPress environment."
 msgstr ""
 
-#: views/admin-page.php:1334
+#: views/admin-page.php:1325
 msgid "Local HTTPS (mkcert)"
 msgstr ""
 
-#: views/admin-page.php:1341
+#: views/admin-page.php:1332
 msgid ""
 "Trusted HTTPS is optional for local development. If you need it for testing, "
 "use <code>mkcert</code> or the SSL feature provided by your local "
 "development tool."
 msgstr ""
 
-#: views/admin-page.php:1343
+#: views/admin-page.php:1334
 msgid ""
 "Install <code>mkcert</code> and trust the local CA:<br><code>mkcert -"
 "install</code>"
 msgstr ""
 
-#: views/admin-page.php:1344
+#: views/admin-page.php:1335
 msgid "Generate a certificate for this local site:"
 msgstr ""
 
-#: views/admin-page.php:1345
+#: views/admin-page.php:1336
 msgid ""
 "Configure your local web server to use the generated certificate and key, "
 "then restart the server."
 msgstr ""
 
-#: views/admin-page.php:1350
+#: views/admin-page.php:1341
 msgid "Current request"
 msgstr ""
 
-#: views/admin-page.php:1354
+#: views/admin-page.php:1345
 msgid "WordPress URLs"
 msgstr ""
 
-#: views/admin-page.php:1360
+#: views/admin-page.php:1351
 msgid ""
 "HTTPS is currently marked as intentionally skipped for this local "
 "environment. Configure your local web server first, then re-enable the HTTPS "
 "step below."
 msgstr ""
 
-#: views/admin-page.php:1365
+#: views/admin-page.php:1356
 msgid "Use Local HTTPS"
 msgstr ""
 
-#: views/admin-page.php:1372
+#: views/admin-page.php:1363
 msgid "Activate HTTPS for WordPress (local)"
 msgstr ""
 
-#: views/admin-page.php:1385 views/admin-page.php:1416
+#: views/admin-page.php:1376 views/admin-page.php:1407
 msgid "HTTPS setup"
 msgstr ""
 
-#: views/admin-page.php:1386 views/admin-page.php:1417
+#: views/admin-page.php:1377 views/admin-page.php:1408
 msgid "Connect WordPress securely"
 msgstr ""
 
-#: views/admin-page.php:1387
+#: views/admin-page.php:1378
 msgid ""
 "HTTPS activation becomes available as soon as a valid certificate is "
 "detected on this domain."
 msgstr ""
 
-#: views/admin-page.php:1389
+#: views/admin-page.php:1380
 msgid "Certificate required"
 msgstr ""
 
-#: views/admin-page.php:1394
+#: views/admin-page.php:1385
 msgid "Install or detect a certificate"
 msgstr ""
 
-#: views/admin-page.php:1394
+#: views/admin-page.php:1385
 msgid ""
 "No valid public certificate is currently served on port 443. Open the "
 "Certificate or Let’s Encrypt sub-tab to continue."
 msgstr ""
 
-#: views/admin-page.php:1395
+#: views/admin-page.php:1386
 msgid "Required"
 msgstr ""
 
-#: views/admin-page.php:1399
+#: views/admin-page.php:1390
 msgid ""
 "Switch the WordPress Address and Site Address to https:// after the "
 "certificate is available."
 msgstr ""
 
-#: views/admin-page.php:1403
+#: views/admin-page.php:1394
 msgid "Enforce the HTTPS redirect"
 msgstr ""
 
-#: views/admin-page.php:1403
+#: views/admin-page.php:1394
 msgid "Send HTTP traffic permanently to HTTPS with a 301 redirect."
 msgstr ""
 
-#: views/admin-page.php:1418
+#: views/admin-page.php:1409
 msgid "Your certificate is valid. Complete any remaining HTTPS steps."
 msgstr ""
 
-#: views/admin-page.php:1420
+#: views/admin-page.php:1411
 msgid "Valid SSL detected"
 msgstr ""
 
-#: views/admin-page.php:1426
+#: views/admin-page.php:1417
 msgid "Certificate detected"
 msgstr ""
 
-#: views/admin-page.php:1426
+#: views/admin-page.php:1417
 msgid "A valid public certificate is active."
 msgstr ""
 
-#: views/admin-page.php:1434
+#: views/admin-page.php:1425
 msgid "WordPress URLs already use https://."
 msgstr ""
 
-#: views/admin-page.php:1434
+#: views/admin-page.php:1425
 msgid "Switch the WordPress Address and Site Address to https://."
 msgstr ""
 
-#: views/admin-page.php:1442
+#: views/admin-page.php:1433
 msgid "Activate HTTPS"
 msgstr ""
 
-#: views/admin-page.php:1451
+#: views/admin-page.php:1442
 msgid "HTTP requests are permanently redirected to HTTPS."
 msgstr ""
 
-#: views/admin-page.php:1451
+#: views/admin-page.php:1442
 msgid "Send all HTTP traffic to HTTPS with a permanent 301 redirect."
 msgstr ""
 
-#: views/admin-page.php:1459
+#: views/admin-page.php:1450
 msgid "Disable"
 msgstr ""
 
-#: views/admin-page.php:1466
+#: views/admin-page.php:1457
 msgid "Enable 301 Redirect"
 msgstr ""
 
-#: views/admin-page.php:1473
+#: views/admin-page.php:1464
 msgid "How does the HTTPS redirect work?"
 msgstr ""
 
-#: views/admin-page.php:1475
+#: views/admin-page.php:1466
 msgid ""
 "A 301 redirect permanently sends visitors and search engines from HTTP to "
 "HTTPS. This prevents duplicate HTTP/HTTPS versions and keeps secure URLs "
 "canonical."
 msgstr ""
 
-#: views/admin-page.php:1476
+#: views/admin-page.php:1467
 msgid "Apache / LiteSpeed: Volixta writes the redirect rule to .htaccess."
 msgstr ""
 
-#: views/admin-page.php:1477
+#: views/admin-page.php:1468
 msgid ""
 "Nginx: .htaccess is unavailable, so Volixta uses the PHP fallback unless you "
 "add the equivalent redirect in the Nginx server block."
 msgstr ""
 
-#: views/admin-page.php:1497
+#: views/admin-page.php:1488
 msgid "Rendered-page check"
 msgstr ""
 
-#: views/admin-page.php:1499
+#: views/admin-page.php:1490
 msgid ""
 "Check the rendered frontend first. Enable Live Fixer only when insecure "
 "resources are actually detected."
 msgstr ""
 
-#: views/admin-page.php:1503
+#: views/admin-page.php:1494
 msgid "Mixed content workflow"
 msgstr ""
 
-#: views/admin-page.php:1507 views/admin-page.php:1686
+#: views/admin-page.php:1498 views/admin-page.php:1677
 msgid "Clean"
 msgstr ""
 
-#: views/admin-page.php:1507
+#: views/admin-page.php:1498
 msgid "Check first"
 msgstr ""
 
-#: views/admin-page.php:1508
+#: views/admin-page.php:1499
 msgid "Frontend"
 msgstr ""
 
-#: views/admin-page.php:1515
+#: views/admin-page.php:1506
 msgid "If needed"
 msgstr ""
 
-#: views/admin-page.php:1516
+#: views/admin-page.php:1507
 msgid "Live Fixer"
 msgstr ""
 
-#: views/admin-page.php:1522
+#: views/admin-page.php:1513
 msgid "Database Cleanup"
 msgstr ""
 
-#: views/admin-page.php:1532
+#: views/admin-page.php:1523
 msgid "HTTPS is not active yet"
 msgstr ""
 
-#: views/admin-page.php:1533
+#: views/admin-page.php:1524
 msgid ""
 "Mixed content only applies to HTTPS pages. Volixta will check the rendered "
 "frontend after WordPress is using HTTPS."
 msgstr ""
 
-#: views/admin-page.php:1540
+#: views/admin-page.php:1531
 msgid "Frontend not checked yet"
 msgstr ""
 
-#: views/admin-page.php:1541
+#: views/admin-page.php:1532
 msgid ""
 "Volixta does not scan the frontend automatically. Run a check when you want "
 "to verify whether rendered HTTPS pages contain insecure resources."
 msgstr ""
 
-#: views/admin-page.php:1542
+#: views/admin-page.php:1533
 msgid "Check Frontend"
 msgstr ""
 
-#: views/admin-page.php:1549
+#: views/admin-page.php:1540
 msgid "Mixed content detected on the frontend"
 msgstr ""
 
-#: views/admin-page.php:1555
+#: views/admin-page.php:1546
 #, php-format
 msgid ""
 "%s insecure resource reference was found in the rendered homepage. Enable "
@@ -3793,64 +4044,64 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: views/admin-page.php:1568
+#: views/admin-page.php:1559
 msgid "Enable Live Fixer"
 msgstr ""
 
-#: views/admin-page.php:1570 views/admin-page.php:1580
-#: views/admin-page.php:1589
+#: views/admin-page.php:1561 views/admin-page.php:1571
+#: views/admin-page.php:1580
 msgid "Check Frontend Again"
 msgstr ""
 
-#: views/admin-page.php:1578
+#: views/admin-page.php:1569
 msgid "No mixed content detected"
 msgstr ""
 
-#: views/admin-page.php:1579
+#: views/admin-page.php:1570
 msgid ""
 "The rendered homepage is currently loading without obvious HTTP resources. "
 "Live Fixer is not required."
 msgstr ""
 
-#: views/admin-page.php:1587
+#: views/admin-page.php:1578
 msgid "Frontend verification needs attention"
 msgstr ""
 
-#: views/admin-page.php:1588
+#: views/admin-page.php:1579
 msgid ""
 "Volixta could not verify the rendered homepage from the server. This can "
 "happen when loopback requests are restricted by the hosting environment."
 msgstr ""
 
-#: views/admin-page.php:1598
+#: views/admin-page.php:1589
 msgid "Live fixer is protecting the frontend"
 msgstr ""
 
-#: views/admin-page.php:1598
+#: views/admin-page.php:1589
 msgid "Live fixer enabled — verification needs attention"
 msgstr ""
 
-#: views/admin-page.php:1600
+#: views/admin-page.php:1591
 msgid ""
 "The Live Fixer is active and no obvious HTTP resources remain on the "
 "homepage."
 msgstr ""
 
-#: views/admin-page.php:1602
+#: views/admin-page.php:1593
 msgid ""
 "Volixta could not verify the public homepage from the server. The fixer can "
 "still work for visitors; this is often caused by loopback or hosting "
 "restrictions."
 msgstr ""
 
-#: views/admin-page.php:1604
+#: views/admin-page.php:1595
 msgid ""
 "The homepage responded, but the Volixta fixer marker was not detected. A "
 "cache layer or another output-buffer plugin may be serving the page before "
 "Volixta runs."
 msgstr ""
 
-#: views/admin-page.php:1611
+#: views/admin-page.php:1602
 #, php-format
 msgid "%s insecure resource reference still appears in the rendered homepage."
 msgid_plural ""
@@ -3858,698 +4109,694 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: views/admin-page.php:1625
+#: views/admin-page.php:1616
 msgid "Disable Live Fixer"
 msgstr ""
 
-#: views/admin-page.php:1627
+#: views/admin-page.php:1618
 msgid "Verify Frontend Again"
 msgstr ""
 
-#: views/admin-page.php:1638
+#: views/admin-page.php:1629
 msgid "Deep diagnosis"
 msgstr ""
 
-#: views/admin-page.php:1639
+#: views/admin-page.php:1630
 msgid "Deep Mixed Content Scan"
 msgstr ""
 
-#: views/admin-page.php:1640
+#: views/admin-page.php:1631
 msgid ""
 "Scan the site for insecure resources and trace each issue back to its source."
 msgstr ""
 
-#: views/admin-page.php:1647
+#: views/admin-page.php:1638
 msgid "Pages"
 msgstr ""
 
-#: views/admin-page.php:1648
+#: views/admin-page.php:1639
 msgid "Resources"
 msgstr ""
 
-#: views/admin-page.php:1649
+#: views/admin-page.php:1640
 msgid "CSS & JS"
 msgstr ""
 
-#: views/admin-page.php:1650
+#: views/admin-page.php:1641
 msgid "WordPress"
 msgstr ""
 
-#: views/admin-page.php:1651
+#: views/admin-page.php:1642
 msgid "Results"
 msgstr ""
 
-#: views/admin-page.php:1655
+#: views/admin-page.php:1646
 msgid "Run Deep Scan Again"
 msgstr ""
 
-#: views/admin-page.php:1655
+#: views/admin-page.php:1646
 msgid "Start Deep Scan"
 msgstr ""
 
-#: views/admin-page.php:1656
+#: views/admin-page.php:1647
 msgid "Clear Results"
 msgstr ""
 
-#: views/admin-page.php:1667
+#: views/admin-page.php:1658
 msgid "Permanent database cleanup"
 msgstr ""
 
-#: views/admin-page.php:1668
+#: views/admin-page.php:1659
 msgid "Advanced · Changes stored WordPress URLs only after your confirmation."
 msgstr ""
 
-#: views/admin-page.php:1670
+#: views/admin-page.php:1661
 msgid "Caution"
 msgstr ""
 
-#: views/admin-page.php:1677
+#: views/admin-page.php:1668
 msgid "Permanent action"
 msgstr ""
 
-#: views/admin-page.php:1678
+#: views/admin-page.php:1669
 msgid "Create a database backup before cleanup"
 msgstr ""
 
-#: views/admin-page.php:1679
+#: views/admin-page.php:1670
 msgid ""
 "Scanning is read-only. Cleanup permanently changes matching internal HTTP "
 "URLs stored by WordPress."
 msgstr ""
 
-#: views/admin-page.php:1683
+#: views/admin-page.php:1674
 msgid "Database cleanup steps"
 msgstr ""
 
-#: views/admin-page.php:1684
+#: views/admin-page.php:1675
 msgid "Back up"
 msgstr ""
 
-#: views/admin-page.php:1684
+#: views/admin-page.php:1675
 msgid "Create a recent database restore point."
 msgstr ""
 
-#: views/admin-page.php:1685
+#: views/admin-page.php:1676
 msgid "Scan"
 msgstr ""
 
-#: views/admin-page.php:1685
+#: views/admin-page.php:1676
 msgid "Read-only check for internal HTTP URLs."
 msgstr ""
 
-#: views/admin-page.php:1686
+#: views/admin-page.php:1677
 msgid "Review the counts, confirm your backup, then replace."
 msgstr ""
 
-#: views/admin-page.php:1698
+#: views/admin-page.php:1689
 msgid "Ready to scan"
 msgstr ""
 
-#: views/admin-page.php:1700
+#: views/admin-page.php:1691
 msgid "Database clean"
 msgstr ""
 
-#: views/admin-page.php:1703
+#: views/admin-page.php:1694
 #, php-format
 msgid "%d entry needs review"
 msgid_plural "%d entries need review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: views/admin-page.php:1713
+#: views/admin-page.php:1704
 msgid "Run a read-only scan. Nothing is changed."
 msgstr ""
 
-#: views/admin-page.php:1715 volixta-ssl-security-headers.php:1837
+#: views/admin-page.php:1706 volixta-ssl-security-headers.php:1610
 msgid "No relevant internal HTTP URLs were found."
 msgstr ""
 
-#: views/admin-page.php:1716
+#: views/admin-page.php:1707
 msgid "Review the matching database entries below before permanent cleanup."
 msgstr ""
 
-#: views/admin-page.php:1724
+#: views/admin-page.php:1715
 msgid "Posts"
 msgstr ""
 
-#: views/admin-page.php:1725
+#: views/admin-page.php:1716
 msgid "Post Meta"
 msgstr ""
 
-#: views/admin-page.php:1726
+#: views/admin-page.php:1717
 msgid "Options"
 msgstr ""
 
-#: views/admin-page.php:1737
+#: views/admin-page.php:1728
 msgid "Scan Again"
 msgstr ""
 
-#: views/admin-page.php:1737
+#: views/admin-page.php:1728
 msgid "Scan Stored HTTP URLs"
 msgstr ""
 
-#: views/admin-page.php:1745
+#: views/admin-page.php:1736
 msgid "Permanent cleanup"
 msgstr ""
 
-#: views/admin-page.php:1746
+#: views/admin-page.php:1737
 msgid "Only continue after creating a recent database backup."
 msgstr ""
 
-#: views/admin-page.php:1759
+#: views/admin-page.php:1750
 msgid "I have a recent database backup"
 msgstr ""
 
-#: views/admin-page.php:1760
+#: views/admin-page.php:1751
 msgid ""
 "I can restore it if this permanent cleanup changes something unexpectedly."
 msgstr ""
 
-#: views/admin-page.php:1766
+#: views/admin-page.php:1757
 msgid "Permanently Replace Found URLs"
 msgstr ""
 
-#: views/admin-page.php:1775
+#: views/admin-page.php:1766
 msgid "How is this different from the database cleanup?"
 msgstr ""
 
-#: views/admin-page.php:1777
+#: views/admin-page.php:1768
 msgid ""
 "Live Fixer is non-destructive. Database Cleanup permanently changes stored "
 "URLs."
 msgstr ""
 
-#: views/admin-page.php:1787
+#: views/admin-page.php:1778
 msgid "Session protection"
 msgstr ""
 
-#: views/admin-page.php:1789
+#: views/admin-page.php:1780
 msgid ""
 "Protect WordPress authentication cookies and PHP session cookies on HTTPS."
 msgstr ""
 
-#: views/admin-page.php:1795
+#: views/admin-page.php:1786
 msgid "wp-config.php Safety Backup"
 msgstr ""
 
-#: views/admin-page.php:1796
+#: views/admin-page.php:1787
 msgid ""
 "Download your current wp-config.php before applying persistent Secure Cookie "
 "settings."
 msgstr ""
 
-#: views/admin-page.php:1797
+#: views/admin-page.php:1788
 msgid "Downloaded directly to your computer. Nothing is stored on the server."
 msgstr ""
 
-#: views/admin-page.php:1811
+#: views/admin-page.php:1802
 msgid "Secure Cookie Protection"
 msgstr ""
 
-#: views/admin-page.php:1811
+#: views/admin-page.php:1802
 msgid "WordPress auth cookies + PHP session cookies"
 msgstr ""
 
-#: views/admin-page.php:1815
+#: views/admin-page.php:1806
 msgid "WordPress Secure"
 msgstr ""
 
-#: views/admin-page.php:1815
+#: views/admin-page.php:1806
 msgid "Volixta enforced"
 msgstr ""
 
-#: views/admin-page.php:1815 views/admin-page.php:1816
+#: views/admin-page.php:1806 views/admin-page.php:1807
 msgid "Core protected"
 msgstr ""
 
-#: views/admin-page.php:1815
+#: views/admin-page.php:1806
 msgid "Inactive"
 msgstr ""
 
-#: views/admin-page.php:1816
+#: views/admin-page.php:1807
 msgid "WordPress HttpOnly"
 msgstr ""
 
-#: views/admin-page.php:1817
+#: views/admin-page.php:1808
 msgid "PHP Secure / HttpOnly"
 msgstr ""
 
-#: views/admin-page.php:1819 views/admin-page.php:1823
+#: views/admin-page.php:1810 views/admin-page.php:1814
 msgid "Not fully enabled"
 msgstr ""
 
-#: views/admin-page.php:1826
+#: views/admin-page.php:1817
 msgid "PHP SameSite"
 msgstr ""
 
-#: views/admin-page.php:1827 views/admin-page.php:1829
+#: views/admin-page.php:1818 views/admin-page.php:1820
 msgid "Not set"
 msgstr ""
 
-#: views/admin-page.php:1834
+#: views/admin-page.php:1825
 msgid "Persistence"
 msgstr ""
 
-#: views/admin-page.php:1834
+#: views/admin-page.php:1825
 msgid "wp-config.php managed block"
 msgstr ""
 
-#: views/admin-page.php:1834
+#: views/admin-page.php:1825
 msgid "Runtime fallback"
 msgstr ""
 
-#: views/admin-page.php:1837
+#: views/admin-page.php:1828
 msgid "Save Secure Cookies"
 msgstr ""
 
-#: views/admin-page.php:1846
+#: views/admin-page.php:1837
 msgid "Browser hardening"
 msgstr ""
 
-#: views/admin-page.php:1847
+#: views/admin-page.php:1838
 msgid "Security Headers"
 msgstr ""
 
-#: views/admin-page.php:1848
+#: views/admin-page.php:1839
 msgid ""
 "Security Headers are disabled on local development sites. Configure them "
 "after deployment to a public or staging hostname."
 msgstr ""
 
-#: views/admin-page.php:1848
+#: views/admin-page.php:1839
 msgid "Start with Recommended. Use Advanced only for custom policies."
 msgstr ""
 
-#: views/admin-page.php:1856
+#: views/admin-page.php:1847
 msgid "Production-only protection"
 msgstr ""
 
-#: views/admin-page.php:1857
+#: views/admin-page.php:1848
 msgid "Security Headers are unavailable on localhost"
 msgstr ""
 
-#: views/admin-page.php:1858
+#: views/admin-page.php:1849
 msgid ""
 "Volixta does not install or simulate Security Headers in local development "
 "mode. This avoids creating a local configuration that can differ from the "
 "real server, CDN or proxy used after deployment."
 msgstr ""
 
-#: views/admin-page.php:1860
+#: views/admin-page.php:1851
 msgid "Local only"
 msgstr ""
 
-#: views/admin-page.php:1862
+#: views/admin-page.php:1853
 msgid ""
 "Use this section on a staging or production hostname with a valid public "
 "HTTPS certificate. HSTS is also unavailable in local mode."
 msgstr ""
 
-#: views/admin-page.php:1864
+#: views/admin-page.php:1855
 msgid ""
 "Security Headers are still marked active from an earlier configuration. You "
 "can remove that legacy local activation below; new local activation is "
 "blocked."
 msgstr ""
 
-#: views/admin-page.php:1868
+#: views/admin-page.php:1859
 msgid "Remove Volixta’s previously active local Security Headers?"
 msgstr ""
 
-#: views/admin-page.php:1868
+#: views/admin-page.php:1859
 msgid "Remove local Security Headers"
 msgstr ""
 
-#: views/admin-page.php:1878
+#: views/admin-page.php:1869
 msgid "Optional local testing"
 msgstr ""
 
-#: views/admin-page.php:1878
+#: views/admin-page.php:1869
 msgid "Browser protection"
 msgstr ""
 
-#: views/admin-page.php:1879
+#: views/admin-page.php:1870
 msgid "Security headers are not required locally"
 msgstr ""
 
-#: views/admin-page.php:1879
+#: views/admin-page.php:1870
 msgid "Recommended security profile"
 msgstr ""
 
-#: views/admin-page.php:1880
+#: views/admin-page.php:1871
 msgid ""
 "You can still apply them to test how your site behaves with production-style "
 "browser protections."
 msgstr ""
 
-#: views/admin-page.php:1880
+#: views/admin-page.php:1871
 msgid "The recommended protections are currently applied to your server."
 msgstr ""
 
-#: views/admin-page.php:1880
+#: views/admin-page.php:1871
 msgid ""
 "Review the recommended profile below, then apply it to your server in one "
 "click."
 msgstr ""
 
-#: views/admin-page.php:1884
+#: views/admin-page.php:1875
 msgid "Protection active"
 msgstr ""
 
-#: views/admin-page.php:1889
+#: views/admin-page.php:1880
 msgid "Apply for Local Testing"
 msgstr ""
 
-#: views/admin-page.php:1889
+#: views/admin-page.php:1880
 msgid "Apply Recommended Profile"
 msgstr ""
 
-#: views/admin-page.php:1891
+#: views/admin-page.php:1882
 msgid "Optional in this environment"
 msgstr ""
 
-#: views/admin-page.php:1891
+#: views/admin-page.php:1882
 msgid "Writes the selected rules to the server"
 msgstr ""
 
-#: views/admin-page.php:1902
+#: views/admin-page.php:1893
 #, php-format
 msgid ""
 "Managed externally: %s. Volixta leaves these header names unchanged to avoid "
 "overriding policies already supplied by your server, CDN, or another plugin."
 msgstr ""
 
-#: views/admin-page.php:1910
+#: views/admin-page.php:1901
 msgid "Security header status"
 msgstr ""
 
-#: views/admin-page.php:1913
+#: views/admin-page.php:1904
 msgid "Server status"
 msgstr ""
 
-#: views/admin-page.php:1913
+#: views/admin-page.php:1904
 msgid "Applied"
 msgstr ""
 
-#: views/admin-page.php:1913
+#: views/admin-page.php:1904
 msgid "Not required"
 msgstr ""
 
-#: views/admin-page.php:1913
+#: views/admin-page.php:1904
 msgid "Not applied"
 msgstr ""
 
-#: views/admin-page.php:1917
+#: views/admin-page.php:1908
 msgid "Enabled headers"
 msgstr ""
 
-#: views/admin-page.php:1921
+#: views/admin-page.php:1912
 msgid "HTTPS / HSTS"
 msgstr ""
 
-#: views/admin-page.php:1921
+#: views/admin-page.php:1912
 msgid "Not required locally"
 msgstr ""
 
-#: views/admin-page.php:1921
+#: views/admin-page.php:1912
 msgid "HTTPS required"
 msgstr ""
 
-#: views/admin-page.php:1925
+#: views/admin-page.php:1916
 msgid "Security sections"
 msgstr ""
 
-#: views/admin-page.php:1931
+#: views/admin-page.php:1922
 msgid "Headers"
 msgstr ""
 
-#: views/admin-page.php:1932
+#: views/admin-page.php:1923
 msgid "Browser protection headers"
 msgstr ""
 
-#: views/admin-page.php:1938
+#: views/admin-page.php:1929
 #, php-format
 msgid "%1$d of %2$d enabled"
 msgstr ""
 
-#: views/admin-page.php:1950 views/admin-page.php:2122
+#: views/admin-page.php:1941 views/admin-page.php:2113
 msgid "Content Security Policy"
 msgstr ""
 
-#: views/admin-page.php:1951
+#: views/admin-page.php:1942
 msgid "Control trusted content sources"
 msgstr ""
 
-#: views/admin-page.php:1953
+#: views/admin-page.php:1944
 msgid "Configure policies"
 msgstr ""
 
-#: views/admin-page.php:1958
+#: views/admin-page.php:1949
 msgid "Preload readiness & public verification"
 msgstr ""
 
-#: views/admin-page.php:1959
-msgid "Review"
-msgstr ""
-
-#: views/admin-page.php:1966
+#: views/admin-page.php:1957
 msgid "Security headers sections"
 msgstr ""
 
-#: views/admin-page.php:1968
+#: views/admin-page.php:1959
 msgid "Advanced"
 msgstr ""
 
-#: views/admin-page.php:2010
+#: views/admin-page.php:2001
 msgid "Compatibility"
 msgstr ""
 
-#: views/admin-page.php:2011
+#: views/admin-page.php:2002
 msgid "External embeds and integrations"
 msgstr ""
 
-#: views/admin-page.php:2012
+#: views/admin-page.php:2003
 msgid "The recommended profile keeps common external services compatible."
 msgstr ""
 
-#: views/admin-page.php:2014
+#: views/admin-page.php:2005
 msgid "Review advanced values"
 msgstr ""
 
-#: views/admin-page.php:2017
+#: views/admin-page.php:2008
 msgid "Framing"
 msgstr ""
 
-#: views/admin-page.php:2017
+#: views/admin-page.php:2008
 msgid "SAMEORIGIN protects the site from third-party iframe embedding."
 msgstr ""
 
-#: views/admin-page.php:2018
+#: views/admin-page.php:2009
 msgid "External media"
 msgstr ""
 
-#: views/admin-page.php:2018
+#: views/admin-page.php:2009
 msgid ""
 "Cross-origin resource access remains compatible with common media and avatar "
 "providers."
 msgstr ""
 
-#: views/admin-page.php:2019
+#: views/admin-page.php:2010
 msgid "Isolation"
 msgstr ""
 
-#: views/admin-page.php:2019
+#: views/admin-page.php:2010
 msgid ""
 "COOP / COEP use compatibility-friendly defaults unless you intentionally "
 "tighten them."
 msgstr ""
 
-#: views/admin-page.php:2028
+#: views/admin-page.php:2019
 msgid "Removal"
 msgstr ""
 
-#: views/admin-page.php:2029
+#: views/admin-page.php:2020
 msgid "Remove applied headers"
 msgstr ""
 
-#: views/admin-page.php:2030
+#: views/admin-page.php:2021
 msgid ""
 "Stops Volixta’s active server header rules. Your saved header values are "
 "kept."
 msgstr ""
 
-#: views/admin-page.php:2036
+#: views/admin-page.php:2027
 msgid "Remove Volixta’s currently applied security headers from the server?"
 msgstr ""
 
-#: views/admin-page.php:2038
+#: views/admin-page.php:2029
 msgid "Remove headers"
 msgstr ""
 
-#: views/admin-page.php:2049
+#: views/admin-page.php:2040
 msgid "Advanced controls"
 msgstr ""
 
-#: views/admin-page.php:2050
+#: views/admin-page.php:2041
 msgid "Individual header policies"
 msgstr ""
 
-#: views/admin-page.php:2051
+#: views/admin-page.php:2042
 msgid "Edit individual values, then apply the saved configuration."
 msgstr ""
 
-#: views/admin-page.php:2054
+#: views/admin-page.php:2045
 msgid ""
 "<strong>Advanced:</strong> Incorrect values can block embeds, assets, APIs "
 "or browser features. Keep the recommended defaults unless you know why a "
 "policy must change."
 msgstr ""
 
-#: views/admin-page.php:2079 views/admin-page.php:2151
+#: views/admin-page.php:2070 views/admin-page.php:2142
 #, php-format
 msgid "Value for %s"
 msgstr ""
 
-#: views/admin-page.php:2089
+#: views/admin-page.php:2080
 msgid "Save header configuration"
 msgstr ""
 
-#: views/admin-page.php:2090 views/admin-page.php:2162
+#: views/admin-page.php:2081 views/admin-page.php:2153
 msgid "No unsaved changes"
 msgstr ""
 
-#: views/admin-page.php:2091
+#: views/admin-page.php:2082
 msgid ""
 "Protection is active, so saved values are synchronized with the managed "
 "server block immediately."
 msgstr ""
 
-#: views/admin-page.php:2099
+#: views/admin-page.php:2090
 msgid "Re-apply saved headers"
 msgstr ""
 
-#: views/admin-page.php:2106
+#: views/admin-page.php:2097
 msgid "Recovery"
 msgstr ""
 
-#: views/admin-page.php:2106
+#: views/admin-page.php:2097
 msgid "Restore recommended defaults"
 msgstr ""
 
-#: views/admin-page.php:2106
+#: views/admin-page.php:2097
 msgid ""
 "Reset all stored header values to Volixta’s recommended profile. If Volixta "
 "protection is active, the managed server block is synchronized immediately."
 msgstr ""
 
-#: views/admin-page.php:2110
+#: views/admin-page.php:2101
 msgid "Reset all custom headers to the recommended defaults?"
 msgstr ""
 
-#: views/admin-page.php:2110
+#: views/admin-page.php:2101
 msgid "Reset to defaults"
 msgstr ""
 
-#: views/admin-page.php:2121
+#: views/admin-page.php:2112
 msgid "Content protection"
 msgstr ""
 
-#: views/admin-page.php:2123
+#: views/admin-page.php:2114
 msgid ""
 "Configure CSP enforcement and test stricter policies in Report-Only mode "
 "before they affect visitors."
 msgstr ""
 
-#: views/admin-page.php:2161
+#: views/admin-page.php:2152
 msgid "Save CSP configuration"
 msgstr ""
 
-#: views/admin-page.php:2163
+#: views/admin-page.php:2154
 msgid "Re-apply the headers after changing enforced CSP values."
 msgstr ""
 
-#: views/admin-page.php:2180
+#: views/admin-page.php:2171
 msgid "HSTS preload assistant"
 msgstr ""
 
-#: views/admin-page.php:2181
+#: views/admin-page.php:2172
 msgid "Public response is preload-ready"
 msgstr ""
 
-#: views/admin-page.php:2181
+#: views/admin-page.php:2172
 msgid "Preload requirements"
 msgstr ""
 
-#: views/admin-page.php:2182
+#: views/admin-page.php:2173
 msgid ""
 "Verify the HSTS policy that visitors actually receive before considering the "
 "domain ready for browser preload submission."
 msgstr ""
 
-#: views/admin-page.php:2184
+#: views/admin-page.php:2175
 msgid "Preload-ready"
 msgstr ""
 
-#: views/admin-page.php:2184
+#: views/admin-page.php:2175
 msgid "Review requirements"
 msgstr ""
 
-#: views/admin-page.php:2188
+#: views/admin-page.php:2179
 msgid "Valid HTTPS certificate"
 msgstr ""
 
-#: views/admin-page.php:2189
+#: views/admin-page.php:2180
 msgid "HTTP redirects to HTTPS"
 msgstr ""
 
-#: views/admin-page.php:2190
+#: views/admin-page.php:2181
 msgid "Public HSTS header verified"
 msgstr ""
 
-#: views/admin-page.php:2191
+#: views/admin-page.php:2182
 msgid "Public HSTS max-age is at least one year"
 msgstr ""
 
-#: views/admin-page.php:2192
+#: views/admin-page.php:2183
 msgid "Public includeSubDomains is enabled"
 msgstr ""
 
-#: views/admin-page.php:2193
+#: views/admin-page.php:2184
 msgid "Public preload directive is enabled"
 msgstr ""
 
-#: views/admin-page.php:2200
+#: views/admin-page.php:2191
 msgid ""
 "Use a one-year HSTS policy with includeSubDomains and preload? Only continue "
 "if every current and future subdomain can use HTTPS. This does not submit "
 "the domain to the browser preload list."
 msgstr ""
 
-#: views/admin-page.php:2200
+#: views/admin-page.php:2191
 msgid "Use one-year HSTS profile"
 msgstr ""
 
-#: views/admin-page.php:2203
+#: views/admin-page.php:2194
 msgid ""
 "Volixta verified the required HSTS directives on the public HTTPS response. "
 "This does not submit the domain to the browser preload list."
 msgstr ""
 
-#: views/admin-page.php:2204
+#: views/admin-page.php:2195
 msgid ""
 "The local HSTS configuration is ready, but preload readiness is confirmed "
 "only when the same policy is observed on the public HTTPS response. Reopen "
 "this HSTS section after server/CDN caches update."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:486
+#: volixta-ssl-security-headers.php:488
 msgid ""
 "This backup is inside the public web root and this server does not enforce ."
 "htaccess protection. Keep the downloaded copy somewhere private, then use "
 "Delete Server Copy."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:488
+#: volixta-ssl-security-headers.php:490
 msgid ""
 "This backup is inside the public web root. Volixta added Apache access "
 "protection, but after downloading the recovery copy, use Delete Server Copy "
@@ -4557,355 +4804,103 @@ msgid ""
 msgstr ""
 
 #. Plugin Name of the plugin/theme
-#: volixta-ssl-security-headers.php:1405
+#: volixta-ssl-security-headers.php:1407
 msgid "Volixta SSL & Security Headers"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1419 volixta-ssl-security-headers.php:1420
-msgid "Volixta Analytics Lite"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1455 volixta-ssl-security-headers.php:1651
-msgid "View on WordPress.org"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1457
-msgid "Available on WordPress.org"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1462
-msgid "Open Analytics"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1464
-msgid "Active on this site"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1467
-msgid "Installed, not active"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1472
-msgid "Open Network Plugins"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1479
-msgid "Activate Analytics Lite"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1483
-msgid "Open Plugins"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1498
-msgid "Install Analytics Lite"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1536
-msgid "Understand your visitors without leaving WordPress."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1537
-msgid ""
-"A focused, self-hosted analytics dashboard for real-time activity, traffic "
-"performance, acquisition and audience insights — with your analytics records "
-"kept inside your own WordPress installation."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1544
-msgid "Plugin details"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1550
-msgid "No external analytics account required"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1551
-msgid "Guided setup included"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1570
-msgid "ANALYTICS THAT STAY IN WORDPRESS"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1571
-msgid "See what is happening, then understand why."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1573
-msgid ""
-"From the visitor who is on your site right now to the campaigns and pages "
-"that drive traffic over time, the important reports live in one clear "
-"dashboard."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1579
-msgid "Real-time activity"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1579
-msgid ""
-"See active visitors, recent page views, current pages and live activity with "
-"automatic refresh."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1583
-msgid "Performance reports"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1583
-msgid ""
-"Follow visitors, page views, sessions, average visit duration, top pages, "
-"entry pages, exit pages and navigation journeys."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1587
-msgid "Acquisition & campaigns"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1587
-msgid ""
-"Understand traffic channels, referring domains and UTM campaigns without "
-"switching to another platform."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1591
-msgid "Audience & technology"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1591
-msgid ""
-"Explore countries, languages, device types and browsers to understand how "
-"people reach and use your site."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1595
-msgid "Privacy-conscious measurement"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1595
-msgid ""
-"Pseudonymous measurement, no stored raw visitor IP addresses, no analytics "
-"cookies for visitor/session identifiers, and Do Not Track support."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1599
-msgid "Daily & monthly summaries"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1599
-msgid ""
-"Optional aggregate email reports keep key traffic, pages, sources and device "
-"insights within easy reach."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1607
-msgid "PRIVACY-CONSCIOUS BY DESIGN"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1608
-msgid "Your analytics records remain on your WordPress site."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1609
-msgid ""
-"Volixta Analytics Lite works independently and does not require a Google "
-"Analytics account or another hosted analytics account."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1611
-msgid "Raw visitor IP addresses are not persisted in the analytics table."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1612
-msgid "Raw User-Agent strings are not persisted in the analytics table."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1613
-msgid "Query strings are removed from stored page URLs."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1614
-msgid "Administrators are excluded from tracking by default."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1615
-msgid ""
-"Optional DB-IP country detection runs locally on your server after explicit "
-"installation."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1620
-msgid "Self-hosted analytics"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1621
-msgid ""
-"Analytics records are stored in your WordPress installation and are not sent "
-"to Volixta as a hosted analytics service."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1622
-msgid ""
-"You remain responsible for the privacy and consent requirements that apply "
-"to your site and jurisdiction."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1630
-msgid "EASY TO START"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1631
-msgid "From install to useful data in a guided flow."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1633
-msgid ""
-"The built-in setup wizard walks through tracking, data, country detection "
-"and optional notifications without making a new user hunt through settings."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1637
-msgid "Install & activate"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1637
-msgid ""
-"Install the free plugin directly from the official WordPress.org plugin "
-"directory."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1638
-msgid "Complete the wizard"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1638
-msgid ""
-"Choose the tracking and privacy options that fit your site, with clear "
-"explanations at each step."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1639
-msgid "Open your dashboard"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1639
-msgid ""
-"Watch live activity and explore performance, acquisition, audience and "
-"technology reports from WordPress."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1646
-msgid "Add clear, self-hosted analytics to WordPress."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1647
-msgid ""
-"Free on WordPress.org. Works independently and can also be used alongside "
-"other analytics tools."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1656
-msgid "Volixta · HELLO SITE LLC"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1657
-msgid "WordPress software"
-msgstr ""
-
-#: volixta-ssl-security-headers.php:1676
+#: volixta-ssl-security-headers.php:1449
 msgid ""
 "For security reasons, .htaccess backups can only be downloaded over HTTPS."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1684
+#: volixta-ssl-security-headers.php:1457
 msgid "No valid .htaccess safety backup is currently available."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1689
+#: volixta-ssl-security-headers.php:1462
 msgid "The .htaccess safety backup is no longer readable."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1705
+#: volixta-ssl-security-headers.php:1478
 msgid "The .htaccess safety backup could not be read."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1715
+#: volixta-ssl-security-headers.php:1488
 msgid "You are not allowed to create this backup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1725
+#: volixta-ssl-security-headers.php:1498
 msgid "Safety backup created. Download starting automatically…"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1738
+#: volixta-ssl-security-headers.php:1511
 msgid "You are not allowed to download this backup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1747
+#: volixta-ssl-security-headers.php:1520
 msgid "You are not allowed to delete this backup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1751 volixta-ssl-security-headers.php:2124
+#: volixta-ssl-security-headers.php:1524 volixta-ssl-security-headers.php:1897
 msgid "Volixta could not safely delete the server-side .htaccess backup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1753 volixta-ssl-security-headers.php:2123
+#: volixta-ssl-security-headers.php:1526 volixta-ssl-security-headers.php:1896
 msgid "Server-side .htaccess safety backup deleted."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1762
+#: volixta-ssl-security-headers.php:1535
 msgid "You are not allowed to check the rendered frontend."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1768
+#: volixta-ssl-security-headers.php:1541
 msgid "The frontend mixed-content checker is unavailable."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1823
+#: volixta-ssl-security-headers.php:1596
 msgid "You are not allowed to run this database scan."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1834
+#: volixta-ssl-security-headers.php:1607
 #, php-format
 msgid "%d database entry contains an old internal HTTP URL."
 msgid_plural "%d database entries contain old internal HTTP URLs."
 msgstr[0] ""
 msgstr[1] ""
 
-#: volixta-ssl-security-headers.php:1850
+#: volixta-ssl-security-headers.php:1623
 msgid "You are not allowed to modify stored WordPress URLs."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1856
+#: volixta-ssl-security-headers.php:1629
 msgid ""
 "Create a recent database backup and confirm the checkbox before permanent "
 "cleanup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1860
+#: volixta-ssl-security-headers.php:1633
 msgid ""
 "Permanent cleanup requires a valid public SSL certificate and is not "
 "available in local mode."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1871
+#: volixta-ssl-security-headers.php:1644
 msgid ""
 "The database scan is no longer current. Run Scan Again before making "
 "permanent changes."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1878
+#: volixta-ssl-security-headers.php:1651
 msgid "The saved scan does not match this cleanup request. Run Scan Again."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1895 volixta-ssl-security-headers.php:2619
+#: volixta-ssl-security-headers.php:1668 volixta-ssl-security-headers.php:2392
 msgid ""
 "The matching database entries changed since your last scan. Volixta "
 "refreshed the results and made no changes. Review them before cleaning."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1914
+#: volixta-ssl-security-headers.php:1687
 #, php-format
 msgid ""
 "Cleanup complete. %d database entry was updated and verification found no "
@@ -4916,55 +4911,55 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: volixta-ssl-security-headers.php:1919
+#: volixta-ssl-security-headers.php:1692
 #, php-format
 msgid ""
 "Cleanup updated %1$d database entries. %2$d matching entries still require "
 "review."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1935
+#: volixta-ssl-security-headers.php:1708
 msgid "No pending DNS challenge was found."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1973
+#: volixta-ssl-security-headers.php:1746
 msgid ""
 "This operation changes server-wide SSL or security configuration and "
 "requires Network Administrator permission on WordPress Multisite."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1980
+#: volixta-ssl-security-headers.php:1753
 msgid "Alert preferences saved."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1995
+#: volixta-ssl-security-headers.php:1768
 msgid ""
 "Test email handed to WordPress successfully. Check the saved notification "
 "inbox and your mail delivery configuration."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:1996
+#: volixta-ssl-security-headers.php:1769
 msgid ""
 "WordPress could not hand off the test email. Review your site mail/SMTP "
 "configuration and try again."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2008
+#: volixta-ssl-security-headers.php:1781
 msgid "HSTS is disabled for local development environments."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2010
+#: volixta-ssl-security-headers.php:1783
 msgid ""
 "HSTS preload mode requires a valid certificate and WordPress HTTPS first."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2027
+#: volixta-ssl-security-headers.php:1800
 msgid ""
 "The HSTS profile was not changed because the managed server header block "
 "could not be updated safely."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2033
+#: volixta-ssl-security-headers.php:1806
 msgid ""
 "The one-year HSTS profile was applied to Volixta’s active protection. Open "
 "Security Headers → HSTS after server/CDN caches update to verify the public "
@@ -4972,7 +4967,7 @@ msgid ""
 "does not submit your domain to the browser preload list."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2034
+#: volixta-ssl-security-headers.php:1807
 msgid ""
 "The one-year HSTS profile was saved. Apply Security Headers, then open "
 "Security Headers → HSTS after server/CDN caches update to verify the public "
@@ -4980,53 +4975,53 @@ msgid ""
 "does not submit your domain to the browser preload list."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2047
+#: volixta-ssl-security-headers.php:1820
 msgid ""
 "DNS-01 validation completed. The certificate was issued, installed, and "
 "verified."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2048
+#: volixta-ssl-security-headers.php:1821
 msgid ""
 "DNS-01 validation completed and the certificate was issued successfully."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2066
+#: volixta-ssl-security-headers.php:1839
 msgid "Pending DNS-01 certificate request cleared."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2079
+#: volixta-ssl-security-headers.php:1852
 msgid "Local HTTPS preferences are available only for local development sites."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2084
+#: volixta-ssl-security-headers.php:1857
 msgid "Local HTTPS was intentionally skipped for this development environment."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2087
+#: volixta-ssl-security-headers.php:1860
 msgid "Local HTTPS is available again in the guided setup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2101
+#: volixta-ssl-security-headers.php:1874
 #, php-format
 msgid ""
 "Safety backup created successfully%s. You can download it from Setup before "
 "making server changes."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2132
+#: volixta-ssl-security-headers.php:1905
 msgid "The wp-config.php download helper is unavailable."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2142
+#: volixta-ssl-security-headers.php:1915
 msgid "Certificate settings saved."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2162
+#: volixta-ssl-security-headers.php:1935
 msgid "Control-panel credentials saved securely."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2190
+#: volixta-ssl-security-headers.php:1963
 #, php-format
 msgid ""
 "DNS-01 challenge created. Publish the %d TXT record shown in Let’s Encrypt, "
@@ -5037,312 +5032,308 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: volixta-ssl-security-headers.php:2193
+#: volixta-ssl-security-headers.php:1966
 msgid "Open DNS challenge"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2207
+#: volixta-ssl-security-headers.php:1980
 msgid ""
 "Let’s Encrypt certificate issued, installed automatically, and verified "
 "successfully."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2209
+#: volixta-ssl-security-headers.php:1982
 msgid "View Certificate Status"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2217
+#: volixta-ssl-security-headers.php:1990
 msgid ""
 "Certificate issued and uploaded automatically to Plesk. Plesk has not yet "
 "been confirmed as serving this certificate on port 443."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2219 volixta-ssl-security-headers.php:2229
+#: volixta-ssl-security-headers.php:1992 volixta-ssl-security-headers.php:2002
 msgid "Check Certificate Status"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2227
+#: volixta-ssl-security-headers.php:2000
 msgid ""
 "Certificate issued and sent to the hosting panel. Volixta has not yet "
 "confirmed that the new certificate is being served on port 443."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2235
+#: volixta-ssl-security-headers.php:2008
 msgid ""
 "Let’s Encrypt staging certificate issued successfully for testing. It was "
 "not installed on the live site."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2239
+#: volixta-ssl-security-headers.php:2012
 msgid ""
 "Let’s Encrypt certificate issued successfully. Install it manually from "
 "Files & Paths."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2252
+#: volixta-ssl-security-headers.php:2025
 msgid ""
 "Certificate issued, but the automatic installation result could not be "
 "confirmed. Review the certificate status before continuing."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2254
+#: volixta-ssl-security-headers.php:2027
 msgid "Review Certificate Status"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2269
+#: volixta-ssl-security-headers.php:2042
 msgid ""
 "Certificate issued successfully, but automatic hosting installation failed. "
 "Your certificate files are safe and can be installed manually."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2273
+#: volixta-ssl-security-headers.php:2046
 #, php-format
 msgid "Installation error: %s"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2316
+#: volixta-ssl-security-headers.php:2089
 msgid ""
 "Certificate uploaded to the Plesk repository. Check/assign it in Plesk if "
 "the public TLS probe does not switch to the new certificate."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2318
+#: volixta-ssl-security-headers.php:2091
 msgid ""
 "The hosting panel accepted the existing certificate, but Volixta has not yet "
 "confirmed that the same certificate is being served on port 443."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2320
+#: volixta-ssl-security-headers.php:2093
 msgid ""
 "Existing Let’s Encrypt certificate installed and verified on port 443 "
 "successfully."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2370
+#: volixta-ssl-security-headers.php:2143
 msgid "The SSL storage ZIP could not be read."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2403
+#: volixta-ssl-security-headers.php:2176
 msgid ""
 "SSL certificate storage and Volixta-managed certificate files were deleted "
 "successfully."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2405
+#: volixta-ssl-security-headers.php:2178
 msgid ""
 "No Volixta SSL storage folder was present. Certificate metadata was cleared."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2422 volixta-ssl-security-headers.php:2451
-#: volixta-ssl-security-headers.php:2492
+#: volixta-ssl-security-headers.php:2195 volixta-ssl-security-headers.php:2224
+#: volixta-ssl-security-headers.php:2265
 msgid ""
 "Security Header configuration is disabled for local development environments."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2436
+#: volixta-ssl-security-headers.php:2209
 msgid ""
 "Header settings were not changed because the managed server block could not "
 "be updated safely."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2476
+#: volixta-ssl-security-headers.php:2249
 msgid ""
 "CSP settings were not changed because the managed server block could not be "
 "updated safely."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2506
+#: volixta-ssl-security-headers.php:2279
 msgid ""
 "Header defaults were not restored because the managed server block could not "
 "be updated safely."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2534
+#: volixta-ssl-security-headers.php:2307
 msgid ""
 "Live Fixer was not enabled because Volixta did not detect mixed content on "
 "the rendered homepage."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2535
+#: volixta-ssl-security-headers.php:2308
 msgid ""
 "Live Fixer was not enabled because Volixta could not confirm mixed content "
 "on an HTTPS frontend."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2550
+#: volixta-ssl-security-headers.php:2323
 msgid ""
 "Live Mixed Content Fixer enabled. Volixta now repairs detected insecure "
 "resource URLs in rendered pages without changing the database."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2551
+#: volixta-ssl-security-headers.php:2324
 msgid "Live Mixed Content Fixer disabled. Your database has not been changed."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2567
+#: volixta-ssl-security-headers.php:2340
 #, php-format
 msgid ""
 "Scan complete. Relevant database entries found — Posts: %1$s, Post Meta: "
 "%2$s, Options: %3$s. Total: %4$s."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2583
+#: volixta-ssl-security-headers.php:2356
 msgid ""
 "Database cleanup blocked. Create a recent database backup and confirm that "
 "you have a restore point before running a permanent cleanup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2589 volixta-ssl-security-headers.php:2918
+#: volixta-ssl-security-headers.php:2362 volixta-ssl-security-headers.php:2691
 msgid ""
 "Fix denied: requires a valid public SSL and is not allowed in local mode."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2606
+#: volixta-ssl-security-headers.php:2379
 msgid ""
 "The reviewed database scan is no longer current. Run Scan Again before "
 "permanent cleanup."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2633
+#: volixta-ssl-security-headers.php:2406
 #, php-format
 msgid ""
 "Mixed content cleanup complete. %1$s database entries were updated and a "
 "verification scan found no remaining internal HTTP URLs."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2639
+#: volixta-ssl-security-headers.php:2412
 #, php-format
 msgid ""
 "Cleanup updated %1$s database entries, but %2$s matching entries still "
 "remain. Review the scan before running the fixer again."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2669
+#: volixta-ssl-security-headers.php:2442
 msgid ""
 "WordPress HTTPS was not activated because the configured Home or Site URL "
 "does not contain a valid hostname."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2683
+#: volixta-ssl-security-headers.php:2456
 #, php-format
 msgid ""
 "WordPress HTTPS was not activated because %1$s:%2$d does not currently "
 "present a valid trusted certificate. %3$s"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2710
+#: volixta-ssl-security-headers.php:2483
 msgid ""
 "WordPress still reports an HTTP Home or Site URL. Check WP_HOME/WP_SITEURL "
 "constants or URL filters before enabling the redirect."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2722
+#: volixta-ssl-security-headers.php:2495
 msgid "Multisite: only the main site can modify .htaccess."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2728 volixta-ssl-security-headers.php:2882
+#: volixta-ssl-security-headers.php:2501 volixta-ssl-security-headers.php:2655
 msgid "❌ Redirect is not available in local mode."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2733 volixta-ssl-security-headers.php:2883
+#: volixta-ssl-security-headers.php:2506 volixta-ssl-security-headers.php:2656
 msgid "❌ Redirect denied: no valid public SSL detected."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2745 volixta-ssl-security-headers.php:2880
+#: volixta-ssl-security-headers.php:2518 volixta-ssl-security-headers.php:2653
 msgid "✅ HTTPS 301 redirect enabled via .htaccess (backup created)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2750 volixta-ssl-security-headers.php:2881
+#: volixta-ssl-security-headers.php:2523 volixta-ssl-security-headers.php:2654
 msgid "✅ HTTPS redirect enabled via PHP fallback."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2761 volixta-ssl-security-headers.php:2884
+#: volixta-ssl-security-headers.php:2534 volixta-ssl-security-headers.php:2657
 msgid "✅ HTTPS redirect disabled."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2764 volixta-ssl-security-headers.php:2885
+#: volixta-ssl-security-headers.php:2537 volixta-ssl-security-headers.php:2658
 msgid "❌ Failed disabling redirect (permissions?)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2774
+#: volixta-ssl-security-headers.php:2547
 msgid ""
 "Security Headers cannot be applied in local development mode. Apply them on "
 "a public or staging site instead."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2779 volixta-ssl-security-headers.php:2889
+#: volixta-ssl-security-headers.php:2552 volixta-ssl-security-headers.php:2662
 msgid "❌ Denied: no valid public SSL."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2795
+#: volixta-ssl-security-headers.php:2568
 msgid "✅ Security Headers applied through .htaccess (backup created)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2798 volixta-ssl-security-headers.php:2887
+#: volixta-ssl-security-headers.php:2571 volixta-ssl-security-headers.php:2660
 msgid "❌ Failed writing headers (permissions?)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2803
+#: volixta-ssl-security-headers.php:2576
 msgid ""
 "✅ Security Headers enabled for WordPress responses through the PHP runtime."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2816 volixta-ssl-security-headers.php:2890
+#: volixta-ssl-security-headers.php:2589 volixta-ssl-security-headers.php:2663
 msgid "✅ Security Headers removed."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2819 volixta-ssl-security-headers.php:2891
+#: volixta-ssl-security-headers.php:2592 volixta-ssl-security-headers.php:2664
 msgid "❌ Failed removing headers (permissions?)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2832
-msgid "You are not allowed to access this page."
-msgstr ""
-
-#: volixta-ssl-security-headers.php:2878
+#: volixta-ssl-security-headers.php:2651
 msgid "✅ WordPress URLs switched to HTTPS."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2879
+#: volixta-ssl-security-headers.php:2652
 msgid "❌ Could not activate SSL: no valid certificate (or not allowed here)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2886
+#: volixta-ssl-security-headers.php:2659
 msgid "✅ Security Headers applied (backup created)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2888
+#: volixta-ssl-security-headers.php:2661
 msgid "❌ Not allowed in local mode."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2892
+#: volixta-ssl-security-headers.php:2665
 msgid "✅ Custom headers saved (not yet applied)."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2893
+#: volixta-ssl-security-headers.php:2666
 msgid ""
 "All headers were reset to their safe default values. Click Apply Security "
 "Headers to make the defaults active on the server."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2900
+#: volixta-ssl-security-headers.php:2673
 #, php-format
 msgid ""
 "Scan complete. Posts: %1$s, Post Meta: %2$s, Options: %3$s. Total: %4$s."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2911
+#: volixta-ssl-security-headers.php:2684
 #, php-format
 msgid ""
 "Mixed content fixed. Updated — Posts: %1$s, Post Meta: %2$s, Options: %3$s. "
 "Total: %4$s."
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2949
+#: volixta-ssl-security-headers.php:2722
 msgid "Volixta Security Headers"
 msgstr ""
 
-#: volixta-ssl-security-headers.php:2949
+#: volixta-ssl-security-headers.php:2722
 msgid "Missing view file."
 msgstr ""
 

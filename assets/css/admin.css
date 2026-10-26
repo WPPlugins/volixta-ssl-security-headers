@@ -2614,16 +2614,6 @@
 
 
 /* 1.5.0 */
-.volissam-header-analytics-promo{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:5px 10px 5px 7px;border:1px solid #dedff7;border-radius:11px;background:linear-gradient(135deg,#fbfbff 0%,#f1f1ff 100%);box-shadow:0 4px 13px rgba(70,72,160,.07);color:#4547ad;text-decoration:none!important;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
-.volissam-header-analytics-promo:hover,.volissam-header-analytics-promo:focus{border-color:#c9caf3;background:linear-gradient(135deg,#fff 0%,#ececff 100%);box-shadow:0 7px 18px rgba(70,72,160,.12);color:#3f41a8;transform:translateY(-1px);outline:0}
-.volissam-header-analytics-promo-icon{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:8px;background:#6263d8;color:#fff;box-shadow:0 4px 10px rgba(98,99,216,.22)}
-.volissam-header-analytics-promo-icon svg{width:16px;height:16px;fill:currentColor}
-.volissam-header-analytics-promo-copy{display:flex;min-width:0;flex-direction:column;line-height:1.15}
-.volissam-header-analytics-promo-copy strong{font-size:11px;font-weight:800;letter-spacing:-.01em;color:#3e429c}
-.volissam-header-analytics-promo-copy small{margin-top:2px;max-width:180px;overflow:hidden;color:#777e9b;font-size:9.5px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
-.volissam-header-analytics-promo-arrow{display:grid;place-items:center;width:20px;height:20px;margin-left:1px;border-radius:50%;background:rgba(98,99,216,.09);color:#6263d8;font-size:12px;font-weight:800;transition:transform .16s ease}
-.volissam-header-analytics-promo:hover .volissam-header-analytics-promo-arrow{transform:translateX(2px)}
-@media(max-width:782px){.volissam-header-analytics-promo{width:100%;box-sizing:border-box;justify-content:flex-start}.volissam-header-analytics-promo-copy{flex:1}.volissam-header-analytics-promo-copy small{max-width:none}.volissam-header-analytics-promo-arrow{margin-left:auto}}
 
 /* 1.5.2 — compact mobile Overview controls. */
 @media(max-width:782px){
@@ -2651,7 +2641,6 @@
   .volissam-header-status .volissam-pill i{
     flex:0 0 8px;
   }
-  .volissam-header-status .volissam-header-analytics-promo,
   .volissam-header-status .volissam-header-setup-button{
     grid-column:1 / -1;
     width:100%;
@@ -2755,3 +2744,40 @@
 .volissam-wrap .volissam-button-safety.button-primary:focus-visible {
   outline-color:#d5962b!important;
 }
+
+/* Volixta Ecosystem — shared navigation, discovery cards and responsive layout. */
+.volissam-main-navigation{display:flex;align-items:stretch;gap:12px;margin-bottom:18px;min-width:0}
+.volissam-main-navigation .volissam-tabs{flex:1 1 auto;min-width:0;margin-bottom:0}
+.volissam-ecosystem-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:0 16px;border:1px solid #dcdff0;border-radius:12px;background:#fff;color:#5154a4!important;font-size:12px;font-weight:750;text-decoration:none!important;white-space:nowrap;box-shadow:0 3px 14px rgba(35,43,67,.035)}
+.volissam-ecosystem-nav-link:hover,.volissam-ecosystem-nav-link:focus-visible{background:#f0f0ff;border-color:#b8bbeb;color:#4042a0!important;outline:2px solid transparent}
+.volissam-ecosystem-nav-link:focus-visible{outline:2px solid #6263d8;outline-offset:2px}
+.volissam-ecosystem-nav-link .dashicons{width:17px;height:17px;font-size:17px;line-height:17px}
+.volissam-ecosystem-page .volissam-shell{max-width:1340px}
+.volissam-ecosystem-header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}
+.volissam-ecosystem-header h1{font-size:29px!important;font-weight:750!important;color:#272d38!important;line-height:1.2!important;margin:5px 0 8px!important;padding:0!important}
+.volissam-ecosystem-header p{margin:0;color:#687384;font-size:14px;line-height:1.6}
+.volissam-ecosystem-header>.button{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.volissam-ecosystem-header>.button .dashicons{font-size:17px;line-height:17px;width:17px;height:17px}
+.volissam-ecosystem-intro{margin-bottom:18px;padding:18px 20px;border:1px solid #e1e6ef;border-radius:14px;background:#fff}
+.volissam-ecosystem-intro strong{font-size:16px;color:#303947}
+.volissam-ecosystem-intro p{margin:5px 0 0;font-size:13px;color:#6d7887}
+.volissam-ecosystem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.volissam-ecosystem-card{display:flex;flex-direction:column;min-width:0;min-height:220px;padding:22px;border:1px solid #e0e5ed;border-radius:16px;background:#fff;box-shadow:0 4px 20px rgba(26,40,60,.035)}
+.volissam-ecosystem-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.volissam-ecosystem-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#eeefff;color:#5b5dc9}
+.volissam-ecosystem-icon .dashicons{width:24px;height:24px;font-size:24px;line-height:24px}
+.volissam-ecosystem-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#f1f3f7;color:#657182;font-size:11px;font-weight:750;white-space:nowrap}
+.volissam-ecosystem-status>span{width:7px;height:7px;border-radius:50%;background:#93a0b0}
+.volissam-ecosystem-status.is-active{background:#e8f6ec;color:#247949}
+.volissam-ecosystem-status.is-active>span{background:#2cab62}
+.volissam-ecosystem-status.is-installed{background:#fff5de;color:#94661e}
+.volissam-ecosystem-status.is-installed>span{background:#d49c36}
+.volissam-ecosystem-card h2{margin:17px 0 8px!important;font-size:18px!important;color:#2c3443!important;line-height:1.25!important;font-weight:750!important}
+.volissam-ecosystem-card p{flex:1;margin:0 0 20px;color:#697687;font-size:13px;line-height:1.6}
+.volissam-ecosystem-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.volissam-ecosystem-actions .button{display:inline-flex;align-items:center;justify-content:center;margin:0;white-space:nowrap}
+.volissam-ecosystem-details{font-size:12px;color:#5558bd!important;font-weight:650;text-decoration:none!important}
+.volissam-ecosystem-details:hover{text-decoration:underline!important}
+.volissam-ecosystem-footnote{color:#717d8c;font-size:12px;line-height:1.6;margin-top:20px}
+@media(max-width:1100px){.volissam-ecosystem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:782px){.volissam-main-navigation{flex-direction:column;gap:8px}.volissam-main-navigation .volissam-tabs{flex:none;width:100%}.volissam-ecosystem-nav-link{min-height:41px}.volissam-ecosystem-header{align-items:flex-start;flex-direction:column}.volissam-ecosystem-grid{grid-template-columns:1fr}.volissam-ecosystem-card{min-height:0}}

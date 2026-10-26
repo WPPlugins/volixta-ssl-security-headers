@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Volixta SSL & Security Headers
  * Description: Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), secure cookies, and fix mixed content — simple & safe.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Author: HELLO SITE LLC
  * Author URI: https://www.agence-hello-site.com/
  * Text Domain: volixta-ssl-security-headers
@@ -16,7 +16,7 @@
 
 if (! defined('ABSPATH')) exit;
 
-define('VOLISSAM_VERSION', '1.5.0');
+define('VOLISSAM_VERSION', '1.6.0');
 define('VOLISSAM_FILE', __FILE__);
 define('VOLISSAM_PATH', plugin_dir_path(__FILE__));
 define('VOLISSAM_URL', plugin_dir_url(__FILE__));
@@ -41,6 +41,8 @@ require_once plugin_dir_path(__FILE__) . 'includes/acme.php';
 require_once plugin_dir_path(__FILE__) . 'includes/hosting-integrations.php';
 require_once plugin_dir_path(__FILE__) . 'includes/security-center.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-volissam-setup-wizard.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-volissam-ecosystem.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-volissam-security-dashboard-widget.php';
 
 
 // Mixed Content Fixer is needed on both admin (scanner/cleanup) and frontend (live output fixer).
@@ -1312,7 +1314,7 @@ function volissam_is_plugin_admin_page(): bool
 
     return in_array($page, [
         'volixta-ssl-security-headers',
-        'volixta-ssl-security-headers-analytics-lite',
+        'volixta-ssl-security-headers-ecosystem',
     ], true);
 }
 
@@ -1413,255 +1415,26 @@ add_action('admin_menu', function () {
 
     Volissam_Setup_Wizard::register_page();
 
-    // Submenu: Volixta Analytics Lite
+    // A single ecosystem page replaces the standalone Analytics Lite promotion.
     add_submenu_page(
         'volixta-ssl-security-headers',
-        __('Volixta Analytics Lite', 'volixta-ssl-security-headers'),
-        __('Volixta Analytics Lite', 'volixta-ssl-security-headers'),
+        __('Volixta Ecosystem', 'volixta-ssl-security-headers'),
+        __('Volixta Ecosystem', 'volixta-ssl-security-headers'),
         'manage_options',
-        'volixta-ssl-security-headers-analytics-lite',
-        'volissam_render_analytics_lite_page'
+        'volixta-ssl-security-headers-ecosystem',
+        'volissam_render_ecosystem_page'
     );
 
 });
 
 /**
- * Resolve the current installation state and safest native WordPress action
- * for Volixta Analytics Lite. Shared by the presentation page and setup wizard.
+ * Keep the optional Analytics recommendation in the Setup Wizard.
+ * The standalone Analytics admin page is replaced by Volixta Ecosystem.
  */
 function volissam_get_analytics_lite_promo_state(): array
 {
-    $analytics_slug        = 'volixta-analytics-lite';
-    $analytics_plugin_file = 'volixta-analytics-lite/volixta-analytics-lite.php';
-    $wordpress_org_url     = 'https://wordpress.org/plugins/volixta-analytics-lite/';
-
-    if (! function_exists('get_plugins') || ! function_exists('is_plugin_active')) {
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-    }
-
-    $installed_plugins   = function_exists('get_plugins') ? get_plugins() : [];
-    $analytics_installed = isset($installed_plugins[$analytics_plugin_file]);
-    $analytics_active    = function_exists('is_plugin_active') && is_plugin_active($analytics_plugin_file);
-
-    if (
-        is_multisite()
-        && function_exists('is_plugin_active_for_network')
-        && is_plugin_active_for_network($analytics_plugin_file)
-    ) {
-        $analytics_active = true;
-    }
-
-    $primary_url      = $wordpress_org_url;
-    $primary_label    = __('View on WordPress.org', 'volixta-ssl-security-headers');
-    $primary_external = true;
-    $status_label     = __('Available on WordPress.org', 'volixta-ssl-security-headers');
-    $status_class     = 'is-available';
-
-    if ($analytics_active) {
-        $primary_url      = admin_url('admin.php?page=volixta-analytics-lite');
-        $primary_label    = __('Open Analytics', 'volixta-ssl-security-headers');
-        $primary_external = false;
-        $status_label     = __('Active on this site', 'volixta-ssl-security-headers');
-        $status_class     = 'is-active';
-    } elseif ($analytics_installed) {
-        $status_label = __('Installed, not active', 'volixta-ssl-security-headers');
-        $status_class = 'is-installed';
-
-        if (is_multisite()) {
-            $primary_url      = network_admin_url('plugins.php');
-            $primary_label    = __('Open Network Plugins', 'volixta-ssl-security-headers');
-            $primary_external = false;
-        } elseif (current_user_can('activate_plugins')) {
-            $primary_url = wp_nonce_url(
-                admin_url('plugins.php?action=activate&plugin=' . rawurlencode($analytics_plugin_file) . '&plugin_status=all&paged=1&s'),
-                'activate-plugin_' . $analytics_plugin_file
-            );
-            $primary_label    = __('Activate Analytics Lite', 'volixta-ssl-security-headers');
-            $primary_external = false;
-        } else {
-            $primary_url      = admin_url('plugins.php');
-            $primary_label    = __('Open Plugins', 'volixta-ssl-security-headers');
-            $primary_external = false;
-        }
-    } elseif (current_user_can('install_plugins')) {
-        $install_admin_url = is_multisite() ? network_admin_url('update.php') : admin_url('update.php');
-        $primary_url = wp_nonce_url(
-            add_query_arg(
-                [
-                    'action' => 'install-plugin',
-                    'plugin' => $analytics_slug,
-                ],
-                $install_admin_url
-            ),
-            'install-plugin_' . $analytics_slug
-        );
-        $primary_label    = __('Install Analytics Lite', 'volixta-ssl-security-headers');
-        $primary_external = false;
-    }
-
-    return [
-        'slug'             => $analytics_slug,
-        'plugin_file'      => $analytics_plugin_file,
-        'wordpress_org_url'=> $wordpress_org_url,
-        'installed'        => $analytics_installed,
-        'active'           => $analytics_active,
-        'primary_url'      => $primary_url,
-        'primary_label'    => $primary_label,
-        'primary_external' => $primary_external,
-        'status_label'     => $status_label,
-        'status_class'     => $status_class,
-    ];
+    return volissam_ecosystem_plugin_state('volixta-analytics-lite');
 }
-
-// Volixta Analytics Lite presentation page.
-function volissam_render_analytics_lite_page()
-{
-    if (! current_user_can('manage_options')) {
-        return;
-    }
-
-    $analytics_state   = volissam_get_analytics_lite_promo_state();
-    $wordpress_org_url  = (string) $analytics_state['wordpress_org_url'];
-    $primary_url        = (string) $analytics_state['primary_url'];
-    $primary_label      = (string) $analytics_state['primary_label'];
-    $primary_external   = (bool) $analytics_state['primary_external'];
-    $status_label       = (string) $analytics_state['status_label'];
-    $status_class       = (string) $analytics_state['status_class'];
-    ?>
-    <div class="wrap volissam-wrap volissam-brand-page volissam-analytics-promo-page">
-        <div class="volissam-brand-shell">
-            <header class="volissam-brand-hero volissam-analytics-hero">
-                <div class="volissam-brand-hero-copy">
-                    <span class="volissam-brand-eyebrow"><?php echo esc_html__('VOLIXTA ANALYTICS LITE', 'volixta-ssl-security-headers'); ?></span>
-                    <h1><?php echo esc_html__('Understand your visitors without leaving WordPress.', 'volixta-ssl-security-headers'); ?></h1>
-                    <p><?php echo esc_html__('A focused, self-hosted analytics dashboard for real-time activity, traffic performance, acquisition and audience insights — with your analytics records kept inside your own WordPress installation.', 'volixta-ssl-security-headers'); ?></p>
-
-                    <div class="volissam-analytics-hero-actions">
-                        <a class="button button-primary button-hero" href="<?php echo esc_url($primary_url); ?>"<?php echo $primary_external ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
-                            <?php echo esc_html($primary_label); ?>
-                        </a>
-                        <a class="button button-secondary button-hero" href="<?php echo esc_url($wordpress_org_url); ?>" target="_blank" rel="noopener noreferrer">
-                            <?php echo esc_html__('Plugin details', 'volixta-ssl-security-headers'); ?>
-                        </a>
-                    </div>
-
-                    <div class="volissam-brand-hero-meta volissam-analytics-hero-meta">
-                        <span class="volissam-analytics-status <?php echo esc_attr($status_class); ?>"><i></i><?php echo esc_html($status_label); ?></span>
-                        <span><?php echo esc_html__('No external analytics account required', 'volixta-ssl-security-headers'); ?></span>
-                        <span><?php echo esc_html__('Guided setup included', 'volixta-ssl-security-headers'); ?></span>
-                    </div>
-                </div>
-
-                <div class="volissam-analytics-visual" aria-hidden="true">
-                    <div class="volissam-analytics-mini-head">
-                        <span></span><span></span>
-                    </div>
-                    <div class="volissam-analytics-mini-kpis">
-                        <i></i><i></i><i></i>
-                    </div>
-                    <svg viewBox="0 0 220 92" role="presentation"><path class="area" d="M0 76 C20 68 25 42 45 48 S75 72 92 50 S118 16 140 31 S170 69 190 42 S207 24 220 18 L220 92 L0 92Z"/><path class="line" d="M0 76 C20 68 25 42 45 48 S75 72 92 50 S118 16 140 31 S170 69 190 42 S207 24 220 18"/></svg>
-                    <div class="volissam-analytics-mini-list"><span></span><span></span><span></span></div>
-                </div>
-            </header>
-
-            <section class="volissam-brand-section">
-                <div class="volissam-brand-section-head">
-                    <div>
-                        <span class="volissam-brand-eyebrow"><?php echo esc_html__('ANALYTICS THAT STAY IN WORDPRESS', 'volixta-ssl-security-headers'); ?></span>
-                        <h2><?php echo esc_html__('See what is happening, then understand why.', 'volixta-ssl-security-headers'); ?></h2>
-                    </div>
-                    <p><?php echo esc_html__('From the visitor who is on your site right now to the campaigns and pages that drive traffic over time, the important reports live in one clear dashboard.', 'volixta-ssl-security-headers'); ?></p>
-                </div>
-
-                <div class="volissam-analytics-feature-grid">
-                    <article class="volissam-analytics-feature-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-2.1-5L14 10h7V3l-2.7 2.7A8.9 8.9 0 0 0 12 3Zm-1 4v6l5 3 1-1.7-4-2.3V7h-2Z"/></svg></div>
-                        <div><h3><?php echo esc_html__('Real-time activity', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('See active visitors, recent page views, current pages and live activity with automatic refresh.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-analytics-feature-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16v2H4v-2Zm1-3 4-5 3 3 5-7 2 1.2-6.5 9-3.2-3.1L6.6 17 5 16Z"/></svg></div>
-                        <div><h3><?php echo esc_html__('Performance reports', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Follow visitors, page views, sessions, average visit duration, top pages, entry pages, exit pages and navigation journeys.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-analytics-feature-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v4H3V5Zm2 6h14v8H5v-8Zm3 2v2h3v-2H8Zm5 0v2h3v-2h-3Z"/></svg></div>
-                        <div><h3><?php echo esc_html__('Acquisition & campaigns', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Understand traffic channels, referring domains and UTM campaigns without switching to another platform.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-analytics-feature-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 9h-3a15 15 0 0 0-1.2-5A8 8 0 0 1 18.9 11ZM12 4c1.2 1.5 1.8 3.9 1.9 7h-3.8c.1-3.1.7-5.5 1.9-7ZM9.3 6A15 15 0 0 0 8.1 11h-3A8 8 0 0 1 9.3 6Zm-4.2 7h3a15 15 0 0 0 1.2 5A8 8 0 0 1 5.1 13Zm6.9 7c-1.2-1.5-1.8-3.9-1.9-7h3.8c-.1 3.1-.7 5.5-1.9 7Zm2.7-2a15 15 0 0 0 1.2-5h3a8 8 0 0 1-4.2 5Z"/></svg></div>
-                        <div><h3><?php echo esc_html__('Audience & technology', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Explore countries, languages, device types and browsers to understand how people reach and use your site.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-analytics-feature-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5l-8-3Zm0 2.2 5.8 2.2V11c0 3.9-2.4 7.4-5.8 8.7C8.6 18.4 6.2 14.9 6.2 11V6.4L12 4.2Z"/></svg></div>
-                        <div><h3><?php echo esc_html__('Privacy-conscious measurement', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Pseudonymous measurement, no stored raw visitor IP addresses, no analytics cookies for visitor/session identifiers, and Do Not Track support.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                    <article class="volissam-analytics-feature-card">
-                        <div class="volissam-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3V5Zm2 2v1l7 5 7-5V7H5Zm14 10v-6l-7 4.7L5 11v6h14Z"/></svg></div>
-                        <div><h3><?php echo esc_html__('Daily & monthly summaries', 'volixta-ssl-security-headers'); ?></h3><p><?php echo esc_html__('Optional aggregate email reports keep key traffic, pages, sources and device insights within easy reach.', 'volixta-ssl-security-headers'); ?></p></div>
-                    </article>
-                </div>
-            </section>
-
-            <section class="volissam-brand-section volissam-analytics-privacy-section">
-                <div class="volissam-analytics-split">
-                    <div>
-                        <span class="volissam-brand-eyebrow"><?php echo esc_html__('PRIVACY-CONSCIOUS BY DESIGN', 'volixta-ssl-security-headers'); ?></span>
-                        <h2><?php echo esc_html__('Your analytics records remain on your WordPress site.', 'volixta-ssl-security-headers'); ?></h2>
-                        <p class="volissam-analytics-lead"><?php echo esc_html__('Volixta Analytics Lite works independently and does not require a Google Analytics account or another hosted analytics account.', 'volixta-ssl-security-headers'); ?></p>
-                        <ul class="volissam-analytics-checks">
-                            <li><?php echo esc_html__('Raw visitor IP addresses are not persisted in the analytics table.', 'volixta-ssl-security-headers'); ?></li>
-                            <li><?php echo esc_html__('Raw User-Agent strings are not persisted in the analytics table.', 'volixta-ssl-security-headers'); ?></li>
-                            <li><?php echo esc_html__('Query strings are removed from stored page URLs.', 'volixta-ssl-security-headers'); ?></li>
-                            <li><?php echo esc_html__('Administrators are excluded from tracking by default.', 'volixta-ssl-security-headers'); ?></li>
-                            <li><?php echo esc_html__('Optional DB-IP country detection runs locally on your server after explicit installation.', 'volixta-ssl-security-headers'); ?></li>
-                        </ul>
-                    </div>
-                    <div class="volissam-analytics-privacy-card">
-                        <div class="volissam-analytics-privacy-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9h14v-9a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4V7Zm7 11H7v-7h10v7Zm-6-5h2v3h-2v-3Z"/></svg></div>
-                        <strong><?php echo esc_html__('Self-hosted analytics', 'volixta-ssl-security-headers'); ?></strong>
-                        <p><?php echo esc_html__('Analytics records are stored in your WordPress installation and are not sent to Volixta as a hosted analytics service.', 'volixta-ssl-security-headers'); ?></p>
-                        <span><?php echo esc_html__('You remain responsible for the privacy and consent requirements that apply to your site and jurisdiction.', 'volixta-ssl-security-headers'); ?></span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="volissam-brand-section">
-                <div class="volissam-brand-section-head">
-                    <div>
-                        <span class="volissam-brand-eyebrow"><?php echo esc_html__('EASY TO START', 'volixta-ssl-security-headers'); ?></span>
-                        <h2><?php echo esc_html__('From install to useful data in a guided flow.', 'volixta-ssl-security-headers'); ?></h2>
-                    </div>
-                    <p><?php echo esc_html__('The built-in setup wizard walks through tracking, data, country detection and optional notifications without making a new user hunt through settings.', 'volixta-ssl-security-headers'); ?></p>
-                </div>
-
-                <div class="volissam-analytics-steps">
-                    <article><span>1</span><div><strong><?php echo esc_html__('Install & activate', 'volixta-ssl-security-headers'); ?></strong><p><?php echo esc_html__('Install the free plugin directly from the official WordPress.org plugin directory.', 'volixta-ssl-security-headers'); ?></p></div></article>
-                    <article><span>2</span><div><strong><?php echo esc_html__('Complete the wizard', 'volixta-ssl-security-headers'); ?></strong><p><?php echo esc_html__('Choose the tracking and privacy options that fit your site, with clear explanations at each step.', 'volixta-ssl-security-headers'); ?></p></div></article>
-                    <article><span>3</span><div><strong><?php echo esc_html__('Open your dashboard', 'volixta-ssl-security-headers'); ?></strong><p><?php echo esc_html__('Watch live activity and explore performance, acquisition, audience and technology reports from WordPress.', 'volixta-ssl-security-headers'); ?></p></div></article>
-                </div>
-            </section>
-
-            <section class="volissam-analytics-cta">
-                <div>
-                    <span class="volissam-brand-eyebrow"><?php echo esc_html__('VOLIXTA ANALYTICS LITE', 'volixta-ssl-security-headers'); ?></span>
-                    <h2><?php echo esc_html__('Add clear, self-hosted analytics to WordPress.', 'volixta-ssl-security-headers'); ?></h2>
-                    <p><?php echo esc_html__('Free on WordPress.org. Works independently and can also be used alongside other analytics tools.', 'volixta-ssl-security-headers'); ?></p>
-                </div>
-                <div class="volissam-analytics-cta-actions">
-                    <a class="button button-primary" href="<?php echo esc_url($primary_url); ?>"<?php echo $primary_external ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($primary_label); ?></a>
-                    <a class="button button-secondary" href="<?php echo esc_url($wordpress_org_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('View on WordPress.org', 'volixta-ssl-security-headers'); ?></a>
-                </div>
-            </section>
-
-            <footer class="volissam-brand-footer">
-                <span><?php echo esc_html__('Volixta · HELLO SITE LLC', 'volixta-ssl-security-headers'); ?></span>
-                <span><?php echo esc_html__('WordPress software', 'volixta-ssl-security-headers'); ?></span>
-            </footer>
-        </div>
-    </div>
-    <?php
-}
-
-
 
 /**
  * Stream the current user-controlled .htaccess safety backup.
