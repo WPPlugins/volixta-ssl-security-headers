@@ -1,9 +1,9 @@
-=== Volixta SSL & Security Headers ===
+=== Volixta SSL & Security Headers – Free SSL Certificates, HTTPS & Mixed Content Fixer ===
 Contributors: volixta
 Tags: ssl, https, security headers, free ssl certificate, mixed content
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -117,6 +117,10 @@ Volixta does not send telemetry or usage analytics. External connections happen 
 ---
 
 == Changelog ==
+
+= 1.6.1 - 2026-10-31 =
+
+* Updated the plugin's WordPress.org listing title to better highlight its free SSL certificates, HTTPS configuration, and mixed content fixing features.
 
 = 1.6.0 - 2026-10-26 =
 
