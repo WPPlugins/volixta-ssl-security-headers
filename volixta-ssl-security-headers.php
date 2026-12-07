@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Volixta SSL & Security Headers
  * Description: Activate SSL/HTTPS, apply modern Security Headers (incl. HSTS), secure cookies, and fix mixed content — simple & safe.
- * Version: 1.6.1
+ * Version: 1.6.2
  * Author: HELLO SITE LLC
  * Author URI: https://www.agence-hello-site.com/
  * Text Domain: volixta-ssl-security-headers
@@ -16,7 +16,7 @@
 
 if (! defined('ABSPATH')) exit;
 
-define('VOLISSAM_VERSION', '1.6.1');
+define('VOLISSAM_VERSION', '1.6.2');
 define('VOLISSAM_FILE', __FILE__);
 define('VOLISSAM_PATH', plugin_dir_path(__FILE__));
 define('VOLISSAM_URL', plugin_dir_url(__FILE__));

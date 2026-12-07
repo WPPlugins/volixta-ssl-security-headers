@@ -3,7 +3,7 @@ Contributors: volixta
 Tags: ssl, https, security headers, free ssl certificate, mixed content
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -117,6 +117,10 @@ Volixta does not send telemetry or usage analytics. External connections happen 
 ---
 
 == Changelog ==
+
+= 1.6.2 - 2026-12-07 =
+
+* Tested up to WordPress 7.2.
 
 = 1.6.1 - 2026-10-31 =
 
